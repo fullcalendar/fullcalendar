@@ -14,21 +14,34 @@ export class RefMap<K, V> {
   ) {
   }
 
+  /*
+  Returns the same callback for a key for as long as that key's element is mounted, so the
+  framework doesn't see a changed ref on every render. React's StrictMode calls a ref with the
+  element, then null, then the element again with the same callback, so a value restores the
+  callback's cache entry.
+  */
   createRef(key: K) {
-    let refCallback = this.callbacks.get(key)
+    let { callbacks } = this
+    let refCallback = callbacks.get(key)
 
     if (!refCallback) {
-      refCallback = (val: V) => {
+      refCallback = (val: V | null) => {
+        if (val === null) {
+          callbacks.delete(key)
+        } else {
+          callbacks.set(key, refCallback)
+        }
+
         this.handleValue(val, key)
       }
-      this.callbacks.set(key, refCallback)
+      callbacks.set(key, refCallback)
     }
 
     return refCallback
   }
 
   handleValue = (val: V, key: K) => { // bind in case users want to pass it around
-    let { current, callbacks } = this
+    let { current } = this
     let priorExists = current.has(key)
     let priorVal = priorExists ? current.get(key) : null
     let anyChange = false
@@ -37,7 +50,6 @@ export class RefMap<K, V> {
     if (val === null) {
       if (priorExists && !this.ignoreDeletes) {
         current.delete(key)
-        callbacks.delete(key)
         anyChange = true
       }
     } else {
