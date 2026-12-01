@@ -134,11 +134,13 @@ export default {
     /* Toolbar
     --------------------------------------------------------------------------------------------- */
 
+    toolbarLayout: 'wrap',
+
     toolbarClass: (info) => joinClassNames(
-      'flex flex-row flex-wrap items-center justify-between gap-3',
+      info.layout !== 'none' && 'gap-3',
       info.borderlessX && 'px-3',
     ),
-    toolbarSectionClass: "shrink-0 flex flex-row items-center gap-3",
+    toolbarSectionClass: (info) => info.layout !== 'none' && 'gap-3',
     toolbarTitleClass: "text-2xl font-bold",
     buttonGroupClass: "btn-group",
     buttonClass: (info) => joinClassNames(

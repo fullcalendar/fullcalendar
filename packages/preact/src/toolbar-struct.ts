@@ -10,15 +10,23 @@ export interface ToolbarModel {
   hasTitle: boolean
 }
 
+/*
+How the toolbar's sections are arranged (the `toolbarLayout` option). 'menu' is reserved for a later
+release.
+*/
+export type ToolbarLayout = 'wrap' | 'none'
+
 export interface ToolbarInfo {
   borderlessX: boolean
   borderlessTop: boolean
   borderlessBottom: boolean
+  layout: ToolbarLayout
   // TODO: isSticky
 }
 
 export interface ToolbarSectionInfo {
   name: string
+  layout: ToolbarLayout
 }
 
 // Button / Toolbar

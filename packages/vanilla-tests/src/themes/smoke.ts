@@ -116,6 +116,11 @@ describe('themes', () => {
       expect(buttonEl.getBoundingClientRect().width).toBeGreaterThan(0)
     }
 
+    // the theme leaves the toolbar's arrangement to core
+    const toolbarStyle = getComputedStyle(queryPart(rootEl, 'toolbar')!)
+    expect(toolbarStyle.display).toBe('flex')
+    expect(toolbarStyle.flexWrap).toBe('wrap')
+
     // each event renders with a size, inside the day it's on
     const eventEls = getEventEls(rootEl)
     expect(eventEls.map(getEventIdOfEl).sort()).toEqual(['allDay', 'timed'])

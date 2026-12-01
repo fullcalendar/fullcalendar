@@ -320,10 +320,6 @@
   flex-direction: row
 }
 
-.flex-wrap {
-  flex-wrap: wrap
-}
-
 .items-center {
   align-items: center
 }
@@ -334,10 +330,6 @@
 
 .items-start {
   align-items: flex-start
-}
-
-.justify-between {
-  justify-content: space-between
 }
 
 .justify-center {

@@ -50,6 +50,7 @@ import {
   ToolbarElementInput,
   ToolbarSectionInfo,
   ToolbarInfo,
+  ToolbarLayout,
   ButtonDisplay,
   DayHeaderInfo,
   DayHeaderDividerInfo,
@@ -325,6 +326,15 @@ export const BASE_OPTION_REFINERS = {
    * @see https://fullcalendar.io/docs/footerToolbar
    */
   footerToolbar: identity as Identity<ToolbarInput | false>,
+
+  /**
+   * How the header and footer toolbars arrange their sections. `'wrap'` lays them out in a row,
+   * spaced apart, wrapping onto a new line when they don't fit; the stock themes set it. `'none'`, the
+   * default, adds no layout, so `toolbarClass` and `toolbarSectionClass` arrange them, breakpoints
+   * included. Class generators for the toolbar and its sections receive it as `layout`.
+   * @see https://fullcalendar.io/docs/toolbarLayout
+   */
+  toolbarLayout: String as Identity<ToolbarLayout>,
 
   /**
    * Whether events without an `end` get one assigned, computed from `defaultTimedEventDuration` or
@@ -2171,6 +2181,7 @@ export const BASE_OPTION_DEFAULTS = {
   eventOrder: 'start,-duration,allDay,title',
   eventSlicing: true,
   eventPrintLayout: 'auto',
+  toolbarLayout: 'none',
   popoverFormat: { month: 'long', day: 'numeric', year: 'numeric' },
   longPressDelay: 1000,
   eventDragMinDistance: 5, // only applies to mouse

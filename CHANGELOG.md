@@ -9,6 +9,13 @@
 
 - FIX: TimeGrid with a `snapDuration` shorter than `slotDuration`: starting to drag an event could shift it in time by a snap or more, depending on where it was grabbed, even when the pointer moved only sideways. On touch, a long press alone could move the event (#6382)
 
+### Toolbar
+
+- FEATURE: `toolbarLayout`. `'wrap'` lays out a toolbar's sections in a row, spaced apart, wrapping onto a new line when they don't fit. `'none'` adds no layout, so an app arranges the toolbar with `toolbarClass` and `toolbarSectionClass`, breakpoints included, without colliding with the theme's classes. It defaults to `'none'`, and the stock themes and Bootstrap 5 set `'wrap'`, so their toolbars look as before. A third value, `'menu'`, is planned
+- FEATURE: `toolbarClass`, `headerToolbarClass`, `footerToolbarClass` and `toolbarSectionClass` receive `layout`. The stock themes and Bootstrap 5 drop their gaps, between the sections and between the parts within each, under `'none'`
+- Under `'wrap'`, the arrangement is FullCalendar's and CSS can't override it. An app that rearranged a stock theme's toolbar with its own CSS should set `toolbarLayout: 'none'` and arrange it in full
+- Breezy: the toolbar no longer clips what doesn't fit, such as buttons on a narrow screen
+
 ### Themes
 
 - FIX: Bootstrap 5: the calendar's root no longer has the `fc-theme-bootstrap5` class, as the v6 upgrade guide says. Nothing in v7 styled it. A v6 rule scoped to it should move onto a class passed in `className`

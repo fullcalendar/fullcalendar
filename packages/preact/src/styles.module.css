@@ -220,6 +220,14 @@ This will prevent all ancestors from customizing their box size unless they use 
   flex-direction: column !important;
 }
 
+.flexWrap {
+  flex-wrap: wrap !important;
+}
+
+.justifyBetween {
+  justify-content: space-between !important;
+}
+
 .grow {
   flex-grow: 1 !important;
 }

@@ -26,10 +26,18 @@ export class ToolbarSection extends BaseComponent<ToolbarSectionProps> {
     let { props } = this
     let { options } = this.context
     let children = props.widgetGroups.map((widgetGroup) => this.renderWidgetGroup(widgetGroup))
+    let layout = options.toolbarLayout
 
     return createElement(
       'div', {
-        className: generateClassName(options.toolbarSectionClass, { name: props.name }),
+        className: joinClassNames(
+          generateClassName(options.toolbarSectionClass, { name: props.name, layout }),
+          layout === 'wrap' && joinClassNames(
+            classNames.noShrink,
+            classNames.flexRow,
+            classNames.alignCenter,
+          ),
+        ),
       },
       ...children, // spread, so no React key errors
     )
