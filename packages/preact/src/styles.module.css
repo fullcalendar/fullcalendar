@@ -1,15 +1,11 @@
 
-:root {
-  --fc-sticky-header-footer-z: 3;
-  --fc-popover-z: 4;
-}
-
 /* Z-index */
 /* ------------------------------------------------------------------------------------------------- */
 
 /*
 The stacking order is FullCalendar's, so these are !important, like the rest of this file. They come
-before the sticky and popover rules, which win on an element that has both.
+before the sticky rules, which win on an element that has both. The popover's z-index isn't here: it
+comes from popoverClass (see MorePopover).
 */
 
 .z0 {
@@ -46,10 +42,6 @@ before the sticky and popover rules, which win on an element that has both.
 
 .focusZ2:focus-visible {
   z-index: 2 !important;
-}
-
-.popoverZ {
-  z-index: var(--fc-popover-z) !important;
 }
 
 .isolate {
@@ -408,7 +400,7 @@ which can't rely on dynamic height detection after print-flag activated.
   .tableHeaderSticky {
     position: sticky !important;
     top: 0 !important;
-    z-index: var(--fc-sticky-header-footer-z) !important;
+    z-index: 3 !important;
   }
 }
 
@@ -456,7 +448,7 @@ Hidden also means not focusable, clickable, or read by screen readers */
 .footerScrollbarSticky {
   position: sticky !important;
   bottom: 0 !important;
-  z-index: var(--fc-sticky-header-footer-z) !important;
+  z-index: 3 !important;
 }
 
 .footerScrollbar > * {

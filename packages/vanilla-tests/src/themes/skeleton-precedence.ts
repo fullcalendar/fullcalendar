@@ -20,7 +20,7 @@ function injectCss(cssText: string): void {
 describe('skeleton CSS z-index', () => {
   it.each([
     ['a fixed height', { height: 1000 }, '1'],
-    ['a sticky header', { height: 'auto' as const }, '3'], // --fc-sticky-header-footer-z
+    ['a sticky header', { height: 'auto' as const }, '3'],
   ])('with %s, keeps the time grid header\'s z-index over an app class', async (_desc, extraOptions, expectedZIndex) => {
     injectCss('.test-raised-header { position: relative; z-index: 10 }')
     const calendar = initCalendar({

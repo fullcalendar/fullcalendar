@@ -46,6 +46,9 @@ export class MorePopover extends DateComponent<MorePopoverProps> {
   private focusStartRef = createRef<HTMLDivElement>()
   private focusEndRef = createRef<HTMLDivElement>()
 
+  // internal
+  private zIndexPopoverClass: unknown // the popoverClass the z-index was decided for
+
   render() {
     let { props, context } = this
     let { options, dateEnv, viewApi } = context
@@ -109,7 +112,6 @@ export class MorePopover extends DateComponent<MorePopoverProps> {
         className={joinClassNames(
           options.popoverClass,
           classNames.flexCol,
-          classNames.popoverZ,
           classNames.abs,
           classNames.borderBoxRoot,
           classNames.internalPopover,
@@ -250,7 +252,14 @@ export class MorePopover extends DateComponent<MorePopoverProps> {
     this.focusEndRef.current.addEventListener('focus', this.handleClose)
     this.closeRef.current.focus({ preventScroll: true })
 
+    this.applyZIndex()
     this.updateSize()
+  }
+
+  componentDidUpdate() {
+    if (this.context.options.popoverClass !== this.zIndexPopoverClass) {
+      this.applyZIndex()
+    }
   }
 
   componentWillUnmount() {
@@ -282,6 +291,33 @@ export class MorePopover extends DateComponent<MorePopoverProps> {
     let { onClose } = this.props
     if (onClose) {
       onClose()
+    }
+  }
+
+  /*
+  The popover's z-index comes from popoverClass, like the rest of its look. The deprecated
+  --fc-popover-z variable still works, ranked as it was when it was the only way:
+  1. set on the popover itself (by popoverClass, as themes did), it wins
+  2. otherwise, a z-index from popoverClass applies
+  3. otherwise, the variable inherited from the page (ex: :root) applies
+  4. otherwise, the old default
+  Set inline, so it beats an ordinary class but not an !important one, as the variable did.
+  TODO(v8): remove the variable and the default, leaving the theme's class.
+  */
+  private applyZIndex() {
+    let { rootEl: popoverEl } = this
+    this.zIndexPopoverClass = this.context.options.popoverClass
+    popoverEl.style.zIndex = '' // in case popoverClass changed, let it show through
+
+    let computedStyle = window.getComputedStyle(popoverEl)
+    let zVar = computedStyle.getPropertyValue('--fc-popover-z').trim()
+    let parentEl = popoverEl.parentElement || (popoverEl.parentNode as ShadowRoot | null)?.host
+    let inheritedZVar = parentEl ? window.getComputedStyle(parentEl).getPropertyValue('--fc-popover-z').trim() : ''
+
+    if (zVar && zVar !== inheritedZVar) {
+      popoverEl.style.zIndex = 'var(--fc-popover-z)'
+    } else if (computedStyle.zIndex === 'auto') {
+      popoverEl.style.zIndex = zVar ? 'var(--fc-popover-z)' : '4'
     }
   }
 

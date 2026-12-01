@@ -198,6 +198,7 @@ const tailwindClassNamePrefixes: { [key: string]: 1 } = {
   border: 1,
   relative: 1,
   absolute: 1,
+  z: 1,
   text: 1,
   size: 1,
   items: 1,
