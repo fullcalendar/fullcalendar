@@ -16,6 +16,11 @@ describe('global build with all locales', () => {
     expect(localeCodes).toContain('es')
     expect(localeCodes).toContain('fr')
     expect(localeCodes.length).toBeGreaterThan(50)
+
+    // core supplies its own en, so check that the bundle itself registered English, in its usual place
+    const globalCodes = FullCalendar.globalLocales.map((locale: { code: string }) => locale.code)
+    expect(globalCodes).toContain('en')
+    expect(globalCodes[0]).toBe('af')
   })
 
   it('renders with a locale', async () => {

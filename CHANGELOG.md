@@ -9,6 +9,10 @@
 
 - FIX: TimeGrid with a `snapDuration` shorter than `slotDuration`: starting to drag an event could shift it in time by a snap or more, depending on where it was grabbed, even when the pointer moved only sideways. On touch, a long press alone could move the event (#6382)
 
+### Localization
+
+- FEATURE: The built-in English locale is exported as `locales/en`, such as `@fullcalendar/react/locales/en` and `fullcalendar/locales/en`. To change some of English's text, spread it into a locale of your own, as in ``locales: [{ ...enLocale, moreLinkText: (n) => `${n} more` }]``. That keeps the rest of English, such as the hints and the short week label, which a locale with only the changed fields would lose. Keep the `locales` array stable, such as at module scope, since it's compared by identity
+
 ### Toolbar
 
 - FEATURE: `toolbarLayout`. `'wrap'` lays out a toolbar's sections in a row, spaced apart, wrapping onto a new line when they don't fit. `'none'` adds no layout, so an app arranges the toolbar with `toolbarClass` and `toolbarSectionClass`, breakpoints included, without colliding with the theme's classes. It defaults to `'none'`, and the stock themes and Bootstrap 5 set `'wrap'`, so their toolbars look as before. A third value, `'menu'`, is planned
