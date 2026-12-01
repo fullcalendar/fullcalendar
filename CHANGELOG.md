@@ -5,6 +5,10 @@
 
 - FIX: Strict Mode, in development: dragging the handle between two resource columns in a Resource Timeline resized them by the first movement only
 
+### Event Dragging
+
+- FIX: TimeGrid with a `snapDuration` shorter than `slotDuration`: starting to drag an event could shift it in time by a snap or more, depending on where it was grabbed, even when the pointer moved only sideways. On touch, a long press alone could move the event (#6382)
+
 ### Themes
 
 - FIX: Bootstrap 5: the calendar's root no longer has the `fc-theme-bootstrap5` class, as the v6 upgrade guide says. Nothing in v7 styled it. A v6 rule scoped to it should move onto a class passed in `className`

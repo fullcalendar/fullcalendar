@@ -121,8 +121,8 @@ export class TimeGridModel {
 
   /*
   Drags the event by its segment at `grab` (a date-time within the event) and releases at `drop`.
-  FullCalendar treats the press as if it were at the center of the grabbed slot, so the event moves
-  by the pointer's travel rounded to the nearest slot (or snap). With slot-aligned times, that's
+  FullCalendar treats the press as if it were at the center of the grabbed snap cell (the slot, without
+  snapDuration), so the event moves by the pointer's travel rounded to the nearest snap. With slot-aligned times, that's
   exactly the difference between `grab` and `drop`.
   For cross-section drags, `drop` can compute a point elsewhere (ex: an all-day cell).
   It's computed after the press, because locating it can scroll, which would move the grab point.

@@ -100,4 +100,40 @@ describe('event dragging with touch', () => {
 
     expect(calendar.getEventById('1')!.startStr).toBe('2020-08-13')
   })
+
+  /*
+  #6382: a drag starts from the event's center. With snapDuration shorter than slotDuration, that
+  center could be in another snap cell than the finger's, so a long press alone moved the event.
+  */
+  describe('with snapDuration shorter than slotDuration', () => {
+    it.each([0.1, 0.85])('leaves an event in place after a long press at %s of its height', async (fraction) => {
+      const eventDragStart = vi.fn()
+      const eventDrop = vi.fn()
+      const calendar = initCalendar({
+        ...options,
+        initialView: 'timeGridDay',
+        slotDuration: '01:00',
+        snapDuration: '00:15',
+        slotMinHeight: 48, // so each snap cell is 12px, and the presses fall in different ones
+        events: [{ id: '1', start: '2014-06-11T09:00:00', end: '2014-06-11T10:00:00' }],
+        eventDragStart,
+        eventDrop,
+      })
+      await waitForSettle()
+
+      const eventEl = new TimeGridModel(calendar.el).getEventEls('1')[0]
+      const rect = eventEl.getBoundingClientRect()
+      const point = { x: rect.left + rect.width / 2, y: rect.top + rect.height * fraction }
+      await touchPointer.press(point, HOLD, async () => {
+        await waitForSettle()
+      })
+      await waitForSettle()
+
+      expect(eventDragStart).toHaveBeenCalled() // the long press did start a drag
+      expect(eventDrop).not.toHaveBeenCalled()
+      const event = calendar.getEventById('1')!
+      expect(event.startStr).toBe('2014-06-11T09:00:00Z')
+      expect(event.endStr).toBe('2014-06-11T10:00:00Z')
+    })
+  })
 })
