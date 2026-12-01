@@ -1,7 +1,51 @@
+/*
+Classic's sizes and shapes. An app changes any of them by declaring it on :root in its own plain CSS,
+which wins in any load order, since :where() has no specificity.
+*/
+:where(:root) {
+  /* toolbar */
+  --fc-classic-toolbar-title-font-size: 24px;
+  --fc-classic-toolbar-title-font-weight: 700;
+  --fc-classic-toolbar-padding: 0;
+  --fc-classic-toolbar-borderless-padding: 0 12px;
+  --fc-classic-toolbar-gap: 12px;
+  --fc-classic-toolbar-view-gap: 20px;
+
+  /* buttons */
+  --fc-classic-button-font-size: 14px;
+  --fc-classic-button-padding: 8px 12px;
+  --fc-classic-icon-button-padding: 8px 10px;
+  --fc-classic-button-radius: 4px;
+  --fc-classic-button-disabled-opacity: .65;
+
+  /* view */
+  --fc-classic-view-radius: 0;
+  --fc-classic-border-style: solid;
+  --fc-classic-day-header-font-size: 14px;
+  --fc-classic-day-number-font-size: 14px;
+  --fc-classic-day-number-padding: 4px;
+  --fc-classic-slot-header-font-size: 14px;
+  --fc-classic-now-line-width: 1px;
+
+  /* events */
+  --fc-classic-event-font-size: 12px;
+  /* --fc-classic-block-event-title-font-weight isn't declared: unset, the title inherits the event's weight */
+  --fc-classic-event-radius: 4px;
+  --fc-classic-event-padding: 1px;
+  --fc-classic-event-margin-inline: 2px;
+  --fc-classic-event-margin-bottom: 1px;
+  --fc-classic-more-link-font-size: 12px;
+  --fc-classic-small-dot-width: 8px;
+  --fc-classic-large-dot-width: 10px;
+
+  /* popover */
+  --fc-classic-popover-radius: 0;
+  --fc-classic-popover-shadow: 0 4px 6px -1px #0000001a, 0 2px 4px -2px #0000001a;
+}
+
 .root-reset {
   font-size: 16px;
   line-height: 1.5;
-  --fc-classic-border-style: solid;
 }
 
 .button-reset {
@@ -160,8 +204,20 @@
   margin-inline-end: -4px
 }
 
-.me-0\.5 {
-  margin-inline-end: 2px
+.mx-\(--fc-classic-event-margin-inline\) {
+  margin-inline: var(--fc-classic-event-margin-inline)
+}
+
+.ms-\(--fc-classic-event-margin-inline\) {
+  margin-inline-start: var(--fc-classic-event-margin-inline)
+}
+
+.me-\(--fc-classic-event-margin-inline\) {
+  margin-inline-end: var(--fc-classic-event-margin-inline)
+}
+
+.mb-\(--fc-classic-event-margin-bottom\) {
+  margin-bottom: var(--fc-classic-event-margin-bottom)
 }
 
 .me-\[2\.5\%\] {
@@ -327,8 +383,12 @@
   gap: 12px
 }
 
-.gap-5 {
-  gap: 20px
+.gap-\(--fc-classic-toolbar-gap\) {
+  gap: var(--fc-classic-toolbar-gap)
+}
+
+.gap-\(--fc-classic-toolbar-view-gap\) {
+  gap: var(--fc-classic-toolbar-view-gap)
 }
 
 .self-start {
@@ -339,8 +399,46 @@
   overflow: hidden
 }
 
-.rounded-\[4px\] {
-  border-radius: 4px
+.rounded-\(--fc-classic-button-radius\) {
+  border-radius: var(--fc-classic-button-radius)
+}
+
+.rounded-\(--fc-classic-event-radius\) {
+  border-radius: var(--fc-classic-event-radius)
+}
+
+.rounded-\(--fc-classic-popover-radius\) {
+  border-radius: var(--fc-classic-popover-radius)
+}
+
+.rounded-s-\(--fc-classic-event-radius\) {
+  border-start-start-radius: var(--fc-classic-event-radius);
+  border-end-start-radius: var(--fc-classic-event-radius)
+}
+
+.rounded-e-\(--fc-classic-event-radius\) {
+  border-start-end-radius: var(--fc-classic-event-radius);
+  border-end-end-radius: var(--fc-classic-event-radius)
+}
+
+.rounded-t-\(--fc-classic-event-radius\) {
+  border-top-left-radius: var(--fc-classic-event-radius);
+  border-top-right-radius: var(--fc-classic-event-radius)
+}
+
+.rounded-t-\(--fc-classic-view-radius\) {
+  border-top-left-radius: var(--fc-classic-view-radius);
+  border-top-right-radius: var(--fc-classic-view-radius)
+}
+
+.rounded-b-\(--fc-classic-event-radius\) {
+  border-bottom-right-radius: var(--fc-classic-event-radius);
+  border-bottom-left-radius: var(--fc-classic-event-radius)
+}
+
+.rounded-b-\(--fc-classic-view-radius\) {
+  border-bottom-right-radius: var(--fc-classic-view-radius);
+  border-bottom-left-radius: var(--fc-classic-view-radius)
 }
 
 .rounded-full {
@@ -351,28 +449,8 @@
   border-radius: 4px
 }
 
-.rounded-s-sm {
-  border-start-start-radius: 4px;
-  border-end-start-radius: 4px
-}
-
-.rounded-e-sm {
-  border-start-end-radius: 4px;
-  border-end-end-radius: 4px
-}
-
 .rounded-ee-sm {
   border-end-end-radius: 4px
-}
-
-.rounded-t-sm {
-  border-top-left-radius: 4px;
-  border-top-right-radius: 4px
-}
-
-.rounded-b-sm {
-  border-bottom-right-radius: 4px;
-  border-bottom-left-radius: 4px
 }
 
 .border {
@@ -423,6 +501,16 @@
 .border-s {
   border-inline-start-style: var(--fc-classic-border-style);
   border-inline-start-width: 1px
+}
+
+.border-t-\(length\:--fc-classic-now-line-width\) {
+  border-top-style: var(--fc-classic-border-style);
+  border-top-width: var(--fc-classic-now-line-width)
+}
+
+.border-s-\(length\:--fc-classic-now-line-width\) {
+  border-inline-start-style: var(--fc-classic-border-style);
+  border-inline-start-width: var(--fc-classic-now-line-width)
 }
 
 .border-s-\[5px\] {
@@ -587,12 +675,36 @@
   padding: 1px
 }
 
+.p-\(--fc-classic-button-padding\) {
+  padding: var(--fc-classic-button-padding)
+}
+
+.p-\(--fc-classic-day-number-padding\) {
+  padding: var(--fc-classic-day-number-padding)
+}
+
+.p-\(--fc-classic-event-padding\) {
+  padding: var(--fc-classic-event-padding)
+}
+
+.p-\(--fc-classic-icon-button-padding\) {
+  padding: var(--fc-classic-icon-button-padding)
+}
+
+.p-\(--fc-classic-toolbar-borderless-padding\) {
+  padding: var(--fc-classic-toolbar-borderless-padding)
+}
+
+.p-\(--fc-classic-toolbar-padding\) {
+  padding: var(--fc-classic-toolbar-padding)
+}
+
 .px-0\.5 {
   padding-inline: 2px
 }
 
-.px-2\.5 {
-  padding-inline: 10px
+.px-1 {
+  padding-inline: 4px
 }
 
 .px-3 {
@@ -651,11 +763,6 @@
   text-align: end
 }
 
-.text-2xl {
-  font-size: 24px;
-  line-height: calc(2/1.5)
-}
-
 .text-\[0\.6875rem\]\/\[1\.090909\] {
   font-size: 11px;
   line-height: 1.09091
@@ -674,6 +781,46 @@
 .text-xs {
   font-size: 12px;
   line-height: calc(1/.75)
+}
+
+.text-\(length\:--fc-classic-button-font-size\) {
+  font-size: var(--fc-classic-button-font-size)
+}
+
+.text-\(length\:--fc-classic-day-header-font-size\) {
+  font-size: var(--fc-classic-day-header-font-size)
+}
+
+.text-\(length\:--fc-classic-day-number-font-size\) {
+  font-size: var(--fc-classic-day-number-font-size)
+}
+
+.text-\(length\:--fc-classic-event-font-size\) {
+  font-size: var(--fc-classic-event-font-size)
+}
+
+.text-\(length\:--fc-classic-more-link-font-size\) {
+  font-size: var(--fc-classic-more-link-font-size)
+}
+
+.text-\(length\:--fc-classic-slot-header-font-size\) {
+  font-size: var(--fc-classic-slot-header-font-size)
+}
+
+.text-\(length\:--fc-classic-toolbar-title-font-size\) {
+  font-size: var(--fc-classic-toolbar-title-font-size)
+}
+
+.leading-\[calc\(1\.25\/0\.875\)\] {
+  line-height: calc(1.25/.875)
+}
+
+.leading-\[calc\(1\/0\.75\)\] {
+  line-height: calc(1/.75)
+}
+
+.leading-\[calc\(2\/1\.5\)\] {
+  line-height: calc(2/1.5)
 }
 
 .font-bold {
@@ -720,8 +867,8 @@
   opacity: .5
 }
 
-.opacity-65 {
-  opacity: .65
+.opacity-\(--fc-classic-button-disabled-opacity\) {
+  opacity: var(--fc-classic-button-disabled-opacity)
 }
 
 .opacity-75 {
@@ -786,6 +933,18 @@
   background: linear-gradient(var(--fc-classic-strong), var(--fc-classic-strong))var(--fc-classic-background)
 }
 
+.font-\(--fc-classic-block-event-title-font-weight\) {
+  font-weight: var(--fc-classic-block-event-title-font-weight)
+}
+
+.font-\(--fc-classic-toolbar-title-font-weight\) {
+  font-weight: var(--fc-classic-toolbar-title-font-weight)
+}
+
+.\[box-shadow\:var\(--fc-classic-popover-shadow\)\] {
+  box-shadow: var(--fc-classic-popover-shadow)
+}
+
 .not-group-hover\:opacity-65:not(:is(:where(.group):hover *)) {
   opacity: .65
 }
@@ -812,14 +971,14 @@
   }
 }
 
-.first\:rounded-s-\[4px\]:first-child {
-  border-start-start-radius: 4px;
-  border-end-start-radius: 4px
+.first\:rounded-s-\(--fc-classic-button-radius\):first-child {
+  border-start-start-radius: var(--fc-classic-button-radius);
+  border-end-start-radius: var(--fc-classic-button-radius)
 }
 
-.last\:rounded-e-\[4px\]:last-child {
-  border-start-end-radius: 4px;
-  border-end-end-radius: 4px
+.last\:rounded-e-\(--fc-classic-button-radius\):last-child {
+  border-start-end-radius: var(--fc-classic-button-radius);
+  border-end-end-radius: var(--fc-classic-button-radius)
 }
 
 @media (hover:hover) {

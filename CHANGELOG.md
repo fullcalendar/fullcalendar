@@ -23,6 +23,9 @@
 - The `--fc-popover-z` CSS variable is deprecated. It still works, now in any CSS load order: an app's value on `:root` could lose to FullCalendar's own default, depending on how the bundler ordered the CSS. Set on the popover itself, through `popoverClass`, it still beats the class's z-index. Set on `:root`, it applies only when `popoverClass` sets no z-index
 - The `--fc-sticky-header-footer-z` CSS variable is removed. It never affected anything outside the calendar, which is its own stacking context. To raise or lower the calendar against the rest of the page, set a z-index on the calendar itself through `className`
 - Bootstrap 5, MUI and shadcn: the popover's z-index comes from a class (Bootstrap's `popover`, `z-(--mui-zIndex-modal)` and `z-50`) instead of `--fc-popover-z`
+- FEATURE: Classic: 26 size and shape variables, such as `--fc-classic-toolbar-title-font-size`, `--fc-classic-button-padding` and `--fc-classic-event-radius`, so an app can resize parts of the theme without forking it. Declare them on `:root` in plain CSS, where they win in any load order. Each defaults to Classic's current look
+- Classic: `--fc-classic-border-style` and the dot widths are declared alongside them, so an app's value on `:root` now wins in any load order too
+- Classic: the day number's spacing is padding rather than margin, so its nav link is easier to click. It looks the same unless the day number has a background
 
 ### Web Component
 

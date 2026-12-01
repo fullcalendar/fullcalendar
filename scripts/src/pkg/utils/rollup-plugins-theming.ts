@@ -229,6 +229,7 @@ const tailwindClassNamePrefixes: { [key: string]: 1 } = {
   pointer: 1, // for pointer-events
   inline: 1,
   scale: 1,
+  leading: 1,
 }
 
 function isClassName(s: string): boolean {
