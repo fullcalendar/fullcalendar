@@ -5,6 +5,10 @@
 
 - FIX: Bootstrap 5: the calendar's root no longer has the `fc-theme-bootstrap5` class, as the v6 upgrade guide says. Nothing in v7 styled it. A v6 rule scoped to it should move onto a class passed in `className`
 
+### Web Component
+
+- FIX: `all/global.js` carried the data for all 81 locales, about 57KB, even with no locale loaded. Each locale's global file, and `locales-all/global.js`, now holds its own data, as in the `fullcalendar` package
+
 
 ## v7.1.5
 
