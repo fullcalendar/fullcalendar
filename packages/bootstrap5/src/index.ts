@@ -118,7 +118,7 @@ const continuationArrowClass = 'mx-1 border-y-[5px] border-y-transparent opacity
 export default {
   name: 'theme-bootstrap5',
   optionDefaults: {
-    className: "fc-theme-bootstrap5 gap-5 root-reset",
+    className: "gap-5 root-reset",
     viewClass: (info) => {
       const hasBorderTop = info.options.headerToolbar || !info.borderlessTop
       const hasBorderBottom = info.options.footerToolbar || !info.borderlessBottom
