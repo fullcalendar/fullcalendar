@@ -15,7 +15,7 @@
 
 ### Toolbar
 
-- FEATURE: `toolbarLayout`. `'wrap'` lays out a toolbar's sections in a row, spaced apart, wrapping onto a new line when they don't fit. `'none'` adds no layout, so an app arranges the toolbar with `toolbarClass` and `toolbarSectionClass`, breakpoints included, without colliding with the theme's classes. It defaults to `'none'`, and the stock themes and Bootstrap 5 set `'wrap'`, so their toolbars look as before. A third value, `'menu'`, is planned
+- FEATURE: `toolbarLayout`. `'wrap'` lays out a toolbar's sections in a row, spaced apart, wrapping onto a new line when they don't fit. `'none'` adds no layout, so an app arranges the toolbar with `toolbarClass` and `toolbarSectionClass`, breakpoints included, without colliding with the theme's classes. It defaults to `'none'`, and the stock themes and Bootstrap 5 set `'wrap'`, so their toolbars look as before
 - FEATURE: `toolbarClass`, `headerToolbarClass`, `footerToolbarClass` and `toolbarSectionClass` receive `layout`. The stock themes and Bootstrap 5 drop their gaps, between the sections and between the parts within each, under `'none'`
 - Under `'wrap'`, the arrangement is FullCalendar's and CSS can't override it. An app that rearranged a stock theme's toolbar with its own CSS should set `toolbarLayout: 'none'` and arrange it in full
 - Breezy: the toolbar no longer clips what doesn't fit, such as buttons on a narrow screen
