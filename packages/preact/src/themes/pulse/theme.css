@@ -232,16 +232,8 @@
   display: contents
 }
 
-.block {
-  display: block
-}
-
 .flex {
   display: flex
-}
-
-.grid {
-  display: grid
 }
 
 .hidden {
@@ -800,11 +792,6 @@
 
 .ring-\(--fc-pulse-background\) {
   --fc-pulse-ring-color: var(--fc-pulse-background)
-}
-
-.outline {
-  outline-style: solid;
-  outline-width: 1px
 }
 
 .outline-2 {

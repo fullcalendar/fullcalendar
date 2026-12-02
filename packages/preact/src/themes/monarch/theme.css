@@ -244,10 +244,6 @@
   margin-left: -4px
 }
 
-.block {
-  display: block
-}
-
 .flex {
   display: flex
 }
@@ -791,10 +787,6 @@
   white-space: nowrap
 }
 
-.whitespace-pre {
-  white-space: pre
-}
-
 .text-\(--fc-event-color\) {
   color: var(--fc-event-color)
 }
@@ -871,11 +863,6 @@
   --fc-monarch-ring-color: var(--fc-monarch-background)
 }
 
-.outline {
-  outline-style: solid;
-  outline-width: 1px
-}
-
 .outline-3 {
   outline-style: solid;
   outline-width: 3px
@@ -895,11 +882,6 @@
 
 .\[background\:linear-gradient\(var\(--fc-monarch-strong\)\,var\(--fc-monarch-strong\)\)_var\(--fc-monarch-background\)\] {
   background: linear-gradient(var(--fc-monarch-strong), var(--fc-monarch-strong))var(--fc-monarch-background)
-}
-
-.not-last\:border-b:not(:last-child) {
-  border-bottom-style: var(--fc-monarch-border-style);
-  border-bottom-width: 1px
 }
 
 @media (hover:hover) {

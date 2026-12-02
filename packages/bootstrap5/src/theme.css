@@ -207,16 +207,8 @@
   display: contents
 }
 
-.block {
-  display: block
-}
-
 .flex {
   display: flex
-}
-
-.grid {
-  display: grid
 }
 
 .hidden {
@@ -483,10 +475,6 @@
   border-inline-end-color: #000
 }
 
-.border-t-\(--bs-danger\) {
-  border-top-color: var(--bs-danger)
-}
-
 .bg-\(--bs-border-color\) {
   background-color: var(--bs-border-color)
 }
@@ -630,10 +618,6 @@
   white-space: nowrap
 }
 
-.whitespace-pre {
-  white-space: pre
-}
-
 .text-\(--fc-event-contrast-color\) {
   color: var(--fc-event-contrast-color)
 }
@@ -668,11 +652,6 @@
 
 .ring-\(--bs-body-bg\) {
   box-shadow: 0 0 0 1px var(--bs-body-bg)
-}
-
-.outline {
-  outline-style: solid;
-  outline-width: 1px
 }
 
 .outline-2 {

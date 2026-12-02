@@ -176,16 +176,8 @@
   margin-left: -4px
 }
 
-.block {
-  display: block
-}
-
 .flex {
   display: flex
-}
-
-.grid {
-  display: grid
 }
 
 .hidden {
@@ -687,10 +679,6 @@
   white-space: nowrap
 }
 
-.whitespace-pre {
-  white-space: pre
-}
-
 .text-\(--fc-forma-foreground\) {
   color: var(--fc-forma-foreground)
 }
@@ -743,11 +731,6 @@
   --fc-forma-ring-color: var(--fc-forma-background)
 }
 
-.outline {
-  outline-style: solid;
-  outline-width: 1px
-}
-
 .outline-2 {
   outline-style: solid;
   outline-width: 2px
@@ -771,11 +754,6 @@
 
 .\[background\:linear-gradient\(var\(--fc-forma-strong\)\,var\(--fc-forma-strong\)\)_var\(--fc-forma-background\)\] {
   background: linear-gradient(var(--fc-forma-strong), var(--fc-forma-strong))var(--fc-forma-background)
-}
-
-.not-last\:border-b:not(:last-child) {
-  border-bottom-style: var(--fc-forma-border-style);
-  border-bottom-width: 1px
 }
 
 @media not print {

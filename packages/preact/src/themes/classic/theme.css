@@ -252,16 +252,8 @@ which wins in any load order, since :where() has no specificity.
   display: contents
 }
 
-.block {
-  display: block
-}
-
 .flex {
   display: flex
-}
-
-.grid {
-  display: grid
 }
 
 .hidden {
@@ -458,16 +450,6 @@ which wins in any load order, since :where() has no specificity.
   border-width: 1px
 }
 
-.border-4 {
-  border-style: var(--fc-classic-border-style);
-  border-width: 4px
-}
-
-.border-5 {
-  border-style: var(--fc-classic-border-style);
-  border-width: 5px
-}
-
 .border-\[calc\(var\(--fc-classic-small-dot-width\)\/2\)\] {
   border-style: var(--fc-classic-border-style);
   border-width: calc(var(--fc-classic-small-dot-width) / 2)
@@ -605,10 +587,6 @@ which wins in any load order, since :where() has no specificity.
   border-inline-end-color: #000
 }
 
-.border-t-\(--fc-classic-now\) {
-  border-top-color: var(--fc-classic-now)
-}
-
 .bg-\(--fc-classic-background\) {
   background-color: var(--fc-classic-background)
 }
@@ -717,10 +695,6 @@ which wins in any load order, since :where() has no specificity.
 
 .py-0\.5 {
   padding-block: 2px
-}
-
-.py-1 {
-  padding-block: 4px
 }
 
 .py-1\.5 {
@@ -835,10 +809,6 @@ which wins in any load order, since :where() has no specificity.
   white-space: nowrap
 }
 
-.whitespace-pre {
-  white-space: pre
-}
-
 .text-\(--fc-classic-faint-foreground\) {
   color: var(--fc-classic-faint-foreground)
 }
@@ -897,11 +867,6 @@ which wins in any load order, since :where() has no specificity.
 
 .ring-\(--fc-classic-background\) {
   --fc-classic-ring-color: var(--fc-classic-background)
-}
-
-.outline {
-  outline-style: solid;
-  outline-width: 1px
 }
 
 .outline-2 {

@@ -237,16 +237,8 @@
   margin-left: -4px
 }
 
-.block {
-  display: block
-}
-
 .flex {
   display: flex
-}
-
-.grid {
-  display: grid
 }
 
 .hidden {
@@ -665,10 +657,6 @@
   padding: 8px
 }
 
-.p-3 {
-  padding: 12px
-}
-
 .p-4 {
   padding: 16px
 }
@@ -765,11 +753,6 @@
 .text-lg {
   font-size: 18px;
   line-height: calc(1.75/1.125)
-}
-
-.text-base {
-  font-size: 16px;
-  line-height: calc(1.5/1)
 }
 
 .text-sm {
@@ -888,11 +871,6 @@
   --fc-breezy-ring-color: var(--fc-breezy-background)
 }
 
-.outline {
-  outline-style: solid;
-  outline-width: 1px
-}
-
 .outline-2 {
   outline-style: solid;
   outline-width: 2px
@@ -916,11 +894,6 @@
 
 .\[background\:linear-gradient\(var\(--fc-breezy-strong\)\,var\(--fc-breezy-strong\)\)_var\(--fc-breezy-background\)\] {
   background: linear-gradient(var(--fc-breezy-strong), var(--fc-breezy-strong))var(--fc-breezy-background)
-}
-
-.not-last\:border-b:not(:last-child) {
-  border-bottom-style: var(--fc-breezy-border-style);
-  border-bottom-width: 1px
 }
 
 @media (hover:hover) {
