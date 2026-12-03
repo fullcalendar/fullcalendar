@@ -723,7 +723,7 @@ export default {
         ),
         info.hasNavLink && 'hover:underline',
       ),
-      slotHeaderDividerClass: 'border-b border-(--fc-pulse-strong-border) shadow-sm',
+      slotHeaderDividerClass: 'border-b border-(--fc-pulse-strong-border) not-print:shadow-sm',
     },
   },
 } as PluginInput

@@ -637,7 +637,7 @@ export default {
       ...dayRowCommonClasses,
       dayHeaderClass: getNormalDayHeaderBorderClass,
       dayHeaderDividerClass: (info) => joinClassNames(
-        info.multiMonthColumns === 1 && 'border-b border-(--fc-breezy-strong-border) shadow-sm'
+        info.multiMonthColumns === 1 && 'border-b border-(--fc-breezy-strong-border) not-print:shadow-sm'
       ),
       dayCellClass: getNormalDayCellBorderColorClass,
       dayCellBottomClass: getShortDayCellBottomClass,
@@ -760,7 +760,7 @@ export default {
         ),
         info.hasNavLink && 'hover:underline',
       ),
-      slotHeaderDividerClass: 'border-b border-(--fc-breezy-strong-border) shadow-sm',
+      slotHeaderDividerClass: 'border-b border-(--fc-breezy-strong-border) not-print:shadow-sm',
     },
   },
 } as PluginInput
