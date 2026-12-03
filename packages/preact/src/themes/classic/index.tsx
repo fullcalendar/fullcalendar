@@ -135,7 +135,7 @@ export default {
     toolbarTitleClass: "text-(length:--fc-classic-toolbar-title-font-size) leading-[calc(2/1.5)] font-(--fc-classic-toolbar-title-font-weight)",
     buttonGroupClass: "flex flex-row items-center",
     buttonClass: (info) => joinClassNames(
-      'border-x flex flex-row items-center focus-visible:outline-3 outline-(--fc-classic-button-outline) print:bg-white text-(length:--fc-classic-button-font-size) leading-[calc(1.25/0.875)] text-(--fc-classic-button-foreground) print:text-black button-reset',
+      'border-x flex flex-row items-center whitespace-nowrap focus-visible:outline-3 outline-(--fc-classic-button-outline) print:bg-white text-(length:--fc-classic-button-font-size) leading-[calc(1.25/0.875)] text-(--fc-classic-button-foreground) print:text-black button-reset',
       info.isIconOnly
         ? 'p-(--fc-classic-icon-button-padding)'
         : 'p-(--fc-classic-button-padding)',

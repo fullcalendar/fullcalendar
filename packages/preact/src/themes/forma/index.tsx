@@ -183,7 +183,7 @@ export default {
     toolbarTitleClass: "text-xl",
     buttonGroupClass: "flex flex-row items-center",
     buttonClass: (info) => joinClassNames(
-      'group py-1.5 rounded-sm flex flex-row items-center text-sm button-reset',
+      'group py-1.5 rounded-sm flex flex-row items-center whitespace-nowrap text-sm button-reset',
       info.isIconOnly ? 'px-2' : 'px-3',
       info.isIconOnly
         ? mutedHoverButtonClass

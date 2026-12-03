@@ -25,6 +25,8 @@
 - FIX: Bootstrap 5: the calendar's root no longer has the `fc-theme-bootstrap5` class, as the v6 upgrade guide says. Nothing in v7 styled it. A v6 rule scoped to it should move onto a class passed in `className`
 - FIX: MUI Monarch: week numbers and the timeline's upper slot headers were missing the slight brightening their tinted background is meant to have
 - FIX: Breezy and Pulse, when printed: the line under a timeline's header, and in Breezy under a one-column multi-month view's day headers, no longer has a drop shadow, like the time grid's lines already didn't
+- FIX: Monarch, Forma, Breezy, Pulse and Classic: a toolbar button's label no longer breaks onto two lines when its section is squeezed, as can happen with `toolbarLayout: 'none'` and an app's own arrangement
+- FIX: MUI: on a narrow calendar, a view button's label, such as Polish "Plan dnia", no longer breaks onto two lines when the view buttons are squeezed
 - FEATURE: The "+N more" popover takes its z-index from `popoverClass`, like the rest of its look, such as Tailwind's `z-50`. With neither a class nor `--fc-popover-z`, it's still 4
 - The `--fc-popover-z` CSS variable is deprecated. It still works, now in any CSS load order: an app's value on `:root` could lose to FullCalendar's own default, depending on how the bundler ordered the CSS. Set on the popover itself, through `popoverClass`, it still beats the class's z-index. Set on `:root`, it applies only when `popoverClass` sets no z-index
 - The `--fc-sticky-header-footer-z` CSS variable is removed. It never affected anything outside the calendar, which is its own stacking context. To raise or lower the calendar against the rest of the page, set a z-index on the calendar itself through `className`
