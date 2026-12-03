@@ -1,5 +1,17 @@
 import { LocaleInput } from '../index.js'
 
+function navigationUnitText(buttonText: string): string {
+  switch (buttonText) {
+    case '年':
+      return '一年'
+    case '日':
+    case '天':
+      return '一天'
+    default:
+      return buttonText || '一时段'
+  }
+}
+
 export default {
   code: 'zh-cn',
   week: {
@@ -8,14 +20,24 @@ export default {
     doy: 4, // The week that contains Jan 4th is the first week of the year.
   },
   buttonText: {
-    prev: '上月',
-    next: '下月',
+    prev: '上一个',
+    next: '下一个',
+    prevYear: '上一年',
+    nextYear: '下一年',
     today: '今天',
     year: '年',
     month: '月',
     week: '周',
     day: '日',
     list: '日程',
+  },
+  buttonHints: {
+    prev(buttonText) {
+      return `上${navigationUnitText(buttonText)}`
+    },
+    next(buttonText) {
+      return `下${navigationUnitText(buttonText)}`
+    },
   },
   weekText: '周',
   allDayText: '全天',
