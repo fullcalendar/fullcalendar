@@ -107,6 +107,10 @@
   order: -1
 }
 
+.order-1 {
+  order: 1
+}
+
 .m-1 {
   margin: 4px
 }

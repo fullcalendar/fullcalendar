@@ -144,7 +144,7 @@ export default {
     toolbarTitleClass: "text-2xl font-bold",
     buttonGroupClass: "btn-group",
     buttonClass: (info) => joinClassNames(
-      'btn btn-primary print:border-black print:bg-white print:text-black',
+      'btn btn-primary whitespace-nowrap print:border-black print:bg-white print:text-black',
       info.isSelected && 'active',
     ),
     buttons: {
@@ -207,8 +207,14 @@ export default {
       outlineOffsetClass,
     ),
     blockEventInnerClass: "text-(--fc-event-contrast-color) print:text-black",
-    blockEventTimeClass: "whitespace-nowrap overflow-hidden shrink-1",
-    blockEventTitleClass: "whitespace-nowrap overflow-hidden shrink-100",
+    blockEventTimeClass: (info) => joinClassNames(
+      'whitespace-nowrap overflow-hidden',
+      info.isShort ? 'order-1 shrink-100' : 'shrink-1', // one line: second, shrinks first. Otherwise shrinks second
+    ),
+    blockEventTitleClass: (info) => joinClassNames(
+      'whitespace-nowrap overflow-hidden',
+      info.isShort ? 'shrink-1' : 'shrink-100', // one line: first, shrinks second. Otherwise shrinks first
+    ),
 
     /* Row Event
     --------------------------------------------------------------------------------------------- */
@@ -452,6 +458,8 @@ export default {
       ------------------------------------------------------------------------------------------- */
 
       allDayHeaderClass: 'items-center justify-end',
+      // Classic's all-day row (36px empty). Bootstrap's events are taller than Classic's, so a row with
+      // one all-day event grows 3px. Accepted
       allDayHeaderInnerClass: (info) => joinClassNames(
         'mx-1 my-2 text-end',
         info.isNarrow ? xxsTextClass : 'text-sm',
