@@ -5,6 +5,13 @@
 
 - FIX: Strict Mode, in development: dragging the handle between two resource columns in a Resource Timeline resized them by the first movement only
 
+### Vue and Angular
+
+- FIX: A slot (Vue) or `<ng-template>` (Angular) and a content option of the same name both rendered, one after the other in the same element. For example, a `#dayHeaderContent` slot on Monarch, Forma, Breezy or Pulse, which set `dayHeaderContent`, showed the theme's day header and then the slot's. Now the slot replaces the option, which isn't called. That includes content set per item, such as a resource column's `headerContent`, which a `#resourceColumnHeaderContent` slot replaces too
+- An option that returned a Vue node (`h()`) or an Angular `TemplateRef` used to win over a slot or `<ng-template>` of the same name. The slot or template now wins
+- FIX: A `resourceExpanderContent`, `rowEventBeforeContent` or `rowEventAfterContent` slot or `<ng-template>` was ignored, so a stock theme's own chevron or arrow showed instead
+- FIX: When a slot was removed, the option's content rendered alongside what the slot had left behind
+
 ### Event Dragging
 
 - FIX: TimeGrid with a `snapDuration` shorter than `slotDuration`: starting to drag an event could shift it in time by a snap or more, depending on where it was grabbed, even when the pointer moved only sideways. On touch, a long press alone could move the event (#6382)

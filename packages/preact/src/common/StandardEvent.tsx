@@ -2,7 +2,7 @@ import { BaseComponent, setRef } from '../vdom-util'
 import { buildEventRangeTimeText, computeEventRangeDraggable, EventDisplayInfo, EventTextInfo, EventRenderRange, getEventTagAndAttrs, setElEventRange } from '../component-util/event-rendering'
 import { DateFormatter, DateMarker } from '@full-ui/headless-calendar'
 import { ContentContainer, generateClassName } from '../content-inject/ContentContainer'
-import { ElRef } from '../content-inject/ContentInjector'
+import { ElRef, hasCustomRenderingHandler } from '../content-inject/ContentInjector'
 import { memoize } from '../util/memoize'
 import { EventDef } from '../structs/event-def'
 import { EventInstance } from '../structs/event-instance'
@@ -167,8 +167,15 @@ export class StandardEvent extends BaseComponent<StandardEventProps> {
       !props.disableLiquid && classNames.liquid, // timegrid hack
     )
 
-    const beforeContent = props.display === 'row' && options.rowEventBeforeContent
-    const afterContent = props.display === 'row' && options.rowEventAfterContent
+    // a UI-framework slot/template counts as content too
+    const hasBeforeContent = props.display === 'row' && (
+      Boolean(options.rowEventBeforeContent) ||
+      hasCustomRenderingHandler('rowEventBeforeContent', options)
+    )
+    const hasAfterContent = props.display === 'row' && (
+      Boolean(options.rowEventAfterContent) ||
+      hasCustomRenderingHandler('rowEventAfterContent', options)
+    )
 
     return (
       <ContentContainer<EventDisplayInfo>
@@ -206,7 +213,7 @@ export class StandardEvent extends BaseComponent<StandardEventProps> {
               />
             )}
             {/* "before" element (resizer or left-arrow) */}
-            {(beforeClassName || beforeContent) && (
+            {(beforeClassName || hasBeforeContent) && (
               <div
                 className={joinClassNames(
                   beforeClassName,
@@ -221,14 +228,14 @@ export class StandardEvent extends BaseComponent<StandardEventProps> {
                   )
                 )}
               >
-                {beforeContent && (
+                {hasBeforeContent && (
                   <ContentContainer<EventDisplayInfo>
                     tag='div'
                     style={{ display: 'contents' }}
                     attrs={{ 'aria-hidden': true }}
                     renderProps={renderProps}
-                    generatorName={undefined}
-                    customGenerator={beforeContent}
+                    generatorName='rowEventBeforeContent'
+                    customGenerator={options.rowEventBeforeContent}
                   />
                 )}
                 {Boolean(renderProps.isStartResizable && renderProps.isSelected) && (
@@ -245,7 +252,7 @@ export class StandardEvent extends BaseComponent<StandardEventProps> {
               )}
             />
             {/* "after" element (resizer or left-arrow) */}
-            {(afterClassName || afterContent) && (
+            {(afterClassName || hasAfterContent) && (
               <div
                 className={joinClassNames(
                   afterClassName,
@@ -260,14 +267,14 @@ export class StandardEvent extends BaseComponent<StandardEventProps> {
                   )
                 )}
               >
-                {afterContent && (
+                {hasAfterContent && (
                   <ContentContainer<EventDisplayInfo>
                     tag='div'
                     style={{ display: 'contents' }}
                     attrs={{ 'aria-hidden': true }}
                     renderProps={renderProps}
-                    generatorName={undefined}
-                    customGenerator={afterContent}
+                    generatorName='rowEventAfterContent'
+                    customGenerator={options.rowEventAfterContent}
                   />
                 )}
                 {Boolean(renderProps.isEndResizable && renderProps.isSelected) && (

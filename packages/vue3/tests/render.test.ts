@@ -4,6 +4,7 @@ import { createI18n } from 'vue-i18n'
 import { mount } from '@vue/test-utils'
 import FullCalendar, { type CalendarOptions } from '../dist/index.js'
 import classicThemePlugin from '../dist/themes/classic.js'
+import monarchThemePlugin from '../dist/themes/monarch.js'
 import dayGridPlugin from '../dist/daygrid.js'
 
 const INITIAL_DATE = '2019-05-15'
@@ -550,7 +551,7 @@ test('renders a multi-day and timed event positioned correctly', () => {
   })
 })
 
-// component with vue slots AND custom render func
+// component with a custom render func that returns vue nodes
 
 const COMPONENT_WITH_SLOTS2 = {
   setup() {
@@ -565,12 +566,7 @@ const COMPONENT_WITH_SLOTS2 = {
       }
     }
 
-    return () => h(FullCalendar, { options: calendarOptions }, {
-      eventContent: (arg: any) => [
-        h('b', null, arg.timeText),
-        h('i', null, arg.event.title)
-      ]
-    })
+    return () => h(FullCalendar, { options: calendarOptions })
   }
 }
 
@@ -811,6 +807,103 @@ test('slot rendering reacts to bound parent state', async () => {
   await nextTick()
   expect(eventEl.findAll('b').length).toEqual(1)
   expect(eventEl.findAll('i').length).toEqual(0)
+})
+
+// a slot and an option for the same part: only the slot renders, and the option isn't called
+
+function mountWithEventOptionAndSlot(eventContent: CalendarOptions['eventContent']) {
+  let optionCallCnt = 0
+  let wrapper = mount({
+    setup() {
+      const calendarOptions: CalendarOptions = {
+        ...DEFAULT_OPTIONS,
+        eventClass: 'my-event',
+        events: [
+          { title: 'event0', start: INITIAL_DATE }
+        ],
+        eventContent: typeof eventContent === 'function'
+          ? (info: any) => {
+              optionCallCnt += 1
+              return (eventContent as any)(info)
+            }
+          : eventContent,
+      }
+
+      return () => h(FullCalendar, { options: calendarOptions }, {
+        eventContent: (arg: any) => h('b', { class: 'my-slot' }, arg.event.title)
+      })
+    }
+  })
+
+  return { wrapper, getOptionCallCnt: () => optionCallCnt }
+}
+
+test('a slot wins over an option that returns vue nodes', async () => {
+  let { wrapper, getOptionCallCnt } = mountWithEventOptionAndSlot(
+    () => h('i', { class: 'my-option' }, 'option')
+  )
+  await nextTick()
+
+  let eventEl = wrapper.findAll('.my-event')[0]
+  expect(eventEl.findAll('.my-slot').length).toBe(1)
+  expect(eventEl.findAll('.my-option').length).toBe(0)
+  expect(eventEl.text()).toBe('event0')
+  expect(getOptionCallCnt()).toBe(0)
+})
+
+test('a slot wins over an option that returns html', async () => {
+  let { wrapper, getOptionCallCnt } = mountWithEventOptionAndSlot(
+    () => ({ html: '<i class="my-option">option</i>' })
+  )
+  await nextTick()
+
+  let eventEl = wrapper.findAll('.my-event')[0]
+  expect(eventEl.findAll('.my-slot').length).toBe(1)
+  expect(eventEl.findAll('.my-option').length).toBe(0)
+  expect(eventEl.text()).toBe('event0')
+  expect(getOptionCallCnt()).toBe(0)
+})
+
+test('a slot wins over an option that returns true', async () => {
+  let { wrapper, getOptionCallCnt } = mountWithEventOptionAndSlot(() => true)
+  await nextTick()
+
+  let eventEl = wrapper.findAll('.my-event')[0]
+  expect(eventEl.findAll('.my-slot').length).toBe(1)
+  expect(eventEl.text()).toBe('event0') // not also core's default time and title
+  expect(getOptionCallCnt()).toBe(0)
+})
+
+test('a slot wins over an option that is a plain value', async () => {
+  let { wrapper } = mountWithEventOptionAndSlot('option' as any)
+  await nextTick()
+
+  let eventEl = wrapper.findAll('.my-event')[0]
+  expect(eventEl.findAll('.my-slot').length).toBe(1)
+  expect(eventEl.text()).toBe('event0')
+})
+
+test("a slot wins over a theme's option", async () => {
+  let wrapper = mount({
+    setup() {
+      const calendarOptions: CalendarOptions = {
+        ...DEFAULT_OPTIONS,
+        plugins: [monarchThemePlugin, dayGridPlugin],
+        initialView: 'dayGridWeek',
+        dayHeaderInnerClass: 'my-day-header-inner',
+      }
+
+      return () => h(FullCalendar, { options: calendarOptions }, {
+        dayHeaderContent: (arg: any) => h('b', { class: 'my-slot' }, `slot ${arg.text}`)
+      })
+    }
+  })
+  await nextTick()
+
+  let headerInnerEls = wrapper.findAll('.my-day-header-inner')
+  expect(headerInnerEls.length).toBe(7)
+  expect(headerInnerEls[0].findAll('.my-slot').length).toBe(1)
+  expect(headerInnerEls[0].text()).toBe('slot Sun 12') // not also Monarch's day name and number
 })
 
 // DOM geometry utils

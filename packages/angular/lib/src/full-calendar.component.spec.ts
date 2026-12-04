@@ -1,10 +1,11 @@
-import { Component, ViewChild } from '@angular/core';
+import { Component, TemplateRef, ViewChild } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FullCalendarModule } from './full-calendar.module';
 import { FullCalendarComponent } from './full-calendar.component';
 
 import { CalendarOptions } from '@fullcalendar/angular';
 import classicThemePlugin from '@fullcalendar/angular/themes/classic';
+import monarchThemePlugin from '@fullcalendar/angular/themes/monarch';
 import dayGridPlugin from '@fullcalendar/angular/daygrid';
 import interactionPlugin from '@fullcalendar/angular/interaction';
 import listPlugin from '@fullcalendar/angular/list';
@@ -704,6 +705,125 @@ describe(`during background custom event rendering`, async () => {
       done()
     }, 100)
   })
+});
+
+// a template and an option for the same part: only the template renders, and the option isn't called
+
+@Component({
+  template: `
+    <full-calendar [options]="calendarOptions">
+      <ng-template #eventContent let-arg>
+        <b class="my-template">{{ arg.event.title }}</b>
+      </ng-template>
+    </full-calendar>
+    <ng-template #optionTemplate let-arg>
+      <i class="my-option">option</i>
+    </ng-template>
+  `
+})
+class EventTemplateAndOptionHostComponent {
+  @ViewChild('optionTemplate', { static: true }) optionTemplate?: TemplateRef<any>;
+
+  calendarOptions: CalendarOptions = {}
+  optionCallCnt = 0
+
+  setEventContent(getRes: () => any) {
+    this.calendarOptions = {
+      ...DEFAULT_OPTIONS,
+      eventClass: 'my-event',
+      events: [buildEvent()],
+      eventContent: () => {
+        this.optionCallCnt++
+        return getRes()
+      },
+    }
+  }
+}
+
+describe('a template and an event content option', () => {
+  let component: EventTemplateAndOptionHostComponent;
+  let fixture: ComponentFixture<EventTemplateAndOptionHostComponent>;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [FullCalendarModule],
+      declarations: [EventTemplateAndOptionHostComponent]
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(EventTemplateAndOptionHostComponent);
+    component = fixture.componentInstance;
+  });
+
+  function expectTemplateOnly() {
+    const eventEl = fixture.nativeElement.querySelector('.my-event');
+    expect(eventEl.querySelectorAll('.my-template').length).toBe(1);
+    expect(eventEl.querySelectorAll('.my-option').length).toBe(0);
+    expect(eventEl.textContent.trim()).toBe('event'); // not also core's default time and title
+    expect(component.optionCallCnt).toBe(0);
+  }
+
+  it('renders only the template when the option returns a TemplateRef', () => {
+    component.setEventContent(() => component.optionTemplate);
+    fixture.detectChanges();
+    expectTemplateOnly();
+  });
+
+  it('renders only the template when the option returns html', () => {
+    component.setEventContent(() => ({ html: '<i class="my-option">option</i>' }));
+    fixture.detectChanges();
+    expectTemplateOnly();
+  });
+
+  it('renders only the template when the option returns true', () => {
+    component.setEventContent(() => true);
+    fixture.detectChanges();
+    expectTemplateOnly();
+  });
+
+  it('renders only the template when the option returns a plain value', () => {
+    component.setEventContent(() => 'option');
+    fixture.detectChanges();
+    expectTemplateOnly();
+  });
+});
+
+@Component({
+  template: `
+    <full-calendar [options]="calendarOptions">
+      <ng-template #dayHeaderContent let-arg>
+        <b class="my-template">template {{ arg.text }}</b>
+      </ng-template>
+    </full-calendar>
+  `
+})
+class ThemeOptionAndTemplateHostComponent {
+  calendarOptions: CalendarOptions = {
+    plugins: [monarchThemePlugin, dayGridPlugin],
+    initialView: 'dayGridWeek',
+    initialDate: '2019-05-15',
+    dayHeaderInnerClass: 'my-day-header-inner',
+  }
+}
+
+describe('a template and a theme\'s option', () => {
+  let fixture: ComponentFixture<ThemeOptionAndTemplateHostComponent>;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [FullCalendarModule],
+      declarations: [ThemeOptionAndTemplateHostComponent]
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(ThemeOptionAndTemplateHostComponent);
+    fixture.detectChanges();
+  });
+
+  it('renders only the template', () => {
+    const headerInnerEls = fixture.nativeElement.querySelectorAll('.my-day-header-inner');
+    expect(headerInnerEls.length).toBe(7);
+    expect(headerInnerEls[0].querySelectorAll('.my-template').length).toBe(1);
+    expect(headerInnerEls[0].textContent.trim()).toBe('template Sun 12'); // not also Monarch's day name and number
+  });
 });
 
 // FullCalendar data utils

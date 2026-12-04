@@ -26,7 +26,7 @@ export interface ElProps extends ElAttrsProps {
 
 export interface ContentGeneratorProps<RenderProps> {
   renderProps: RenderProps
-  generatorName: string | undefined // for informing UI-framework if `customGenerator` is undefined
+  generatorName: string | undefined // for UI-framework slots/templates, which win over `customGenerator`
   customGenerator?: ContentGenerator<RenderProps>
   defaultGenerator?: (renderProps: RenderProps) => ReactNode
 }
@@ -42,6 +42,7 @@ export class ContentInjector<RenderProps> extends BaseComponent<ContentInjectorP
   private queuedDomNodes: Node[] = []
   private currentDomNodes: Node[] = []
   private currentGeneratorMeta: any
+  private isCustomRendering = false // whether the UI-framework renders this element's content
 
   render() {
     const { props, context } = this
@@ -53,7 +54,12 @@ export class ContentInjector<RenderProps> extends BaseComponent<ContentInjectorP
     let queuedDomNodes: Node[] = []
     let currentGeneratorMeta: any
 
-    if (customGenerator != null) {
+    if (hasCustomRenderingHandler(props.generatorName, options)) {
+      // A UI-framework slot/template for this part wins over the option, which isn't called.
+      // Leave the element empty: triggerCustomRendering hands the slot to the framework.
+      // NOTE: checked by the top-level name, so it also beats per-item content merged into
+      // `customGenerator` (see mergeContentInjectors)
+    } else if (customGenerator != null) {
       const customGeneratorRes = typeof customGenerator === 'function' ?
         customGenerator(renderProps) :
         customGenerator
@@ -81,7 +87,7 @@ export class ContentInjector<RenderProps> extends BaseComponent<ContentInjectorP
         }
       }
     } else {
-      useDefault = !hasCustomRenderingHandler(props.generatorName, options)
+      useDefault = true
     }
 
     if (useDefault && defaultGenerator) {
@@ -117,14 +123,26 @@ export class ContentInjector<RenderProps> extends BaseComponent<ContentInjectorP
         this.currentGeneratorMeta ??
         customRenderingMetaMap?.[props.generatorName]
 
-      if (generatorMeta) {
+      if (isActive && generatorMeta) {
         handleCustomRendering({
           id: this.id,
-          isActive,
+          isActive: true,
           containerEl: this.el!,
           generatorMeta,
           renderProps: props.renderProps,
         })
+        this.isCustomRendering = true
+      } else if (this.isCustomRendering) {
+        // the UI-framework rendered here before: have it remove its content, on unmount, or when
+        // core renders instead, such as when the slot was removed
+        handleCustomRendering({
+          id: this.id,
+          isActive: false,
+          containerEl: this.el!,
+          generatorMeta,
+          renderProps: props.renderProps,
+        })
+        this.isCustomRendering = false
       }
     }
   }
