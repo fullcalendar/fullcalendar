@@ -80,7 +80,9 @@ const dayRowCommonClasses: CalendarOptions = {
     info.isEnd && joinClassNames('rounded-e-(--fc-classic-event-radius)', info.isNarrow ? 'me-px' : 'me-(--fc-classic-event-margin-inline)'),
   ),
 
-  rowEventInnerClass: 'p-(--fc-classic-event-padding) gap-1',
+  rowEventInnerClass: 'py-(--fc-classic-event-padding) gap-0.5',
+  rowEventTimeClass: 'px-(--fc-classic-event-padding)',
+  rowEventTitleClass: 'px-(--fc-classic-event-padding)',
 
   /* Day Row > More-Link
   ----------------------------------------------------------------------------------------------- */

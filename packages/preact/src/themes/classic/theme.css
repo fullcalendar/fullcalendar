@@ -665,10 +665,6 @@ which wins in any load order, since :where() has no specificity.
   padding: var(--fc-classic-day-number-padding)
 }
 
-.p-\(--fc-classic-event-padding\) {
-  padding: var(--fc-classic-event-padding)
-}
-
 .p-\(--fc-classic-icon-button-padding\) {
   padding: var(--fc-classic-icon-button-padding)
 }
@@ -697,6 +693,10 @@ which wins in any load order, since :where() has no specificity.
   padding-inline: 1px
 }
 
+.px-\(--fc-classic-event-padding\) {
+  padding-inline: var(--fc-classic-event-padding)
+}
+
 .py-0\.5 {
   padding-block: 2px
 }
@@ -715,6 +715,10 @@ which wins in any load order, since :where() has no specificity.
 
 .py-px {
   padding-block: 1px
+}
+
+.py-\(--fc-classic-event-padding\) {
+  padding-block: var(--fc-classic-event-padding)
 }
 
 .ps-0\.5 {
