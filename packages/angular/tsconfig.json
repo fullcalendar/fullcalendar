@@ -14,6 +14,13 @@
       ],
       "@fullcalendar/angular/*": [
         "dist/lib/*"
+      ],
+      // Under `pnpm dev`, fullcalendar's types are unbundled and import react, which its JS remaps to preact
+      "react": [
+        "../vanilla/node_modules/preact/compat"
+      ],
+      "react-dom": [
+        "../vanilla/node_modules/preact/compat"
       ]
     },
     "noImplicitReturns": true,
