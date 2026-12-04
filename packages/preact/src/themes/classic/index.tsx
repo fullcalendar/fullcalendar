@@ -207,8 +207,8 @@ export default {
       outlineOffsetClass,
     ),
     blockEventInnerClass: "text-(--fc-event-contrast-color) print:text-black",
-    blockEventTimeClass: "whitespace-nowrap overflow-hidden shrink-1",
-    blockEventTitleClass: "whitespace-nowrap overflow-hidden shrink-100 font-(--fc-classic-block-event-title-font-weight)",
+    blockEventTimeClass: (info) => joinClassNames('whitespace-nowrap overflow-hidden', info.isShort ? 'order-1 shrink-100' : 'shrink-1'),
+    blockEventTitleClass: (info) => joinClassNames('whitespace-nowrap overflow-hidden font-(--fc-classic-block-event-title-font-weight)', info.isShort ? 'shrink-1' : 'shrink-100'),
 
     /* Row Event
     --------------------------------------------------------------------------------------------- */

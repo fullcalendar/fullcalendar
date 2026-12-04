@@ -144,6 +144,10 @@ which wins in any load order, since :where() has no specificity.
   order: -1
 }
 
+.order-1 {
+  order: 1
+}
+
 .m-1 {
   margin: 4px
 }
