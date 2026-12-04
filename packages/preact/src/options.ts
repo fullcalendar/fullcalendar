@@ -246,6 +246,16 @@ export const BASE_OPTION_REFINERS = {
   buttonClass: refineClassNameGenerator as Identity<ClassNameGenerator<ButtonInfo>>,
 
   /**
+   * The icon of every toolbar button that shows one, receiving `ButtonInfo`, so one generator, Vue
+   * slot or Angular template can draw them all by the button's `name`. A button's own `iconContent`
+   * or `iconClass` wins over it, and its `iconContent` can return `true` to fall back to it. Doesn't
+   * decide which buttons show an icon: with `buttonDisplay: 'auto'`, only a button's own icon does,
+   * so set `display: 'icon'` on the buttons this draws.
+   * @see https://fullcalendar.io/docs/buttonIconContent
+   */
+  buttonIconContent: identity as Identity<ContentGenerator<ButtonInfo>>,
+
+  /**
    * The duration assumed for all-day events that have no `end`. The event's actual `end` stays unset
    * unless `forceEventDuration` is `true`.
    * @see https://fullcalendar.io/docs/defaultAllDayEventDuration

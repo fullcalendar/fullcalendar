@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { CalendarOptions } from 'fullcalendar'
 import { initCalendar } from '../lib/calendar'
 import { getEventEls } from '../lib/models/events'
+import { ToolbarModel } from '../lib/models/toolbar'
 import { waitForSettle } from '../lib/settle'
 import { buildSlotOptions, querySlotEls } from '../lib/slots'
 
@@ -104,5 +105,46 @@ describe('a slot and a content option for the same part', () => {
     const [eventEl] = getEventEls(calendar.el)
     expect(querySlotEls(eventEl).map((el) => el.textContent)).toEqual(['before', 'after'])
     expect(eventEl.textContent).not.toContain('option')
+  })
+
+  describe('buttonIconContent', () => {
+    // the test default headerToolbar is start:'title', end:'today prev,next'
+    it('replaces the theme\'s own button icons, receiving ButtonInfo', async () => {
+      const calendar = initCalendar({
+        ...options,
+        ...buildSlotOptions({
+          buttonIconContent: (info) => `slot-${info.name}`,
+        }),
+        buttonIconContent: () => 'option',
+      })
+      await waitForSettle()
+
+      const toolbar = ToolbarModel.header(calendar.el)!
+      const prevEl = toolbar.getButton('Previous Month')
+      expect(querySlotEls(prevEl).length).toBe(1)
+      expect(prevEl.textContent).toBe('slot-prev')
+      expect(prevEl.querySelector('svg')).toBe(null) // not also Classic's chevron
+      expect(toolbar.getButton('Next Month').textContent).toBe('slot-next')
+
+      // with buttonDisplay 'auto', a button without its own icon shows text, and no slot
+      const todayEl = toolbar.getButton('This Month')
+      expect(querySlotEls(todayEl).length).toBe(0)
+      expect(todayEl.textContent).toBe('Today')
+    })
+
+    it('replaces a button\'s own iconClass', async () => {
+      const calendar = initCalendar({
+        ...options,
+        ...buildSlotOptions({
+          buttonIconContent: (info) => `slot-${info.name}`,
+        }),
+        buttons: { today: { iconClass: 'my-icon-class' } },
+      })
+      await waitForSettle()
+
+      const todayEl = ToolbarModel.header(calendar.el)!.getButton('This Month')
+      expect(todayEl.textContent).toBe('slot-today')
+      expect(todayEl.querySelector('.my-icon-class')).toBe(null)
+    })
   })
 })

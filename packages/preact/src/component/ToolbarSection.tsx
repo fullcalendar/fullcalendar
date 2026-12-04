@@ -21,6 +21,10 @@ export interface ToolbarSectionProps extends ToolbarContent {
   titleId?: string
 }
 
+// shared, so a grouped button's ButtonInfo stays shallow-equal across renders and its icon isn't rerendered
+const BUTTON_GROUP_WITH_SELECTION: ButtonGroupInfo = Object.freeze({ hasSelection: true })
+const BUTTON_GROUP_WITHOUT_SELECTION: ButtonGroupInfo = Object.freeze({ hasSelection: false })
+
 export class ToolbarSection extends BaseComponent<ToolbarSectionProps> {
   render(): any {
     let { props } = this
@@ -101,18 +105,10 @@ export class ToolbarSection extends BaseComponent<ToolbarSectionProps> {
             : 'text'
         }
 
-        let iconNode: ReactNode
-        if (buttonDisplay !== 'text') {
-          iconNode = (
-            <ButtonIcon
-              className={widget.buttonIconClass}
-              contentGenerator={widget.buttonIconContent}
-            />
-          )
-        }
-
         let inGroup = widgetGroup.length > 1 && isOnlyButtons
-        let buttonGroup: ButtonGroupInfo | null = inGroup ? { hasSelection: isOnlyView } : null
+        let buttonGroup: ButtonGroupInfo | null = inGroup
+          ? (isOnlyView ? BUTTON_GROUP_WITH_SELECTION : BUTTON_GROUP_WITHOUT_SELECTION)
+          : null
         let renderProps: ButtonInfo = {
           name,
           text: widget.buttonText,
@@ -121,6 +117,17 @@ export class ToolbarSection extends BaseComponent<ToolbarSectionProps> {
           isDisabled,
           isIconOnly: buttonDisplay === 'icon',
           buttonGroup,
+        }
+
+        let iconNode: ReactNode
+        if (buttonDisplay !== 'text') {
+          iconNode = (
+            <ButtonIcon
+              renderProps={renderProps}
+              className={widget.buttonIconClass}
+              contentGenerator={widget.buttonIconContent}
+            />
+          )
         }
 
         children.push(

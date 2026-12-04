@@ -826,6 +826,47 @@ describe('a template and a theme\'s option', () => {
   });
 });
 
+// a buttonIconContent template
+
+@Component({
+  template: `
+    <full-calendar [options]="calendarOptions">
+      <ng-template #buttonIconContent let-arg>
+        <b class="my-template">{{ arg.name }}</b>
+      </ng-template>
+    </full-calendar>
+  `
+})
+class ButtonIconTemplateHostComponent {
+  calendarOptions: CalendarOptions = {
+    ...DEFAULT_OPTIONS,
+    headerToolbar: { start: 'title', end: 'today prev,next' },
+    buttonClass: (info) => `my-button-${info.name}`,
+  }
+}
+
+describe('a buttonIconContent template', () => {
+  let fixture: ComponentFixture<ButtonIconTemplateHostComponent>;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [FullCalendarModule],
+      declarations: [ButtonIconTemplateHostComponent]
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(ButtonIconTemplateHostComponent);
+    fixture.detectChanges();
+  });
+
+  it('replaces the theme\'s button icons', () => {
+    const prevEl = fixture.nativeElement.querySelector('.my-button-prev');
+    expect(prevEl.querySelectorAll('.my-template').length).toBe(1);
+    expect(prevEl.querySelectorAll('svg').length).toBe(0); // not also Classic's chevron
+    expect(prevEl.textContent.trim()).toBe('prev');
+    expect(fixture.nativeElement.querySelector('.my-button-today').textContent.trim()).toBe('Today');
+  });
+});
+
 // FullCalendar data utils
 
 function buildEvent() {

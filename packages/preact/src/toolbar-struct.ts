@@ -57,7 +57,7 @@ export interface ButtonInput {
   className?: ClassNameGenerator<ButtonInfo>
   display?: ButtonDisplay
   iconClass?: string | undefined,
-  iconContent?: ContentGenerator<{}>,
+  iconContent?: ContentGenerator<ButtonInfo>,
   text?: string
   isPrimary?: boolean
 }
@@ -71,7 +71,7 @@ export interface ToolbarWidget {
   buttonHint?: string | ((currentUnit: string) => string)
   buttonDisplay?: ButtonDisplay
   buttonIconClass?: string | undefined
-  buttonIconContent?: ContentGenerator<{}>,
+  buttonIconContent?: ContentGenerator<ButtonInfo>,
   buttonClick?: (ev: MouseEvent) => void
   buttonIsPrimary?: boolean
   buttonClass?: ClassNameGenerator<ButtonInfo>

@@ -22,6 +22,8 @@
 
 ### Toolbar
 
+- FEATURE: `buttonIconContent`, the icon of every toolbar button that shows one. It receives `ButtonInfo`, whose `name` says which button, so one function draws them all. In Vue and Angular it can be a `#buttonIconContent` slot or `<ng-template>`, to draw the icons with the app's own components. A button's own `iconContent` or `iconClass` wins over the option, but a slot or template replaces both, including a theme's chevrons. It doesn't make a button show an icon: with `buttonDisplay: 'auto'`, only a button's own icon does, so give the buttons it draws `display: 'icon'` in `buttons`
+- FEATURE: A button's own `iconContent` receives `ButtonInfo`, and can return `true` to fall back to `buttonIconContent`
 - FEATURE: `toolbarLayout`. `'wrap'` lays out a toolbar's sections in a row, spaced apart, wrapping onto a new line when they don't fit. `'none'` adds no layout, so an app arranges the toolbar with `toolbarClass` and `toolbarSectionClass`, breakpoints included, without colliding with the theme's classes. It defaults to `'none'`, and the stock themes and Bootstrap 5 set `'wrap'`, so their toolbars look as before
 - FEATURE: `toolbarClass`, `headerToolbarClass`, `footerToolbarClass` and `toolbarSectionClass` receive `layout`. The stock themes and Bootstrap 5 drop their gaps, between the sections and between the parts within each, under `'none'`
 - Under `'wrap'`, the arrangement is FullCalendar's and CSS can't override it. An app that rearranged a stock theme's toolbar with its own CSS should set `toolbarLayout: 'none'` and arrange it in full

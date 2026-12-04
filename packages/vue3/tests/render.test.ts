@@ -906,6 +906,30 @@ test("a slot wins over a theme's option", async () => {
   expect(headerInnerEls[0].text()).toBe('slot Sun 12') // not also Monarch's day name and number
 })
 
+test('a #buttonIconContent slot replaces the theme\'s button icons', async () => {
+  let wrapper = mount({
+    setup() {
+      const calendarOptions: CalendarOptions = {
+        ...DEFAULT_OPTIONS,
+        headerToolbar: { start: 'title', end: 'today prev,next' },
+        buttonClass: (info) => `my-button-${info.name}`,
+      }
+
+      return () => h(FullCalendar, { options: calendarOptions }, {
+        buttonIconContent: (arg: any) => h('b', { class: 'my-slot' }, arg.name)
+      })
+    }
+  })
+  await nextTick()
+
+  let prevEl = wrapper.find('.my-button-prev')
+  expect(prevEl.findAll('.my-slot').length).toBe(1)
+  expect(prevEl.findAll('svg').length).toBe(0) // not also Classic's chevron
+  expect(prevEl.text()).toBe('prev')
+  expect(wrapper.find('.my-button-next').text()).toBe('next')
+  expect(wrapper.find('.my-button-today').text()).toBe('Today') // shows text, with buttonDisplay 'auto'
+})
+
 // DOM geometry utils
 
 function anyElsIntersect(els: Element[]) {
