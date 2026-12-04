@@ -31,6 +31,11 @@
 - Under `'wrap'`, the arrangement is FullCalendar's and CSS can't override it. An app that rearranged a stock theme's toolbar with its own CSS should set `toolbarLayout: 'none'` and arrange it in full
 - Breezy: the toolbar no longer clips what doesn't fit, such as buttons on a narrow screen
 
+### Resource Timeline
+
+- FEATURE: `resourceColumnHeaderContent` and the other resource column header hooks receive `level`, `field` and `index`, so one function, Vue slot or Angular template can give each column its own header. `level` is `0` for a column's header and `1` for the super-header that appears above the columns when `resourceColumns` and the `resourceColumnHeaderContent` option are both set. A slot or template alone doesn't make the super-header appear, so it sees only `level` `0`. `field` is the column's, as its cells get, and `index` is the column's position in `resourceColumns` as written, which tells apart columns without a `field`. The super-header gets neither `field` nor `index`. Without `resourceColumns`, the one "Resources" column has `field` `'title'` and `index` `0`
+- FEATURE: `resourceCellContent` and the other resource cell hooks receive `index` too. A group column's cells (`group: true`) also receive `field`, as other cells already did
+
 ### Themes
 
 - FIX: Bootstrap 5: the calendar's root no longer has the `fc-theme-bootstrap5` class, as the v6 upgrade guide says. Nothing in v7 styled it. A v6 rule scoped to it should move onto a class passed in `className`
