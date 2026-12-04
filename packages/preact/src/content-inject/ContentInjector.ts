@@ -123,26 +123,19 @@ export class ContentInjector<RenderProps> extends BaseComponent<ContentInjectorP
         this.currentGeneratorMeta ??
         customRenderingMetaMap?.[props.generatorName]
 
-      if (isActive && generatorMeta) {
+      const isCustomRendering = Boolean(isActive && generatorMeta)
+
+      // also when the UI-framework rendered here before, so it removes its content: on unmount, or
+      // when core renders instead, such as when the slot was removed
+      if (isCustomRendering || this.isCustomRendering) {
         handleCustomRendering({
           id: this.id,
-          isActive: true,
+          isActive: isCustomRendering,
           containerEl: this.el!,
           generatorMeta,
           renderProps: props.renderProps,
         })
-        this.isCustomRendering = true
-      } else if (this.isCustomRendering) {
-        // the UI-framework rendered here before: have it remove its content, on unmount, or when
-        // core renders instead, such as when the slot was removed
-        handleCustomRendering({
-          id: this.id,
-          isActive: false,
-          containerEl: this.el!,
-          generatorMeta,
-          renderProps: props.renderProps,
-        })
-        this.isCustomRendering = false
+        this.isCustomRendering = isCustomRendering
       }
     }
   }
