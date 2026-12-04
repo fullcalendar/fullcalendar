@@ -48,6 +48,7 @@ import {
   ButtonInfo,
   ButtonGroupInfo,
   ToolbarElementInput,
+  ToolbarElementInfo,
   ToolbarSectionInfo,
   ToolbarInfo,
   ToolbarLayout,
@@ -124,13 +125,22 @@ export const BASE_OPTION_REFINERS = {
   >,
 
   /**
-   * Custom toolbar elements keyed by name, each a content injection input. Reference the names in
+   * Custom toolbar elements keyed by name, each a content injection input receiving
+   * `ToolbarElementInfo`, or `true` to have `toolbarElementContent` draw it. Reference the names in
    * `headerToolbar` or `footerToolbar` alongside buttons and `title`.
    * @see https://fullcalendar.io/docs/toolbarElements
    */
   toolbarElements: identity as Identity<{
     [elementName: string]: ToolbarElementInput
   }>,
+
+  /**
+   * The content of every custom toolbar element declared in `toolbarElements`, receiving
+   * `ToolbarElementInfo`, so one generator, Vue slot or Angular template can draw them all by the
+   * element's `name`. An element's own content wins over it, and can return `true` to fall back to it.
+   * @see https://fullcalendar.io/docs/toolbarElementContent
+   */
+  toolbarElementContent: identity as Identity<ContentGenerator<ToolbarElementInfo>>,
 
   /**
    * Text for the toolbar's `prev` button. Defined by the locale; only visible when the button
@@ -2564,6 +2574,7 @@ export const COMPLEX_OPTION_COMPARATORS: {
   headerToolbar: isMaybePropsEqualShallow,
   footerToolbar: isMaybePropsEqualShallow,
   buttons: isMaybePropsEqualDepth1,
+  toolbarElements: isMaybePropsEqualShallow, // an equal-but-new value, like `{ search: true }` from a React rerender
   plugins: isMaybeArraysEqual,
   events: isMaybeArraysEqual,
   eventSources: isMaybeArraysEqual,

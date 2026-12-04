@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { CalendarOptions } from 'fullcalendar'
 import { initCalendar } from '../lib/calendar'
-import { getEventEls } from '../lib/models/events'
+import { getEventEls, queryParts } from '../lib/models/events'
 import { ToolbarModel } from '../lib/models/toolbar'
 import { waitForSettle } from '../lib/settle'
 import { buildSlotOptions, querySlotEls } from '../lib/slots'
@@ -145,6 +145,49 @@ describe('a slot and a content option for the same part', () => {
       const todayEl = ToolbarModel.header(calendar.el)!.getButton('This Month')
       expect(todayEl.textContent).toBe('slot-today')
       expect(todayEl.querySelector('.my-icon-class')).toBe(null)
+    })
+  })
+
+  describe('toolbarElementContent', () => {
+    function getStartSectionEl(calendar: { el: HTMLElement }): HTMLElement {
+      return queryParts(ToolbarModel.header(calendar.el)!.el, 'toolbarSection')[0]
+    }
+
+    it('draws an element declared with true, receiving its name', async () => {
+      const calendar = initCalendar({
+        ...options,
+        ...buildSlotOptions({
+          toolbarElementContent: (info) => `slot-${info.name}`,
+        }),
+        headerToolbar: { start: 'search', end: 'today' },
+        toolbarElements: { search: true },
+      })
+      await waitForSettle()
+
+      const sectionEl = getStartSectionEl(calendar)
+      expect(querySlotEls(sectionEl).length).toBe(1)
+      expect(sectionEl.textContent).toBe('slot-search')
+    })
+
+    it('replaces an element\'s own content', async () => {
+      let ownCallCnt = 0
+      const calendar = initCalendar({
+        ...options,
+        ...buildSlotOptions({
+          toolbarElementContent: (info) => `slot-${info.name}`,
+        }),
+        headerToolbar: { start: 'search', end: 'today' },
+        toolbarElements: {
+          search: () => {
+            ownCallCnt++
+            return 'own'
+          },
+        },
+      })
+      await waitForSettle()
+
+      expect(getStartSectionEl(calendar).textContent).toBe('slot-search')
+      expect(ownCallCnt).toBe(0)
     })
   })
 })

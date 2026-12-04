@@ -867,6 +867,45 @@ describe('a buttonIconContent template', () => {
   });
 });
 
+// a toolbarElementContent template
+
+@Component({
+  template: `
+    <full-calendar [options]="calendarOptions">
+      <ng-template #toolbarElementContent let-arg>
+        <input class="my-template" [placeholder]="arg.name" />
+      </ng-template>
+    </full-calendar>
+  `
+})
+class ToolbarElementTemplateHostComponent {
+  calendarOptions: CalendarOptions = {
+    ...DEFAULT_OPTIONS,
+    headerToolbar: { start: 'search', end: 'today' },
+    toolbarElements: { search: true },
+  }
+}
+
+describe('a toolbarElementContent template', () => {
+  let fixture: ComponentFixture<ToolbarElementTemplateHostComponent>;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [FullCalendarModule],
+      declarations: [ToolbarElementTemplateHostComponent]
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(ToolbarElementTemplateHostComponent);
+    fixture.detectChanges();
+  });
+
+  it('draws an element declared with true', () => {
+    const inputEls = fixture.nativeElement.querySelectorAll('.my-template');
+    expect(inputEls.length).toBe(1);
+    expect(inputEls[0].placeholder).toBe('search');
+  });
+});
+
 // FullCalendar data utils
 
 function buildEvent() {

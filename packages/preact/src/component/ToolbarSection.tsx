@@ -4,6 +4,7 @@ import { ToolbarWidget, ButtonInfo, ButtonGroupInfo } from '../toolbar-struct'
 import { joinClassNames } from '../util/html'
 import { ContentContainer, generateClassName } from '../content-inject/ContentContainer'
 import { ButtonIcon } from './ButtonIcon'
+import { ToolbarElement } from './ToolbarElement'
 import classNames from '../styles.module.css'
 
 export interface ToolbarContent {
@@ -83,13 +84,7 @@ export class ToolbarSection extends BaseComponent<ToolbarSectionProps> {
         )
       } else if (customElement) {
         children.push(
-          <ContentContainer
-            tag='span'
-            style={{ display: 'contents' }}
-            renderProps={{}}
-            generatorName={undefined}
-            customGenerator={customElement}
-          />
+          <ToolbarElement name={name} content={customElement} />
         )
       } else {
         let isSelected = name === props.selectedButton

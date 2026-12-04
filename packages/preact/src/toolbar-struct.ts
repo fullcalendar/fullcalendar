@@ -90,4 +90,9 @@ export interface ToolbarInput {
 // Custom Elements
 // -------------------------------------------------------------------------------------------------
 
-export type ToolbarElementInput = ContentGenerator<{}>
+export interface ToolbarElementInfo {
+  name: string
+}
+
+// `true` declares an element drawn by the top-level toolbarElementContent
+export type ToolbarElementInput = ContentGenerator<ToolbarElementInfo> | true

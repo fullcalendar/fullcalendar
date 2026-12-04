@@ -930,6 +930,27 @@ test('a #buttonIconContent slot replaces the theme\'s button icons', async () =>
   expect(wrapper.find('.my-button-today').text()).toBe('Today') // shows text, with buttonDisplay 'auto'
 })
 
+test('a #toolbarElementContent slot draws an element declared with true', async () => {
+  let wrapper = mount({
+    setup() {
+      const calendarOptions: CalendarOptions = {
+        ...DEFAULT_OPTIONS,
+        headerToolbar: { start: 'search', end: 'today' },
+        toolbarElements: { search: true },
+      }
+
+      return () => h(FullCalendar, { options: calendarOptions }, {
+        toolbarElementContent: (arg: any) => h('input', { class: 'my-slot', placeholder: arg.name })
+      })
+    }
+  })
+  await nextTick()
+
+  let inputEls = wrapper.findAll('.my-slot')
+  expect(inputEls.length).toBe(1)
+  expect((inputEls[0].element as HTMLInputElement).placeholder).toBe('search')
+})
+
 // DOM geometry utils
 
 function anyElsIntersect(els: Element[]) {
