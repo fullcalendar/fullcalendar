@@ -154,3 +154,27 @@ describe('themes', () => {
     expect(consoleErrorSpy).not.toHaveBeenCalled()
   })
 })
+
+
+describe('narrow dated headers', () => {
+  const cases = themes.filter((theme) => theme.name === 'pulse' || theme.name === 'breezy')
+    .flatMap((theme) => ['dayGridWeek', 'timeGridWeek'].map((viewName) => ({ ...theme, viewName })))
+
+  it.each(cases)('keeps dates visible in $name $viewName', async ({ plugin, css, viewName }) => {
+    injectCss(css)
+    const el = createCalendarElement()
+    el.style.width = '280px'
+    const calendar = new Calendar(el, {
+      plugins: [plugin, dayGridPlugin, timeGridPlugin, testPlugin],
+      initialView: viewName,
+      initialDate: '2024-05-12',
+      timeZone: 'UTC',
+    })
+    calendar.render()
+    await waitForSettle()
+
+    const headers = el.querySelectorAll('.test-part-dayHeader')
+    expect(headers[0].textContent).toContain('12')
+    expect(headers[6].textContent).toContain('18')
+  })
+})
