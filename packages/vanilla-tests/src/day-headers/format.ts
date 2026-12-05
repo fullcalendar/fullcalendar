@@ -7,7 +7,7 @@ import frLocale from 'fullcalendar/locales/fr'
 import koLocale from 'fullcalendar/locales/ko'
 import nlLocale from 'fullcalendar/locales/nl'
 import zhCnLocale from 'fullcalendar/locales/zh-cn'
-import { initCalendar } from '../lib/calendar'
+import { initCalendar, createCalendarElement } from '../lib/calendar'
 import { queryParts } from '../lib/models/events'
 import { waitForSettle } from '../lib/settle'
 import { getVisibleText } from '../lib/text'
@@ -94,4 +94,36 @@ describe('day names in dayGridDay', () => {
   ])('translates them for the %s locale', async (_name, locale, expected) => {
     expect(await getFirstHeaderText({ initialView: 'dayGridDay', initialDate: '2019-03-17', locale })).toBe(expected)
   })
+})
+
+
+describe('narrow day headers', () => {
+  it.each(['dayGridWeek', 'timeGridWeek'])('keeps dates visible in a narrow %s', async (initialView) => {
+    const el = createCalendarElement()
+    el.style.width = '280px'
+    const calendar = initCalendar({ initialView, initialDate: '2014-05-11' }, el)
+    await waitForSettle()
+
+    const texts = queryParts(calendar.el, 'dayHeader').map(getVisibleText)
+    expect(texts[0]).toContain('11')
+    expect(texts[6]).toContain('17')
+  })
+
+  it('does not add dates to weekday-only month headers', async () => {
+    const el = createCalendarElement()
+    el.style.width = '280px'
+    const calendar = initCalendar({ initialView: 'dayGridMonth', initialDate: '2014-05-11' }, el)
+    await waitForSettle()
+    expect(queryParts(calendar.el, 'dayHeader').map(getVisibleText)).toEqual(['S', 'M', 'T', 'W', 'T', 'F', 'S'])
+  })
+  it('respects a custom weekday-only format', async () => {
+    const el = createCalendarElement()
+    el.style.width = '280px'
+    const calendar = initCalendar({
+      initialView: 'dayGridWeek', initialDate: '2014-05-11', dayHeaderFormat: { weekday: 'short' },
+    }, el)
+    await waitForSettle()
+    expect(queryParts(calendar.el, 'dayHeader').map(getVisibleText)).toEqual(['S', 'M', 'T', 'W', 'T', 'F', 'S'])
+  })
+
 })
