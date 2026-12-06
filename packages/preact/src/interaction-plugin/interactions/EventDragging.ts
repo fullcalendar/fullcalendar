@@ -386,7 +386,7 @@ export class EventDragging extends Interaction { // TODO: rename to EventSelecti
     // does the previous calendar need to be cleared?
     if (prevContext && prevContext !== nextContext) {
       // does the initial calendar need to be cleared?
-      // if so, don't clear all the way. we still need to to hide the affectedEvents
+      // if so, don't clear all the way. we still need to hide the affectedEvents
       if (prevContext === initialContext) {
         prevContext.dispatch({
           type: 'SET_EVENT_DRAG',

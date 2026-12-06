@@ -11,7 +11,7 @@ const lifecycleRe = /(DidMount|WillUnmount)$/
 const handlerRe = /^on[A-Z]/
 
 // Somewhat tracks COMPLEX_OPTION_COMPARATORS
-// Unfortunately always need 'maybe' to handle undefined inital value, because of CalendarDataManager
+// Unfortunately always need 'maybe' to handle undefined initial value, because of CalendarDataManager
 const customMergeFuncs = {
   buttons: mergeMaybePropsDepth1,
 }

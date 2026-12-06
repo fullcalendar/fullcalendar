@@ -2538,7 +2538,7 @@ export type CalendarOptionsRefined =
 export const COMPLEX_OPTION_COMPARATORS: {
   [optionName in keyof CalendarOptions]: (a: CalendarOptions[optionName], b: CalendarOptions[optionName]) => boolean
 } = {
-  // Unfortunately always need 'maybe' to handle undefined inital value, because of CalendarDataManager
+  // Unfortunately always need 'maybe' to handle undefined initial value, because of CalendarDataManager
   dateIncrement: isMaybePropsEqualShallow,
   headerToolbar: isMaybePropsEqualShallow,
   footerToolbar: isMaybePropsEqualShallow,

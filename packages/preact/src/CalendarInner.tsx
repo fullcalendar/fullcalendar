@@ -96,7 +96,7 @@ export class CalendarInner extends PureComponent<CalendarInnerProps> {
             classNames.overflowAnchorNone,
 
             // workaround for Safari pushing content area extremely wide after returning from
-            // print-view. probably a good idea regardless, to circumvent 'auto' dimentions
+            // print-view. probably a good idea regardless, to circumvent 'auto' dimensions
             classNames.minHeight0,
 
             viewHeightLiquid && classNames.liquid,

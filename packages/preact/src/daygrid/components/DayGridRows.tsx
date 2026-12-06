@@ -139,7 +139,7 @@ export class DayGridRows extends DateComponent<DayGridRowsProps, DayGridRowsStat
               tableMode={tableMode}
               borderBottom={row < rowCount - 1}
 
-              // if not auto-height, distribute height of container somewhat evently to rows
+              // if not auto-height, distribute height of container somewhat evenly to rows
               className={rowHeightsRedistribute ? classNames.grow : undefined}
 
               // content
