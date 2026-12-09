@@ -99,7 +99,14 @@ export class SingleMonth extends DateComponent<SingleMonthProps, SingleMonthStat
     this.cellRows = dayTableModel.cellRows
 
     const isTitleAndHeaderSticky = !forPrint && props.colCount === 1
-    const isAspectRatio = !forPrint || props.hasLateralSiblings
+
+    // an explicit dayMaxEvents/dayMaxEventRows of false or a number lets a month grow with its events,
+    // like dayGridMonth, instead of keeping its aspect ratio and hiding what doesn't fit behind +more links
+    const { dayMaxEvents, dayMaxEventRows } = options
+    const isExpanding = !forPrint &&
+      dayMaxEvents !== true && dayMaxEventRows !== true &&
+      (dayMaxEvents != null || dayMaxEventRows != null)
+    const isAspectRatio = !isExpanding && (!forPrint || props.hasLateralSiblings)
 
     const cellColCnt = dayTableModel.cellRows[0].length
     const measuredColWidth = state.gridWidth != null ? state.gridWidth / cellColCnt : undefined
@@ -285,10 +292,13 @@ export class SingleMonth extends DateComponent<SingleMonthProps, SingleMonthStat
                   cellRows={dayTableModel.cellRows}
                   className={isAspectRatio ? classNames.fill : ''}
                   forPrint={forPrint && !props.hasLateralSiblings}
+                  dayMaxEvents={isExpanding ? dayMaxEvents : undefined}
                   dayMaxEventRows={
                     (forPrint && props.hasLateralSiblings)
                       ? 1 // for side-by-side multimonths, limit to one row
-                      : true // otherwise, always do +more link, never expand rows
+                      : isExpanding
+                        ? dayMaxEventRows // the given limit, or none, with rows that grow
+                        : true // otherwise, always do +more link, never expand rows
                   }
 
                   // content
