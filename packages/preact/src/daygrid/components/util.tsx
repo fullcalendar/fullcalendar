@@ -151,6 +151,14 @@ export const dayHeaderMicroFormat = createFormatter({
   weekday: 'narrow'
 })
 
+export const datedDayHeaderMicroFormat = createFormatter({
+  weekday: 'narrow',
+  day: 'numeric',
+  weekdayJustify: 'start',
+  omitCommas: true,
+  omitTrailing: true,
+})
+
 export function createDayHeaderFormatter(
   explicitFormat: DateFormatter,
   datesRepDistinctDays: boolean,

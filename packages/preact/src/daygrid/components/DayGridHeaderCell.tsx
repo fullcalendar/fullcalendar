@@ -7,7 +7,7 @@ import { memoize } from '../../util/memoize'
 import { COL_BORDER_WIDTH } from '../../util/dimensions'
 import type { Ref } from 'react'
 import { BaseDayHeaderData, CellDataConfig, CellRenderConfig } from '../header-tier'
-import { dayHeaderMicroFormat } from './util'
+import { datedDayHeaderMicroFormat, dayHeaderMicroFormat } from './util'
 import classNames from '../../styles.module.css'
 import { DateFormatter, DateMarker, DateTimeFormatPartWithWeek, joinDateTimeFormatParts } from '@full-ui/headless-calendar'
 import { findDayNumberText, findMonthText, findWeekdayText } from '../../util/date-format'
@@ -262,8 +262,15 @@ export class DayGridHeaderCell<BaseRenderProps extends { isDisabled: boolean }, 
       dateEnv,
     )
 
+    // Keep the day number in compact headers that identify a specific date.
+    const showDayNumber = Boolean(baseText.dayNumberText)
     const textData = cellIsMicro
-      ? this.buildDayHeaderText(dateMarker, dayHeaderMicroFormat, false, dateEnv)
+      ? this.buildDayHeaderText(
+          dateMarker,
+          showDayNumber ? datedDayHeaderMicroFormat : dayHeaderMicroFormat,
+          showDayNumber,
+          dateEnv,
+        )
       : baseText
 
     return {
@@ -272,7 +279,7 @@ export class DayGridHeaderCell<BaseRenderProps extends { isDisabled: boolean }, 
       level: rowLevel,
       text: textData.text,
       textParts: textData.textParts,
-      weekdayText: cellIsMicro ? textData.text : baseText.weekdayText,
+      weekdayText: textData.weekdayText,
       dayNumberText: baseText.dayNumberText,
       monthText: baseText.monthText,
     }
