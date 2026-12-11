@@ -12,6 +12,10 @@
 - FIX: A `resourceExpanderContent`, `rowEventBeforeContent` or `rowEventAfterContent` slot or `<ng-template>` was ignored, so a stock theme's own chevron or arrow showed instead
 - FIX: When a slot was removed, the option's content rendered alongside what the slot had left behind
 
+### Multi-Month
+
+- FIX: With a `validRange` that leaves out whole months of a multi-month view, an event, a selection or business hours made the calendar throw `Cannot read properties of null (reading 'start')` and stop rendering, and so did pressing or dragging over one of those months. They now render without events, selection highlights or business-hours shading, like the days outside the range in a partly covered month, and ignore the pointer (#8134)
+
 ### Event Dragging
 
 - FIX: TimeGrid with a `snapDuration` shorter than `slotDuration`: starting to drag an event could shift it in time by a snap or more, depending on where it was grabbed, even when the pointer moved only sideways. On touch, a long press alone could move the event (#6382)

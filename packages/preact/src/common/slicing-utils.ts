@@ -107,16 +107,14 @@ export abstract class Slicer<R, ExtraArgs extends any[] = []> {
     context: CalendarContext,
     ...extraArgs: ExtraArgs
   ): (R & EventRangeProps)[] {
-    if (!businessHours) {
+    let activeRange = computeActiveRange(dateProfile, Boolean(nextDayThreshold))
+
+    if (!businessHours || !activeRange) {
       return []
     }
 
     return this._sliceEventStore(
-      expandRecurring(
-        businessHours,
-        computeActiveRange(dateProfile, Boolean(nextDayThreshold)),
-        context,
-      ),
+      expandRecurring(businessHours, activeRange, context),
       EMPTY_EVENT_UI_BASES,
       dateProfile,
       nextDayThreshold,
@@ -134,13 +132,10 @@ export abstract class Slicer<R, ExtraArgs extends any[] = []> {
     bg: (R & EventRangeProps)[],
     fg: (R & EventRangeProps)[],
   } {
-    if (eventStore) {
-      let rangeRes = sliceEventStore(
-        eventStore,
-        eventUiBases,
-        computeActiveRange(dateProfile, Boolean(nextDayThreshold)),
-        nextDayThreshold,
-      )
+    let activeRange = computeActiveRange(dateProfile, Boolean(nextDayThreshold))
+
+    if (eventStore && activeRange) {
+      let rangeRes = sliceEventStore(eventStore, eventUiBases, activeRange, nextDayThreshold)
 
       return {
         bg: this.sliceEventRanges(rangeRes.bg, extraArgs),
@@ -157,16 +152,13 @@ export abstract class Slicer<R, ExtraArgs extends any[] = []> {
     nextDayThreshold: Duration | null,
     ...extraArgs: ExtraArgs
   ): EventSegUiInteractionState<R> {
-    if (!interaction) {
+    let activeRange = computeActiveRange(dateProfile, Boolean(nextDayThreshold))
+
+    if (!interaction || !activeRange) {
       return null
     }
 
-    let rangeRes = sliceEventStore(
-      interaction.mutatedEvents,
-      eventUiBases,
-      computeActiveRange(dateProfile, Boolean(nextDayThreshold)),
-      nextDayThreshold,
-    )
+    let rangeRes = sliceEventStore(interaction.mutatedEvents, eventUiBases, activeRange, nextDayThreshold)
 
     return {
       segs: this.sliceEventRanges(rangeRes.fg, extraArgs),
@@ -183,11 +175,12 @@ export abstract class Slicer<R, ExtraArgs extends any[] = []> {
     context: CalendarContext,
     ...extraArgs: ExtraArgs
   ): (R & EventRangeProps)[] {
-    if (!dateSpan) {
+    let activeRange = computeActiveRange(dateProfile, Boolean(nextDayThreshold))
+
+    if (!dateSpan || !activeRange) {
       return []
     }
 
-    let activeRange = computeActiveRange(dateProfile, Boolean(nextDayThreshold))
     let slicedDateSpan = this.intersectDateSpan(dateSpan, activeRange, ...extraArgs)
 
     if (slicedDateSpan) {
@@ -256,10 +249,14 @@ for incorporating slotMinTime/slotMaxTime if appropriate
 TODO: should be part of DateProfile!
 TimelineDateProfile already does this btw
 */
-function computeActiveRange(dateProfile: DateProfile, isComponentAllDay: boolean): DateRange {
+/*
+Null when the date profile has no active range, such as a multiMonth month entirely outside
+validRange (#8134). Nothing is sliced into it
+*/
+function computeActiveRange(dateProfile: DateProfile, isComponentAllDay: boolean): DateRange | null {
   let range = dateProfile.activeRange
 
-  if (isComponentAllDay) {
+  if (!range || isComponentAllDay) {
     return range
   }
 

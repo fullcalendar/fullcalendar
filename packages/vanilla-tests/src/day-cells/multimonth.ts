@@ -1,8 +1,9 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { CalendarOptions } from 'fullcalendar'
 import { initCalendar } from '../lib/calendar'
 import { getEventEls, queryPart, queryParts } from '../lib/models/events'
 import { getVerticalScroller } from '../lib/models/slots'
+import { getRectCenter, type Point, pointer } from '../lib/pointer'
 import { waitForSettle } from '../lib/settle'
 
 async function initMultiMonth(options: CalendarOptions) {
@@ -105,5 +106,94 @@ describe('multiMonth view', () => {
     const datedCellsInApril = queryParts(monthEls[3], 'dayCell').filter((el) => el.hasAttribute('data-date'))
     expect(datedCellsInMarch).toEqual([])
     expect(datedCellsInApril.length).toBeGreaterThan(0)
+  })
+
+  // https://github.com/fullcalendar/fullcalendar/issues/8134
+  describe('with months entirely outside validRange', () => {
+    const validRange = { start: '2023-04-01', end: '2023-09-01' }
+
+    it('renders events and business hours in the months it covers, and nothing in the others', async () => {
+      const { calendar, monthEls } = await initMultiMonth({
+        validRange,
+        businessHours: true,
+        events: [{ title: 'Inside', start: '2023-04-10' }, { title: 'Outside', start: '2023-02-10' }],
+      })
+
+      expect(getEventEls(calendar.el).map((el) => el.textContent)).toEqual([expect.stringContaining('Inside')])
+      expect(queryParts(monthEls[3], 'nonBusinessHours').length).toBeGreaterThan(0)
+      expect(queryParts(monthEls[2], 'nonBusinessHours')).toEqual([])
+    })
+
+    it('highlights a selection', async () => {
+      const { calendar, monthEls } = await initMultiMonth({ validRange, selectable: true })
+
+      calendar.select('2023-04-10', '2023-04-12')
+      await waitForSettle()
+
+      expect(queryParts(monthEls[3], 'highlight').length).toBeGreaterThan(0)
+      expect(queryParts(monthEls[2], 'highlight')).toEqual([])
+    })
+
+    it('renders an event after navigating into a year the range covers only partly', async () => {
+      const { calendar } = await initMultiMonth({
+        validRange: { start: '2023-01-01', end: '2024-03-01' }, // all of 2023, so only navigating meets it
+        events: [{ title: 'Next year', start: '2024-02-10' }],
+      })
+
+      calendar.next()
+      await waitForSettle()
+
+      expect(calendar.view.currentStart).toEqual(new Date('2024-01-01T00:00:00Z'))
+      expect(getEventEls(calendar.el).map((el) => el.textContent)).toEqual([expect.stringContaining('Next year')])
+    })
+
+    // small months, so March and April are side by side, and scrolled into view
+    function getMarchCellPoint(monthEls: HTMLElement[], index = 16): Point {
+      const cellEl = queryParts(monthEls[2], 'dayCell')[index]
+      cellEl.scrollIntoView({ block: 'center' })
+      return getRectCenter(cellEl.getBoundingClientRect())
+    }
+
+    it('ignores a selection dragged in a month outside it', async () => {
+      const select = vi.fn()
+      const { monthEls } = await initMultiMonth({ validRange, selectable: true, singleMonthMinWidth: 100, select })
+
+      await pointer.press(getMarchCellPoint(monthEls), async () => {
+        await pointer.move(getMarchCellPoint(monthEls, 18))
+      })
+      await waitForSettle()
+
+      expect(select).not.toHaveBeenCalled()
+    })
+
+    it('doesn\'t drop an event dragged into a month outside it', async () => {
+      const eventDrop = vi.fn()
+      const { calendar, monthEls } = await initMultiMonth({
+        validRange,
+        editable: true,
+        singleMonthMinWidth: 100,
+        events: [{ title: 'Inside', start: '2023-04-10' }],
+        eventDrop,
+      })
+
+      const marchPoint = getMarchCellPoint(monthEls)
+      await pointer.press(getRectCenter(getEventEls(calendar.el)[0].getBoundingClientRect()), async () => {
+        await pointer.move(marchPoint)
+      })
+      await waitForSettle()
+
+      expect(eventDrop).not.toHaveBeenCalled()
+      expect(calendar.getEvents()[0].startStr).toBe('2023-04-10')
+    })
+  })
+
+  // the month's slot bounds were swapped, so a timed slicing path trimmed a day off each end
+  it('renders events on a month\'s first and last days with nextDayThreshold unset', async () => {
+    const { calendar } = await initMultiMonth({
+      nextDayThreshold: undefined,
+      events: [{ title: 'First', start: '2023-04-01' }, { title: 'Last', start: '2023-04-30' }],
+    })
+
+    expect(getEventEls(calendar.el).length).toBe(2)
   })
 })

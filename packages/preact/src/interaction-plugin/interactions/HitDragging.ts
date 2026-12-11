@@ -181,7 +181,9 @@ export class HitDragging {
           let hit = component.queryHit(offsetTracker.isRtl, positionLeft, positionTop, width, height)
           if (
             hit && (
-              // make sure the hit is within activeRange, meaning it's not a dead cell
+              // make sure the hit is within activeRange, meaning it's not a dead cell. A multiMonth month
+              // entirely outside validRange has no activeRange (#8134)
+              hit.dateProfile.activeRange &&
               rangeContainsRange(hit.dateProfile.activeRange, hit.dateSpan.range)
             ) &&
             // Ensure the component we are querying for the hit is accessibly my the pointer
