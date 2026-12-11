@@ -1,0 +1,108 @@
+<!--
+Monarch's content markup for the Angular forks that @fullcalendar/theme-fork writes: the JSX of
+index.tsx's *Content options and SVG icons, as <ng-template>s. Keep it rendering the same DOM as
+the JSX, which theme-fork's render test checks. Its markup reads the declarations in content.vue's
+script, which join index.tsx's after the theme's options and become the component's members. See
+standard/packages/theme-fork/src/core/fragment.ts.
+-->
+
+<ng-template #themeButtonIcon let-arg>
+  @if (arg.name === 'prev' || arg.name === 'next') {
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      [class]="joinClassNames(
+        secondaryButtonIconClass,
+        arg.name === 'prev'
+          ? 'rotate-90 [[dir=rtl]_&]:-rotate-90'
+          : '-rotate-90 [[dir=rtl]_&]:rotate-90'
+      )"
+      width="20"
+      height="20"
+      viewBox="80 -880 800 800"
+      fill="currentColor"
+    >
+      <path d="M480-304 240-544l56-56 184 184 184-184 56 56-240 240Z" />
+    </svg>
+  } @else if (arg.name === 'prevYear' || arg.name === 'nextYear') {
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      [class]="joinClassNames(
+        secondaryButtonIconClass,
+        arg.name === 'prevYear'
+          ? '[[dir=rtl]_&]:rotate-180'
+          : 'rotate-180 [[dir=rtl]_&]:rotate-0'
+      )"
+      width="20"
+      height="20"
+      viewBox="80 -880 800 800"
+      fill="currentColor"
+    >
+      <path d="M440-240 200-480l240-240 56 56-183 184 183 184-56 56Zm264 0L464-480l240-240 56 56-183 184 183 184-56 56Z" />
+    </svg>
+  }
+</ng-template>
+
+<ng-template #themeRowEventBefore let-arg>
+  @if (!arg.isStart && !arg.isNarrow) {
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 800 2200"
+      preserveAspectRatio="none"
+      class="size-full rotate-180 [[dir=rtl]_&]:rotate-0 text-(--fc-event-color)"
+    >
+      <polygon points="0,0 66,0 800,1100 66,2200 0,2200" fill="currentColor" />
+    </svg>
+  }
+</ng-template>
+
+<ng-template #themeRowEventAfter let-arg>
+  @if (!arg.isEnd && !arg.isNarrow) {
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 800 2200"
+      preserveAspectRatio="none"
+      class="size-full [[dir=rtl]_&]:rotate-180 text-(--fc-event-color)"
+    >
+      <polygon points="0,0 66,0 800,1100 66,2200 0,2200" fill="currentColor" />
+    </svg>
+  }
+</ng-template>
+
+<ng-template #themeDayHeader let-arg>
+  @if (arg.weekdayText) {
+    <div
+      class="text-xs uppercase text-(--fc-monarch-muted-foreground)"
+    >{{ arg.weekdayText }}</div>
+  }
+  @if (arg.dayNumberText) {
+    <div
+      [class]="getDayNumberClass(arg)"
+    >{{ arg.dayNumberText }}</div>
+  }
+</ng-template>
+
+<ng-template #themePopoverClose>
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    [class]="popoverCloseIconClass"
+    width="20"
+    height="20"
+    viewBox="80 -880 800 800"
+    fill="currentColor"
+  >
+    <path d="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z" />
+  </svg>
+</ng-template>
+
+<ng-template #themeResourceExpander let-arg>
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    [class]="getExpanderIconClass(arg)"
+    width="20"
+    height="20"
+    viewBox="80 -880 800 800"
+    fill="currentColor"
+  >
+    <path d="M480-304 240-544l56-56 184 184 184-184 56 56-240 240Z" />
+  </svg>
+</ng-template>
