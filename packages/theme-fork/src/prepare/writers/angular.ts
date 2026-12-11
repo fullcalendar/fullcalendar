@@ -2,7 +2,7 @@ import { fitWidth, indent, joinSections } from '../../core/text.ts'
 import { angularAdapter } from '../../frameworks/angular.ts'
 import { formatObjectEntries } from '../entries.ts'
 import { getTemplateName } from '../fragment.ts'
-import { getMergedKeys, getViewsEntry, needsViewsCast } from './components.ts'
+import { getMergedKeys, getViewsEntry } from './components.ts'
 import { addImport, formatImport, formatImports } from './imports.ts'
 import type { ForkPieces, ForkWriter, ImportedName, ModulePieces } from './writer.ts'
 
@@ -148,7 +148,6 @@ function writeClass(pieces: ForkPieces, module: ModulePieces, isScheduler: boole
   members.push(`@ViewChild(${inner}, { static: true }) private calendar!: ${inner}`)
 
   const merged = getMergedKeys(module)
-  const castViews = needsViewsCast(module)
   members.push([
     'protected calendarOptions: CalendarOptions = {}',
     ...(merged.includes('buttons')
@@ -161,7 +160,7 @@ function writeClass(pieces: ForkPieces, module: ModulePieces, isScheduler: boole
 
   const themeEntries = module.entries.slice()
   if (module.viewEntries.length) {
-    themeEntries.push(getViewsEntry(['{', formatObjectEntries(module.viewEntries, '  '), '}'].join('\n'), castViews))
+    themeEntries.push(getViewsEntry(['{', formatObjectEntries(module.viewEntries, '  '), '}'].join('\n')))
   }
   members.push([
     `// The theme's options${module.markup.length ? ', with its content from the templates' : ''}. ngDoCheck merges the app's over them`,

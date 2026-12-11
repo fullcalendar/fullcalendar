@@ -2,7 +2,7 @@ import { indent, joinSections } from '../../core/text.ts'
 import { vueAdapter } from '../../frameworks/vue.ts'
 import { formatObjectEntries } from '../entries.ts'
 import { BUTTON_ICON_KEY } from '../fragment.ts'
-import { getComponentEntries, getMergedKeys, needsViewsCast, userVar } from './components.ts'
+import { getComponentEntries, getMergedKeys, userVar } from './components.ts'
 import { addImport, formatImport, formatImports } from './imports.ts'
 import type { ForkPieces, ForkWriter, ImportedName, ModulePieces } from './writer.ts'
 
@@ -46,16 +46,12 @@ function writeComponent(pieces: ForkPieces, module: ModulePieces, isScheduler: b
   const inner = isScheduler ? 'EventCalendar' : 'FullCalendar'
 
   const merged = getMergedKeys(module)
-  const castViews = needsViewsCast(module) && typescript
 
   // the plain script: the theme's helpers
 
   const imports = [...module.imports]
   if (typescript) {
     addImport(imports, { name: 'CalendarOptions', isType: true, source: PACKAGE_NAME })
-    if (castViews) {
-      addImport(imports, { name: 'ViewOptions', isType: true, source: PACKAGE_NAME })
-    }
   }
   const importLines = formatImports(imports, null, PACKAGE_NAME)
   if (isScheduler && typescript) {
@@ -122,7 +118,7 @@ function writeComponent(pieces: ForkPieces, module: ModulePieces, isScheduler: b
         ]
       : []),
     '  return {',
-    formatObjectEntries(getComponentEntries(module, castViews), '    '),
+    formatObjectEntries(getComponentEntries(module), '    '),
     '    ...restOptions,',
     '  }',
     '})',

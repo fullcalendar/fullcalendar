@@ -13,7 +13,7 @@ components, since an app rarely styles a calendar it has forked.
 The options a component writes, with the app's `buttons` and `views` merged into the theme's: its
 buttons after the theme's, and its options for each view after the theme's for that view
 */
-export function getComponentEntries(module: ModulePieces, castViews: boolean): OptionEntry[] {
+export function getComponentEntries(module: ModulePieces): OptionEntry[] {
   const entries = module.entries.map((entry) => (
     entry.key === 'buttons' ? { ...entry, value: spreadLast(entry.value, '...userButtons') } : entry
   ))
@@ -23,7 +23,7 @@ export function getComponentEntries(module: ModulePieces, castViews: boolean): O
       value: spreadLast(entry.value, `...userViews?.${entry.key}`),
     }))
     const value = ['{', '  ...userViews,', formatObjectEntries(viewEntries, '  '), '}'].join('\n')
-    entries.push(getViewsEntry(value, castViews))
+    entries.push(getViewsEntry(value))
   }
   return entries
 }
@@ -31,13 +31,8 @@ export function getComponentEntries(module: ModulePieces, castViews: boolean): O
 /*
 The `views` option, its views written as `value`
 */
-export function getViewsEntry(value: string, castViews: boolean): OptionEntry {
-  return {
-    leading: VIEWS_LEADING,
-    key: 'views',
-    // a view's options can include the calendar's own, like `viewClass`, which ViewOptions doesn't list
-    value: castViews ? value + ' as Record<string, ViewOptions>' : value,
-  }
+export function getViewsEntry(value: string): OptionEntry {
+  return { leading: VIEWS_LEADING, key: 'views', value }
 }
 
 /*
@@ -59,11 +54,4 @@ The variable an app's value of a merged option is destructured into, ex: userBut
 */
 export function userVar(key: string): string {
   return 'user' + key.charAt(0).toUpperCase() + key.slice(1)
-}
-
-/*
-Whether a view sets an option ViewOptions doesn't type, so the views need an assertion (NOTES.md)
-*/
-export function needsViewsCast(module: ModulePieces): boolean {
-  return module.viewEntries.some((entry) => /^ {2}viewClass:/m.test(entry.value))
 }

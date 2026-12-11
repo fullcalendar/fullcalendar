@@ -32,8 +32,8 @@ describe('generated forks type-check', () => {
     }
   }
 
-  // as `npm create vite -- --template vanilla-ts` sets one up: no React types anywhere, so the
-  // declarations' `ReactNode` is unresolved, which makes every content option's type `any`
+  // as `npm create vite -- --template vanilla-ts` sets one up: no React types anywhere. The published
+  // declarations name preact/compat's `ReactNode`, so content options keep their types
   for (const scheduler of [true, false]) {
     it(`vanilla, ${scheduler ? 'with' : 'without'} the scheduler, TypeScript, in an app without React's types`, () => {
       const dir = join(rootDir, `vanilla-${scheduler ? 'scheduler' : 'standard'}-ts-no-react`)
@@ -116,9 +116,9 @@ function check(
   files: string[],
   framework: FrameworkName,
   typescript: boolean,
-  // @fullcalendar/preact's and fullcalendar's declarations import their content types from 'react'.
-  // A Preact app resolves it to preact/compat, as Preact's docs say to. Without it, every content
-  // option's callback, the app's own included, loses its types (see NOTES.md)
+  // Only for `pnpm dev`, whose declarations (.tsout) import content types from 'react': this resolves
+  // them as a release build's do, to preact/compat. Without it, every content option's callback loses
+  // its types. The published declarations don't import 'react', so it changes nothing there
   paths = framework === 'react' ? undefined : { react: [preactCompatTypes] },
 ): string[] {
   return typeCheck(files, typescript, rootDir, {

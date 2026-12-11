@@ -1,7 +1,7 @@
 import { joinSections } from '../../core/text.ts'
 import { preactAdapter, reactAdapter } from '../../frameworks/jsx.ts'
 import { formatJsxEntries } from '../entries.ts'
-import { getComponentEntries, getMergedKeys, needsViewsCast, userVar } from './components.ts'
+import { getComponentEntries, getMergedKeys, userVar } from './components.ts'
 import { addImport, formatImport, formatImports } from './imports.ts'
 import type { ForkPieces, ForkWriter, ImportedName, ModulePieces } from './writer.ts'
 
@@ -46,7 +46,6 @@ function writeComponent(
   const name = isScheduler ? 'Scheduler' : 'EventCalendar'
   const inner = isScheduler ? 'EventCalendar' : 'FullCalendar'
   const merged = getMergedKeys(module)
-  const castViews = needsViewsCast(module)
 
   const imports: ImportedName[] = [...module.imports]
   addImport(imports, { name: 'forwardRef', isType: false, source: forwardRefSource })
@@ -54,9 +53,6 @@ function writeComponent(
     addImport(imports, { name: 'ForwardedRef', isType: true, source: forwardRefSource })
     addImport(imports, { name: 'CalendarOptions', isType: true, source: packageName })
     addImport(imports, { name: 'CalendarRef', isType: true, source: packageName })
-    if (castViews) {
-      addImport(imports, { name: 'ViewOptions', isType: true, source: packageName })
-    }
   }
   const importLines = formatImports(imports, isScheduler ? null : 'FullCalendar', packageName)
   if (isScheduler) {
@@ -76,7 +72,7 @@ function writeComponent(
       ]
     : [`export const ${name} = forwardRef(function ${name}(`, `  ${params},`, '  ref,', ') {']
 
-  const props = formatJsxEntries(getComponentEntries(module, castViews && typescript), '      ')
+  const props = formatJsxEntries(getComponentEntries(module), '      ')
   const component = [
     ...getComment(isScheduler),
     ...signature,

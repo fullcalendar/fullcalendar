@@ -4,8 +4,10 @@ new Angular app has, against the locally built @fullcalendar/angular (and -sched
 that renders the fork with options, an input and a template of its own. With and without the
 scheduler, so a standard-only fork is checked without the scheduler's types.
 
-An Angular app has no React types, so the connector's content types, which name React's `ReactNode`,
-are loose there, as in a real app: the paths mapping keeps the test's own @types/react out of reach.
+The paths mapping resolves 'react' to preact/compat, as a release build's declarations already do. It
+matters only under `pnpm dev`, whose declarations (.tsout) import content types from 'react', where the
+test's own @types/react would otherwise be found: React's `ReactNode` refuses a `TemplateRef`, while
+preact/compat's takes any object.
 */
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
@@ -17,6 +19,7 @@ import { fork } from './lib.ts'
 const rootDir = join(import.meta.dirname, '.angular')
 const ngcPath = join(import.meta.dirname, '../node_modules/@angular/compiler-cli/bundles/src/bin/ngc.js')
 const STYLINGS = ['tailwind', 'css'] as const
+const preactCompatTypes = join(import.meta.dirname, '../node_modules/preact/compat/src/index.d.ts')
 
 // CI leaves Angular out: it doesn't build @fullcalendar/angular
 describe.skipIf(process.env.THEME_FORK_SKIP_ANGULAR)('Angular forks', () => {
@@ -67,7 +70,7 @@ function writeApp(dir: string, scheduler: boolean): void {
       isolatedModules: true,
       experimentalDecorators: true,
       outDir: './out',
-      paths: { react: ['./no-react'] },
+      paths: { react: [preactCompatTypes] },
     },
     angularCompilerOptions: {
       strictTemplates: true,

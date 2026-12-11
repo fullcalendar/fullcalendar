@@ -59,7 +59,7 @@ function writeModule(pieces: ForkPieces, module: ModulePieces, isScheduler: bool
   return joinSections([
     importLines.join('\n'),
     module.decls,
-    `/*\n${comment}\n*/\n` + formatPlugin(varName, module, typescript),
+    formatViewsConst(module, typescript) + `/*\n${comment}\n*/\n` + formatPlugin(varName, module, typescript),
     `export default ${varName}`,
     module.functions,
   ])
@@ -77,6 +77,21 @@ function addSkeletonImports(imports: ImportedName[], module: ModulePieces, types
   }
 }
 
+/*
+The views as a constant, which the plugin then takes, typed in TypeScript. PluginInput types a view as
+its options or a component, and where the component type resolves to `any` (as under the monorepo's
+`pnpm dev`), that union leaves each view's callbacks untyped. The typed constant types them in any case
+and checks the options, back to TypeScript 4.8 (`satisfies` needs 4.9). Its entries move out one level.
+JavaScript has the same constant, since its forks are diffed from the TypeScript ones
+*/
+function formatViewsConst(module: ModulePieces, typescript: boolean): string {
+  if (module.views === null) {
+    return ''
+  }
+  const body = module.views.replace(/\s*$/, '').replace(/\n {2}/g, '\n')
+  return `const views${typescript ? ': Record<string, ViewOptions>' : ''} = {${body}\n}\n\n`
+}
+
 function formatPlugin(varName: string, module: ModulePieces, typescript: boolean): string {
   const lines = [
     `const ${varName}${typescript ? ': PluginInput' : ''} = {`,
@@ -86,10 +101,7 @@ function formatPlugin(varName: string, module: ModulePieces, typescript: boolean
     lines.push(`  optionDefaults: {${module.optionDefaults.replace(/\s*$/, '')}`, '  },')
   }
   if (module.views !== null) {
-    // Typed as a map of view options, so each view's callbacks get their `info` types: PluginInput's own
-    // type for views also takes components, which leaves them untyped. An assertion, not an annotation,
-    // since a view can take classes like `viewClass` that ViewOptions doesn't declare
-    lines.push(`  views: {${module.views.replace(/\s*$/, '')}`, typescript ? '  } as Record<string, ViewOptions>,' : '  },')
+    lines.push('  views,')
   }
   lines.push('}')
   return lines.join('\n')
