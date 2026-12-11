@@ -12,6 +12,10 @@
 - FIX: A `resourceExpanderContent`, `rowEventBeforeContent` or `rowEventAfterContent` slot or `<ng-template>` was ignored, so a stock theme's own chevron or arrow showed instead
 - FIX: When a slot was removed, the option's content rendered alongside what the slot had left behind
 
+### View-Specific Options
+
+- FIX: Switching between two views that differ only by an option one of them sets in `views`, with no default, such as a `dateClick` for one custom view, kept that option in the other view
+
 ### Day Grid
 
 - FIX: Events in the "+N more" popover showed resize handles that could start a resize, though the popover shows only one day, so a resize couldn't change anything. A list-item event's dot became a resize handle. They can't be resized there now, as in the time grid's popover

@@ -612,6 +612,16 @@ export class CalendarDataManager {
       }
     }
 
+    // an option the previous view had and this one doesn't, such as a listener only it set, is dropped
+    if (!anyChanges) {
+      for (let optionName in currentRaw) {
+        if (!(optionName in raw)) {
+          anyChanges = true
+          break
+        }
+      }
+    }
+
     if (anyChanges) {
       this.currentViewOptionsInput = raw
       this.currentViewOptionsRefined = refined as ViewOptionsRefined
