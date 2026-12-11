@@ -13,7 +13,7 @@
     "@fullcalendar/core": "workspace:7.1.5",
     "preact": "^10.29.8"
   },
-  "peerDepencencies": {
+  "peerDependencies": {
     "temporal-polyfill": "^1.0.7"
   },
   "devDependencies": {

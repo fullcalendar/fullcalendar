@@ -56,6 +56,7 @@
 
 ### Web Component
 
+- FIX: `@fullcalendar/web-component` declares `temporal-polyfill` as a peer dependency. The key was misspelled, so package managers neither installed it nor warned when it was missing
 - FIX: `all/global.js` carried the data for all 81 locales, about 57KB, even with no locale loaded. Each locale's global file, and `locales-all/global.js`, now holds its own data, as in the `fullcalendar` package
 
 
