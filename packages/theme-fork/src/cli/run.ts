@@ -154,6 +154,14 @@ export async function runCli(entry: ForkEntry, pkg: CliPackage | null, io: CliIo
     const project = detectProject(outPath)
     const warnings = [...project.warnings]
 
+    // the fork's templates use @if and @for, which Angular 16 can't compile. A palette-only fork has no templates
+    if (framework.name === 'angular' && !paletteOnly && project.angularMajor !== null && project.angularMajor < 17) {
+      throw new CliError(
+        'UNSUPPORTED_VARIANT',
+        `The project has Angular ${project.angularMajor}, and the fork's components use Angular 17's control flow (@if, @for). Upgrade to Angular 17 first`,
+      )
+    }
+
     // without a package.json, what it would have said must be in the command, all of it named at once
     if (!project.packageJsonPath && !ask && !paletteOnly) {
       const missing = [
@@ -195,9 +203,6 @@ export async function runCli(entry: ForkEntry, pkg: CliPackage | null, io: CliIo
       options.typescript = framework.typescriptOnly ? true : await chooseTypescript(flags, project, ask)
       if (flags.prefix !== undefined) {
         options.prefix = flags.prefix
-      }
-      if (framework.name === 'angular' && project.angularMajor !== null && project.angularMajor < 17) {
-        warnings.push(`The fork's components use Angular 17's control flow (@if, @for), and the project has Angular ${project.angularMajor}`)
       }
     }
 

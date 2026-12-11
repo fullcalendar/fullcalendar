@@ -179,13 +179,19 @@ describe('detection', () => {
     expect(existsSync(join(dir, 'x'))).toBe(false)
   })
 
-  it('warns that an Angular fork needs Angular 17', async () => {
+  it('refuses an Angular fork before Angular 17', async () => {
     const dir = makeProject({ '@angular/core': '^16.2.0' })
-    const result = await run(dir, ['theme-fork', 'classic', '--out', 'x', '--json'], {
-      entry: angular,
-      pkg: { name: '@fullcalendar/angular', version: angular.templates.version },
-    })
-    expect(JSON.parse(result.stdout).warnings).toEqual([expect.stringMatching(/Angular 17/)])
+    const options = { entry: angular, pkg: { name: '@fullcalendar/angular', version: angular.templates.version } }
+    const result = await run(dir, ['theme-fork', 'classic', '--out', 'x', '--json'], options)
+    expect(result.code).toBe(1)
+    expect(JSON.parse(result.stdout).error.code).toBe('UNSUPPORTED_VARIANT')
+    expect(JSON.parse(result.stdout).error.message).toMatch(/Angular 16.*Upgrade to Angular 17/)
+    expect(existsSync(join(dir, 'x'))).toBe(false)
+
+    // a palette-only fork has no templates, and Angular 17 is enough
+    expect((await run(dir, ['theme-fork', 'classic', '--out', 'x', '--palette-only'], options)).code).toBe(0)
+    const dir17 = makeProject({ '@angular/core': '^17.0.0' })
+    expect((await run(dir17, ['theme-fork', 'classic', '--out', 'x', '--styling', 'css'], options)).code).toBe(0)
   })
 })
 
