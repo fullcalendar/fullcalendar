@@ -29,7 +29,11 @@
     "lint": "eslint ."
   },
   "type": "module",
+  "bin": {
+    "fullcalendar-web-component": "./bin/fork.js"
+  },
   "buildConfig": {
+    "forkBin": "web-component",
     "globalConfig": {
       "primaryGlobal": "FullCalendar",
       "sharedProp": "Shared"

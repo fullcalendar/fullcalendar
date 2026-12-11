@@ -24,7 +24,11 @@
     "lint": "eslint ."
   },
   "type": "module",
+  "bin": {
+    "fullcalendar-preact": "./bin/fork.js"
+  },
   "buildConfig": {
+    "forkBin": "preact",
     "importRemaps": {
       "react": "preact/compat",
       "react/jsx-runtime": "preact/jsx-runtime",

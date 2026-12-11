@@ -1,5 +1,6 @@
 import { writeDistPkgJsons } from './json.ts'
 import { deleteBuiltFiles } from './pkg/build.ts'
+import { writeForkBin } from './pkg/fork-bin.ts'
 import { watchBundles } from './pkg/bundle.ts'
 import { resolveBuildConfig, type PkgJsonBuildConfig } from './pkg/utils/bundle-struct.ts'
 import {
@@ -40,6 +41,7 @@ export default async function(this: ScriptContext) {
       const buildConfig = await resolveBuildConfig(pkgDir, pkgJson.buildConfig)
 
       if (buildConfig && !buildConfig.disableWatch) {
+        await writeForkBin(pkgDir, pkgJson, monorepoStruct, true) // isDev=true
         return watchBundles(pkgDir, pkgJson, true) // isDev=true
       }
     })

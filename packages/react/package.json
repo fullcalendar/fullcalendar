@@ -37,7 +37,11 @@
     "src:clean": "rm -rf src"
   },
   "type": "module",
+  "bin": {
+    "fullcalendar-react": "./bin/fork.js"
+  },
   "buildConfig": {
+    "forkBin": "react",
     "moduleConfig": {
       "cssExtract": "skeleton.css"
     },

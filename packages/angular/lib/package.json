@@ -12,6 +12,10 @@
   ],
   "homepage": "https://fullcalendar.io/docs/angular",
   "license": "MIT",
+  "type": "module",
+  "bin": {
+    "fullcalendar-angular": "./bin/fork.js"
+  },
   "repository": {
     "type": "git",
     "url": "https://github.com/fullcalendar/fullcalendar-angular.git"

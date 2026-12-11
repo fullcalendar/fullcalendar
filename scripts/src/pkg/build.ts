@@ -5,6 +5,7 @@ import { writeDistPkgJson } from './json.ts'
 import { analyzePkg, type PkgAnalysis } from '../utils/pkg-analysis.ts'
 import { type ScriptContext } from '../utils/script-runner.ts'
 import { writeBundles } from './bundle.ts'
+import { writeForkBin } from './fork-bin.ts'
 import { compileTs } from '../utils/monorepo-ts.ts'
 import { type MonorepoStruct } from '../utils/monorepo-struct.ts'
 
@@ -42,6 +43,7 @@ export async function buildPkg(pkgDir: string, monorepoStruct: MonorepoStruct, i
     writeDistNpmIgnore(pkgDir),
     writeDistReadme(pkgDir), // needs dist folder
     writeDistLicense(pkgAnalysis), // needs dist folder
+    writeForkBin(pkgDir, pkgJson, monorepoStruct),
   ])
 }
 

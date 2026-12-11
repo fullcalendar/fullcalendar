@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import fs from 'node:fs'
 import path from 'node:path'
+import { copyForkBin } from '../../theme-fork/scripts/copy-bin.ts'
 
 const STANDARD_ROOT = path.resolve(import.meta.dirname, '../../..')
 const VANILLA_PKG = path.join(STANDARD_ROOT, 'packages/vanilla/package.json')
@@ -143,4 +144,16 @@ fs.writeFileSync(
 
 console.log('Updated package.json exports')
 console.log(`Total exports: ${Object.keys(angularPkg.exports).length}`)
+
+// 7. The fork CLI (`npx @fullcalendar/angular theme-fork <theme>`): @fullcalendar/theme-fork builds it as one
+// self-contained script, which must be built first, and it's copied in at the path the package.json's
+// `bin` names (standard-scripts does the same for the other framework
+// packages: standard/scripts/src/pkg/fork-bin.ts)
+const binPaths = Object.values(angularPkg.bin || {}).filter((value) => typeof value === 'string') as string[]
+if (binPaths.length !== 1) {
+  throw new Error('Expected one "bin" in lib/package.json, for the fork CLI')
+}
+copyForkBin('angular', path.join(ANGULAR_DIST, binPaths[0]))
+console.log(`Copied the fork CLI to ${binPaths[0]}`)
+
 console.log('Done!')

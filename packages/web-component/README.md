@@ -62,6 +62,16 @@ Then, in your HTML:
 
 Themes are plugins too. `@fullcalendar/web-component/themes/classic`, `/monarch`, `/breezy`, `/forma`, and `/pulse` are available, each paired with a `theme.styles` module and a palette stylesheet.
 
+## Forking a Theme
+
+To change a stock theme's colors as your own code, fork its palette into your project:
+
+```sh
+npx @fullcalendar/web-component theme-fork classic --palette-only --out src/calendar-theme
+```
+
+This writes the theme's `palette.css`, with dark mode switched the way your app switches it (`--color-scheme`), and prints how to wire it in. For now the Web Component forks palettes only. `npx @fullcalendar/web-component theme-fork --help` lists the options, and `--list` the themes and palettes.
+
 ## Links
 
 - [Web Component Documentation](https://fullcalendar.io/docs/web-component)

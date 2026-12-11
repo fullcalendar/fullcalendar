@@ -52,6 +52,16 @@ import '@fullcalendar/preact/themes/classic/palette.css'
 
 Themes are plugins too. `@fullcalendar/preact/themes/classic`, `/monarch`, `/breezy`, `/forma`, and `/pulse` are available, each paired with a `theme.css` and a palette stylesheet.
 
+## Forking a Theme
+
+To restyle a stock theme as your own code, fork it into your project:
+
+```sh
+npx @fullcalendar/preact theme-fork classic --out src/calendar-theme
+```
+
+This writes the theme's source as files you edit, with Tailwind 4 if your project has it and plain CSS otherwise (or CSS modules, with `--styling css-modules`), and prints how to wire them in. `npx @fullcalendar/preact theme-fork --help` lists the options, and `--list` the themes and palettes.
+
 ## Links
 
 - [Preact Documentation](https://fullcalendar.io/docs/preact)
