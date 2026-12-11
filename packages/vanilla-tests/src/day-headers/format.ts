@@ -7,7 +7,7 @@ import frLocale from 'fullcalendar/locales/fr'
 import koLocale from 'fullcalendar/locales/ko'
 import nlLocale from 'fullcalendar/locales/nl'
 import zhCnLocale from 'fullcalendar/locales/zh-cn'
-import { initCalendar } from '../lib/calendar'
+import { createCalendarElement, initCalendar } from '../lib/calendar'
 import { queryParts } from '../lib/models/events'
 import { waitForSettle } from '../lib/settle'
 import { getVisibleText } from '../lib/text'
@@ -69,6 +69,27 @@ describe('dayHeaderFormat', () => {
       initialView: 'custom',
       initialDate: '2014-12-25',
     })).toBe(expected)
+  })
+})
+
+describe('micro-width day headers', () => {
+  it.each([
+    ['dayGridMonth', /^S(?:un)?$/],
+    ['dayGridWeek', /11/],
+    ['timeGridWeek', /11/],
+    ['timeGridDay', /11/],
+  ])('uses the right date detail for %s', async (initialView: string, expected: RegExp) => {
+    const el = createCalendarElement()
+    el.style.width = initialView === 'timeGridDay' ? '60px' : '350px'
+    const calendar = initCalendar({
+      initialView,
+      initialDate: '2014-05-11',
+      headerToolbar: false,
+      height: 400,
+    }, el)
+    await waitForSettle()
+
+    expect(getVisibleText(queryParts(calendar.el, 'dayHeader')[0])).toMatch(expected)
   })
 })
 
