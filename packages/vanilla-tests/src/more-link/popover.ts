@@ -2,11 +2,13 @@ import { describe, expect, it, vi } from 'vitest'
 import { CalendarOptions, EventInput, EventSourceFuncInfo } from 'fullcalendar'
 import frLocale from 'fullcalendar/locales/fr'
 import { strictModeFactor } from 'fullcalendar/protected-api'
+import classNames from 'fullcalendar/protected-styles'
 import { initCalendar } from '../lib/calendar'
 import { DayGridModel } from '../lib/models/day-grid'
 import { getEventEls, queryPart } from '../lib/models/events'
 import { getBgEventEls, getEventTitles, getVisibleEventEls } from '../lib/models/event-content'
 import { getRectCenter, pointer } from '../lib/pointer'
+import { getResizerEl } from '../lib/models/resize'
 import { waitForSettle } from '../lib/settle'
 
 const testEvents: EventInput[] = [
@@ -92,6 +94,24 @@ describe('more-link popover', () => {
       expect(getEventTitles(getEventEls(popoverEl))).toEqual(['event1', 'event2', 'event3', 'event4'])
       expect(getBgEventEls(popoverEl).length).toBe(0)
       expect(getBgEventEls(calendar.el).length).toBe(1)
+    })
+
+    // a resize inside the popover has only its one day to land on, so it would only replace a drag
+    it('has no resize handles, on bars or list items', async () => {
+      const calendar = initCalendar({
+        ...options,
+        editable: true,
+        eventResizableFromStart: true,
+        events: [...testEvents, { id: '5', title: 'event5', start: '2014-07-29T10:00:00' }],
+      })
+      await waitForSettle()
+
+      const resizerSelector = `.${classNames.internalEventResizerStart}, .${classNames.internalEventResizerEnd}`
+      const popoverEl = await new DayGridModel(calendar.el).openMorePopover('2014-07-29')
+      expect(getEventEls(popoverEl).length).toBe(5)
+      expect(popoverEl.querySelectorAll(resizerSelector).length).toBe(0)
+      // the same bars are resizable in the row
+      expect(getResizerEl(getEventEls(calendar.el).find((el) => !popoverEl.contains(el))!, 'end')).not.toBe(null)
     })
 
     it('lists events that have invalid end times', async () => {

@@ -76,6 +76,7 @@ export class DayGridMoreLink extends BaseComponent<DayGridMoreLinkProps> {
                     isResizing={isResizing}
                     isMirror={false}
                     isSelected={instanceId === props.eventSelection}
+                    disableResizing // the popover shows one day, so a resize has nowhere to go, as in the time grid's popover
                     defaultTimeFormat={DEFAULT_TABLE_EVENT_TIME_FORMAT}
                     defaultDisplayEventEnd={false}
                     renderProps={props.renderProps}

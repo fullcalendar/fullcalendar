@@ -12,6 +12,10 @@
 - FIX: A `resourceExpanderContent`, `rowEventBeforeContent` or `rowEventAfterContent` slot or `<ng-template>` was ignored, so a stock theme's own chevron or arrow showed instead
 - FIX: When a slot was removed, the option's content rendered alongside what the slot had left behind
 
+### Day Grid
+
+- FIX: Events in the "+N more" popover showed resize handles that could start a resize, though the popover shows only one day, so a resize couldn't change anything. A list-item event's dot became a resize handle. They can't be resized there now, as in the time grid's popover
+
 ### Multi-Month
 
 - FIX: With a `validRange` that leaves out whole months of a multi-month view, an event, a selection or business hours made the calendar throw `Cannot read properties of null (reading 'start')` and stop rendering, and so did pressing or dragging over one of those months. They now render without events, selection highlights or business-hours shading, like the days outside the range in a partly covered month, and ignore the pointer (#8134)
