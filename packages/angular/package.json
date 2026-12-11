@@ -10,7 +10,7 @@
     "test:dev": "ng test lib",
     "clean": "rm -rf dist .angular/cache",
     "meta": "mkdir -p dist/lib && cp README.md LICENSE.txt dist/lib",
-    "ci": "pnpm run clean && pnpm run build && pnpm run test"
+    "ci": "pnpm --filter @fullcalendar/theme-fork run build && pnpm run clean && pnpm run build && pnpm run test"
   },
   "dependencies": {
     "tslib": "^2.3.0"
