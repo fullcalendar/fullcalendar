@@ -1,0 +1,18 @@
+{
+  // The render tests (tests-render/), which run in Chromium under Vite. Their React, React DOM and MUI
+  // types are theming/ui-mui's, as vitest.render.config.ts aliases MUI there at run time
+  "extends": "./tsconfig.tests.json",
+  "compilerOptions": {
+    "lib": ["es2023", "dom", "dom.iterable"],
+    "jsx": "react-jsx",
+    "paths": {
+      "react-dom": ["../../../theming/ui-mui/node_modules/@types/react-dom"],
+      "react-dom/*": ["../../../theming/ui-mui/node_modules/@types/react-dom/*"],
+      "@mui/*": ["../../../theming/ui-mui/node_modules/@mui/*"],
+      // the Angular hosts write-forks.ts compiles, which aren't there until a render run
+      "#angular-hosts": ["./tests-render/angular-hosts.d.ts"]
+    }
+  },
+  "include": ["tests-render/**/*"],
+  "exclude": ["tests-render/.forks", "tests-render/.screenshots"]
+}
