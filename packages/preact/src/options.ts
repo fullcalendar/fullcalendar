@@ -2156,6 +2156,25 @@ export const BASE_OPTION_REFINERS = {
    * @see https://fullcalendar.io/docs/single-month-header-render-hooks
    */
   singleMonthHeaderInnerClass: refineClassNameGenerator as Identity<ClassNameGenerator<SingleMonthHeaderInfo>>,
+
+  /**
+   * Class names for the view element: everything between the toolbars. A string, or a function that
+   * receives `ViewDisplayInfo` and returns one. Can differ per view, in a `views` entry.
+   * @see https://fullcalendar.io/docs/view-render-hooks
+   */
+  viewClass: refineClassNameGenerator as Identity<ClassNameGenerator<ViewDisplayInfo>>,
+
+  /**
+   * Called right after each `view` part's element is added to the DOM.
+   * @see https://fullcalendar.io/docs/view-render-hooks
+   */
+  viewDidMount: identity as Identity<DidMountHandler<ViewDisplayInfo>>,
+
+  /**
+   * Called right before each `view` part's element is removed from the DOM.
+   * @see https://fullcalendar.io/docs/view-render-hooks
+   */
+  viewWillUnmount: identity as Identity<WillUnmountHandler<ViewDisplayInfo>>,
 }
 
 type BaseOptionRefiners = typeof BASE_OPTION_REFINERS
@@ -2421,25 +2440,6 @@ export const CALENDAR_ONLY_OPTION_REFINERS = { // does not include base nor cale
    * @see https://fullcalendar.io/docs/className
    */
   className: refineClassNameGenerator as Identity<ClassNameGenerator<CalendarDisplayInfo>>,
-
-  /**
-   * Class names for the view element: everything between the toolbars. A string, or a function that
-   * receives `ViewDisplayInfo` and returns one.
-   * @see https://fullcalendar.io/docs/view-render-hooks
-   */
-  viewClass: refineClassNameGenerator as Identity<ClassNameGenerator<ViewDisplayInfo>>,
-
-  /**
-   * Called right after each `view` part's element is added to the DOM.
-   * @see https://fullcalendar.io/docs/view-render-hooks
-   */
-  viewDidMount: identity as Identity<DidMountHandler<ViewDisplayInfo>>,
-
-  /**
-   * Called right before each `view` part's element is removed from the DOM.
-   * @see https://fullcalendar.io/docs/view-render-hooks
-   */
-  viewWillUnmount: identity as Identity<WillUnmountHandler<ViewDisplayInfo>>,
 
   /**
    * Per-view settings and custom view definitions, keyed by view name (such as `timeGridWeek`), view
