@@ -7,79 +7,83 @@
 
 ### Vue and Angular
 
-- FIX: A slot (Vue) or `<ng-template>` (Angular) and a content option of the same name both rendered, one after the other in the same element. For example, a `#dayHeaderContent` slot on Monarch, Forma, Breezy or Pulse, which set `dayHeaderContent`, showed the theme's day header and then the slot's. Now the slot replaces the option, which isn't called. That includes content set per item, such as a resource column's `headerContent`, which a `#resourceColumnHeaderContent` slot replaces too
-- An option that returned a Vue node (`h()`) or an Angular `TemplateRef` used to win over a slot or `<ng-template>` of the same name. The slot or template now wins
-- FIX: A `resourceExpanderContent`, `rowEventBeforeContent` or `rowEventAfterContent` slot or `<ng-template>` was ignored, so a stock theme's own chevron or arrow showed instead
-- FIX: When a slot was removed, the option's content rendered alongside what the slot had left behind
+- FIX: A Vue slot or Angular `<ng-template>` now replaces a content option of the same name instead of rendering alongside it, without calling the option. This covers stock theme options (such as `#dayHeaderContent` over `dayHeaderContent`) and per-item content (such as `#resourceColumnHeaderContent` over a resource column's `headerContent`)
+- A Vue slot or Angular `<ng-template>` now takes precedence over a same-named option that returns a Vue node (`h()`) or Angular `TemplateRef`
+- FIX: `resourceExpanderContent`, `rowEventBeforeContent`, and `rowEventAfterContent` slots and `<ng-template>`s were ignored
+- FIX: Removing a slot left its previous output rendered alongside the option's content
 
 ### View-Specific Options
 
-- FIX: Switching between two views that differ only by an option one of them sets in `views`, with no default, such as a `dateClick` for one custom view, kept that option in the other view
+- FIX: An option set in `views` with no default (such as `dateClick`) stayed active when switching to a view that differed only by omitting it
 
 ### Day Grid
 
-- FIX: Events in the "+N more" popover showed resize handles that could start a resize, though the popover shows only one day, so a resize couldn't change anything. A list-item event's dot became a resize handle. They can't be resized there now, as in the time grid's popover
+- FIX: Disabled event resizing and resize handles in the "+N more" popover (previously, list-item event dots also became resize handles)
 
 ### Multi-Month
 
-- FIX: With a `validRange` that leaves out whole months of a multi-month view, an event, a selection or business hours made the calendar throw `Cannot read properties of null (reading 'start')` and stop rendering, and so did pressing or dragging over one of those months. They now render without events, selection highlights or business-hours shading, like the days outside the range in a partly covered month, and ignore the pointer (#8134)
+- FIX: Months completely outside `validRange` no longer throw `Cannot read properties of null (reading 'start')` on events, selections, business hours, or pointer presses/drags. They now omit events, selections, and business hours and ignore pointer input (#8134)
 
 ### Event Dragging
 
-- FIX: TimeGrid with a `snapDuration` shorter than `slotDuration`: starting to drag an event could shift it in time by a snap or more, depending on where it was grabbed, even when the pointer moved only sideways. On touch, a long press alone could move the event (#6382)
+- FIX: TimeGrid with `snapDuration` shorter than `slotDuration`: starting a drag could shift an event by one or more snaps even when moving sideways, and a touch long press alone could move it (#6382)
 
 ### Localization
 
-- FEATURE: The built-in English locale is exported as `locales/en`, such as `@fullcalendar/react/locales/en` and `fullcalendar/locales/en`. To change some of English's text, spread it into a locale of your own, as in ``locales: [{ ...enLocale, moreLinkText: (n) => `${n} more` }]``. That keeps the rest of English, such as the hints and the short week label, which a locale with only the changed fields would lose. Keep the `locales` array stable, such as at module scope, since it's compared by identity
+- FEATURE: Exported the built-in English locale as `locales/en` (such as `@fullcalendar/react/locales/en` and `fullcalendar/locales/en`). Spread it to override strings without losing other English defaults: ``locales: [{ ...enLocale, moreLinkText: (n) => `${n} more` }]``. Keep the `locales` array stable (such as at module scope), since it's compared by identity
 
 ### Toolbar
 
-- FEATURE: `buttonIconContent`, the icon of every toolbar button that shows one. It receives `ButtonInfo`, whose `name` says which button, so one function draws them all. In Vue and Angular it can be a `#buttonIconContent` slot or `<ng-template>`, to draw the icons with the app's own components. A button's own `iconContent` or `iconClass` wins over the option, but a slot or template replaces both, including a theme's chevrons. It doesn't make a button show an icon: with `buttonDisplay: 'auto'`, only a button's own icon does, so give the buttons it draws `display: 'icon'` in `buttons` (#5779)
-- FEATURE: A button's own `iconContent` receives `ButtonInfo`, and can return `true` to fall back to `buttonIconContent`
-- FEATURE: `toolbarElementContent`, the content of every custom toolbar element. It receives `ToolbarElementInfo`, whose `name` says which element, so one function draws them all, and in Vue and Angular it can be a `#toolbarElementContent` slot or `<ng-template>`. Declare such an element in `toolbarElements` with `true`, as in `toolbarElements: { search: true }`. An element's own content in `toolbarElements` wins over the option, but a slot or template replaces it (#5779)
-- FEATURE: An element's own content in `toolbarElements` receives `ToolbarElementInfo`, and can return `true` to fall back to `toolbarElementContent`
-- FEATURE: `toolbarLayout`. `'wrap'` lays out a toolbar's sections in a row, spaced apart, wrapping onto a new line when they don't fit. `'none'` adds no layout, so an app arranges the toolbar with `toolbarClass` and `toolbarSectionClass`, breakpoints included, without colliding with the theme's classes. It defaults to `'none'`, and the stock themes and Bootstrap 5 set `'wrap'`, so their toolbars look as before
-- FEATURE: `toolbarClass`, `headerToolbarClass`, `footerToolbarClass` and `toolbarSectionClass` receive `layout`. The stock themes and Bootstrap 5 drop their gaps, between the sections and between the parts within each, under `'none'`
-- Under `'wrap'`, the arrangement is FullCalendar's and CSS can't override it. An app that rearranged a stock theme's toolbar with its own CSS should set `toolbarLayout: 'none'` and arrange it in full
-- Forked and custom themes look the same as before and need no changes. They don't respond to `toolbarLayout` until you update them, which is only worth doing if apps using the theme should be able to rearrange its toolbar:
-  - Set `toolbarLayout: 'wrap'` in the theme's options
-  - In `toolbarClass`, remove the arrangement classes (`flex flex-row flex-wrap items-center justify-between`) and apply the gap only when there's a layout: `info.layout !== 'none' && 'gap-3'`
-  - In `toolbarSectionClass`, do the same: remove `shrink-0 flex flex-row items-center`, and make it a function so the gap can depend on `info.layout`
-- Breezy: the toolbar no longer clips what doesn't fit, such as buttons on a narrow screen. In a fork of Breezy, remove `overflow-hidden` from `toolbarClass` to get this
+- FEATURE: `buttonIconContent` renders icons for toolbar buttons that show one, receiving `ButtonInfo` (including `name`), and supports a Vue `#buttonIconContent` slot or Angular `<ng-template>`. A button's `iconContent` or `iconClass` takes precedence over the option, while a slot or template overrides both (including a theme's chevrons). On its own it does not make a button show an icon; under `buttonDisplay: 'auto'`, give buttons without their own icon `display: 'icon'` in `buttons` (#5779)
+- FEATURE: A button's `iconContent` now receives `ButtonInfo` and can return `true` to fall back to `buttonIconContent`
+- FEATURE: `toolbarElementContent` renders custom toolbar elements, receiving `ToolbarElementInfo` (including `name`), and supports a Vue `#toolbarElementContent` slot or Angular `<ng-template>`. Declare these elements with `true` in `toolbarElements` (such as `toolbarElements: { search: true }`). Per-element content in `toolbarElements` takes precedence over the option, while a slot or template overrides both (#5779)
+- FEATURE: Per-element content in `toolbarElements` now receives `ToolbarElementInfo` and can return `true` to fall back to `toolbarElementContent`
+- FEATURE: `toolbarLayout` (`'none'` default, `'wrap'` in stock themes and Bootstrap 5). `'wrap'` arranges toolbar sections in a spaced, wrapping row; `'none'` adds no layout so apps can arrange the toolbar with `toolbarClass` and `toolbarSectionClass`
+- FEATURE: `toolbarClass`, `headerToolbarClass`, `footerToolbarClass`, and `toolbarSectionClass` now receive `layout`; stock themes and Bootstrap 5 drop their toolbar and section gaps under `'none'`
+- Under `'wrap'`, CSS cannot override toolbar layout; apps that rearranged a stock theme's toolbar with CSS should set `toolbarLayout: 'none'` and lay it out themselves
+- Forked and custom themes need no changes unless they should support `toolbarLayout`. To opt in:
+  - Set `toolbarLayout: 'wrap'` in the theme options
+  - In `toolbarClass`, remove `flex flex-row flex-wrap items-center justify-between` and apply the gap only when `info.layout !== 'none'` (such as `info.layout !== 'none' && 'gap-3'`)
+  - In `toolbarSectionClass`, remove `shrink-0 flex flex-row items-center` and make it a function to gate the gap on `info.layout`
+- Breezy: the toolbar no longer clips overflowing items (in a Breezy fork, remove `overflow-hidden` from `toolbarClass`)
 
 ### Resource Timeline
 
-- FEATURE: `resourceColumnHeaderContent` and the other resource column header hooks receive `level`, `field` and `index`, so one function, Vue slot or Angular template can give each column its own header. `level` is `0` for a column's header and `1` for the super-header that appears above the columns when `resourceColumns` and the `resourceColumnHeaderContent` option are both set. A slot or template alone doesn't make the super-header appear, so it sees only `level` `0`. `field` is the column's, as its cells get, and `index` is the column's position in `resourceColumns` as written, which tells apart columns without a `field`. The super-header gets neither `field` nor `index`. Without `resourceColumns`, the one "Resources" column has `field` `'title'` and `index` `0`
-- FEATURE: `resourceCellContent` and the other resource cell hooks receive `index` too. A group column's cells (`group: true`) also receive `field`, as other cells already did
+- FEATURE: `resourceColumnHeaderContent` and other resource column header hooks now receive `level`, `field`, and `index`:
+  - `level` is `0` for column headers and `1` for the super-header (which appears only when both `resourceColumns` and the `resourceColumnHeaderContent` option are set; a slot or template alone sees only `level` `0`)
+  - `field` is the column's, as its cells get, and `index` is the column's position in `resourceColumns` as written; both are omitted on the super-header
+  - Without `resourceColumns`, the default "Resources" column has `field` `'title'` and `index` `0`
+- FEATURE: `resourceCellContent` and other resource cell hooks now receive `index`; group column cells (`group: true`) now also receive `field`
 
 ### Themes
 
-Forked themes don't pick up changes to the stock themes automatically. To get one of these in a fork, copy it over from the stock theme.
+Forked themes don't pick up stock theme changes automatically; copy any changes you want from the stock theme.
 
-- FIX: Bootstrap 5: the calendar's root no longer has the `fc-theme-bootstrap5` class, as the v6 upgrade guide says. Nothing in v7 styled it. A v6 rule scoped to it should move onto a class passed in `className`
-- FIX: MUI Monarch: week numbers and the timeline's upper slot headers were missing the slight brightening their tinted background is meant to have
-- FIX: Breezy and Pulse, when printed: the line under a timeline's header, and in Breezy under a one-column multi-month view's day headers, no longer has a drop shadow, like the time grid's lines already didn't
-- FIX: Monarch, Forma, Breezy, Pulse, Classic and Bootstrap 5: a toolbar button's label no longer breaks onto two lines when its section is squeezed, as can happen with `toolbarLayout: 'none'` and an app's own arrangement
-- Forma, Breezy, Pulse, Classic and Bootstrap 5: a time grid event short enough to fit on one line shows its title first, then its time, like Monarch already did, since the event's position already shows the time. When the line is too short, the time gives up most of the space, though the title can lose a pixel or so too
-- FIX: MUI: on a narrow calendar, a view button's label, such as Polish "Plan dnia", no longer breaks onto two lines when the view buttons are squeezed
-- FEATURE: The "+N more" popover takes its z-index from `popoverClass`, like the rest of its look, such as Tailwind's `z-50`. With neither a class nor `--fc-popover-z`, it's still 4
-- The `--fc-popover-z` CSS variable is deprecated. It still works, now in any CSS load order: an app's value on `:root` could lose to FullCalendar's own default, depending on how the bundler ordered the CSS. Set on the popover itself, through `popoverClass`, it still beats the class's z-index. Set on `:root`, it applies only when `popoverClass` sets no z-index
-- The `--fc-sticky-header-footer-z` CSS variable is removed. It never affected anything outside the calendar, which is its own stacking context. To raise or lower the calendar against the rest of the page, set a z-index on the calendar itself through `className`
-- Bootstrap 5, MUI and shadcn: the popover's z-index comes from a class (Bootstrap's `popover`, `z-(--mui-zIndex-modal)` and `z-50`) instead of `--fc-popover-z`
-- FEATURE: Classic: 26 size and shape variables, such as `--fc-classic-toolbar-title-font-size`, `--fc-classic-button-padding` and `--fc-classic-event-radius`, so an app can resize parts of the theme without forking it. Declare them on `:root` in plain CSS, where they win in any load order. Each defaults to Classic's current look
-- Classic: `--fc-classic-border-style` and the dot widths are declared alongside them, so an app's value on `:root` now wins in any load order too
-- Classic: the day number's spacing is padding rather than margin, so its nav link is easier to click. It looks the same unless the day number has a background
-- FEATURE: Fork a stock theme into your project, as code you own and edit: `npx @fullcalendar/react theme-fork classic --out src/calendar-theme`, and the same for `@fullcalendar/preact`, `@fullcalendar/vue3`, `@fullcalendar/angular` and `fullcalendar`. It writes the theme as your framework's components (React and Preact components, Vue components with slots, Angular standalone components (Angular 17 and later), or plugin modules for `fullcalendar`), with Tailwind 4 or plain CSS with prefixed classes (or CSS modules, except in Angular), and the palette's dark mode switched the way your app switches it. `@fullcalendar/web-component` forks palettes only, with `--palette-only`. `--help` lists the options, `--list` the themes and palettes, and `--json` prints a result for scripts and agents. It runs offline, at the installed version
-- FEATURE: `@fullcalendar/theme-fork`, the JavaScript API under that command, which runs in a browser too: `forkTheme(options)` from `@fullcalendar/theme-fork/react`, `/preact`, `/vue3`, `/angular`, `/vanilla` or `/web-component` returns a fork's files
+- FIX: Bootstrap 5: removed the unused `fc-theme-bootstrap5` class from the calendar root. Move any CSS scoped to it onto a class passed in `className`
+- FIX: MUI Monarch: restored the missing background brightening on week numbers and upper timeline slot headers
+- FIX: Breezy and Pulse: removed the print drop shadow under timeline headers (and, in Breezy, under one-column multi-month day headers)
+- FIX: Monarch, Forma, Breezy, Pulse, Classic, and Bootstrap 5: toolbar button labels no longer wrap onto two lines when squeezed. The same goes for MUI's view buttons
+- Forma, Breezy, Pulse, Classic, and Bootstrap 5: one-line TimeGrid events now show the title before the time. When space is tight, mostly the time shrinks
+- FEATURE: The "+N more" popover now takes its z-index from `popoverClass` (such as Tailwind's `z-50`), defaulting to `4` if neither `popoverClass` nor `--fc-popover-z` sets one. Bootstrap 5, MUI, and shadcn now use classes (`popover`, `z-(--mui-zIndex-modal)`, and `z-50`) instead of `--fc-popover-z`
+- Deprecated `--fc-popover-z`. It now works regardless of CSS load order (previously, `:root` values could lose to FullCalendar's default). Set on the popover via `popoverClass`, it beats the class's z-index; set on `:root`, it applies only when `popoverClass` sets none
+- Removed `--fc-sticky-header-footer-z`, which had no effect outside the calendar. Set a z-index on the calendar via `className` to control how it stacks against the rest of the page
+- FEATURE: Classic: added 26 size and shape CSS variables (such as `--fc-classic-toolbar-title-font-size`, `--fc-classic-button-padding`, and `--fc-classic-event-radius`) defaulting to Classic's current look. Declare them on `:root` in plain CSS; they apply regardless of load order
+- Classic: `:root` overrides for `--fc-classic-border-style` and the dot-width variables now also apply regardless of CSS load order
+- Classic: day-number spacing now uses padding instead of margin, enlarging the nav-link click target (visually unchanged unless the day number has a background)
+- FEATURE: Theme-forking CLI to copy a stock theme into your project as editable code: `npx @fullcalendar/react theme-fork classic --out src/calendar-theme` (also on `@fullcalendar/preact`, `@fullcalendar/vue3`, `@fullcalendar/angular`, `@fullcalendar/mui`, and `fullcalendar`; `@fullcalendar/web-component` forks palettes only with `--palette-only`):
+  - Generates React/Preact components, Vue components with slots, Angular standalone components (Angular 17 and later), or `fullcalendar` plugin modules
+  - Supports Tailwind 4, plain CSS with prefixed classes, or CSS modules (except Angular), and matches your app's dark-mode switching
+  - Runs offline at the installed version; supports `--help`, `--list` (themes and palettes), and `--json` (structured output for scripts and agents)
+- FEATURE: `@fullcalendar/theme-fork`: JavaScript API behind the CLI (also runs in browsers); `forkTheme(options)` from `@fullcalendar/theme-fork/react`, `/preact`, `/vue3`, `/angular`, `/vanilla`, `/mui`, or `/web-component` returns the fork's files
 
 ### Web Component
 
-- FIX: `@fullcalendar/web-component` declares `temporal-polyfill` as a peer dependency. The key was misspelled, so package managers neither installed it nor warned when it was missing
-- FIX: `all/global.js` carried the data for all 81 locales, about 57KB, even with no locale loaded. Each locale's global file, and `locales-all/global.js`, now holds its own data, as in the `fullcalendar` package
+- FIX: `@fullcalendar/web-component` now declares `temporal-polyfill` as a peer dependency (a typo in the key made package managers ignore it)
+- FIX: `all/global.js` no longer bundles all 81 locales (about 57KB); each locale global file and `locales-all/global.js` now carry their own data
 
 ### TypeScript
 
-- FIX: TypeScript accepts `viewClass`, `viewDidMount` and `viewWillUnmount` in a `views` entry, such as `views: { list: { viewClass: 'my-list' } }`. They were a type error there
+- FIX: `views` entries (such as `views: { list: { viewClass: 'my-list' } }`) now accept `viewClass`, `viewDidMount`, and `viewWillUnmount`
 
 
 ## v7.1.5
