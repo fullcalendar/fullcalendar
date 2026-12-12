@@ -40,22 +40,15 @@ export class AppComponent {
 }
 ```
 
-Then, add the following stylesheets to your `angular.json`:
+Then, add the following stylesheets to the top of your app's global stylesheet, `src/styles.css`:
 
-```diff
-  {
-    "projects": {        // ...
-      "my-project": {    // ...
-        "architect": {   // ...
-          "build": {     // ...
-            "options": { // ...
-              "styles": [
-+               "@fullcalendar/angular/skeleton.css", // ALWAYS NEED SKELETON
-+               "@fullcalendar/angular/themes/monarch/theme.css", // YOUR THEME
-+               "@fullcalendar/angular/themes/monarch/palettes/purple.css", // YOUR THEME'S PALETTE
-                "src/styles.css"
-              ]
+```css
+@import '@fullcalendar/angular/skeleton.css'; /* ALWAYS NEED SKELETON */
+@import '@fullcalendar/angular/themes/monarch/theme.css'; /* YOUR THEME */
+@import '@fullcalendar/angular/themes/monarch/palettes/purple.css'; /* YOUR THEME'S PALETTE */
 ```
+
+If your global stylesheet has another name, it's listed under `styles` in your `angular.json`.
 
 Then, in your component's template file, you have access to the `<full-calendar>` tag. You must pass your options into this declaration!
 
