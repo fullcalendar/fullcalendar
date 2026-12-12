@@ -41,7 +41,11 @@
 - FEATURE: `toolbarLayout`. `'wrap'` lays out a toolbar's sections in a row, spaced apart, wrapping onto a new line when they don't fit. `'none'` adds no layout, so an app arranges the toolbar with `toolbarClass` and `toolbarSectionClass`, breakpoints included, without colliding with the theme's classes. It defaults to `'none'`, and the stock themes and Bootstrap 5 set `'wrap'`, so their toolbars look as before
 - FEATURE: `toolbarClass`, `headerToolbarClass`, `footerToolbarClass` and `toolbarSectionClass` receive `layout`. The stock themes and Bootstrap 5 drop their gaps, between the sections and between the parts within each, under `'none'`
 - Under `'wrap'`, the arrangement is FullCalendar's and CSS can't override it. An app that rearranged a stock theme's toolbar with its own CSS should set `toolbarLayout: 'none'` and arrange it in full
-- Breezy: the toolbar no longer clips what doesn't fit, such as buttons on a narrow screen
+- Forked and custom themes look the same as before and need no changes. They don't respond to `toolbarLayout` until you update them, which is only worth doing if apps using the theme should be able to rearrange its toolbar:
+  - Set `toolbarLayout: 'wrap'` in the theme's options
+  - In `toolbarClass`, remove the arrangement classes (`flex flex-row flex-wrap items-center justify-between`) and apply the gap only when there's a layout: `info.layout !== 'none' && 'gap-3'`
+  - In `toolbarSectionClass`, do the same: remove `shrink-0 flex flex-row items-center`, and make it a function so the gap can depend on `info.layout`
+- Breezy: the toolbar no longer clips what doesn't fit, such as buttons on a narrow screen. In a fork of Breezy, remove `overflow-hidden` from `toolbarClass` to get this
 
 ### Resource Timeline
 
@@ -49,6 +53,8 @@
 - FEATURE: `resourceCellContent` and the other resource cell hooks receive `index` too. A group column's cells (`group: true`) also receive `field`, as other cells already did
 
 ### Themes
+
+Forked themes don't pick up changes to the stock themes automatically. To get one of these in a fork, copy it over from the stock theme.
 
 - FIX: Bootstrap 5: the calendar's root no longer has the `fc-theme-bootstrap5` class, as the v6 upgrade guide says. Nothing in v7 styled it. A v6 rule scoped to it should move onto a class passed in `className`
 - FIX: MUI Monarch: week numbers and the timeline's upper slot headers were missing the slight brightening their tinted background is meant to have
