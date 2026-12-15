@@ -2,7 +2,7 @@ import { fitWidth, indent, joinSections } from '../../core/text.ts'
 import { angularAdapter } from '../../frameworks/angular.ts'
 import { formatObjectEntries } from '../entries.ts'
 import { getTemplateName } from '../fragment.ts'
-import { getMergedKeys, getViewsEntry } from './components.ts'
+import { MERGE_COMMENT, getComponentImports, getMergedKeys, getViewsEntry } from './components.ts'
 import { addImport, formatImport, formatImports } from './imports.ts'
 import type { ForkPieces, ForkWriter, ImportedName, ModulePieces } from './writer.ts'
 
@@ -56,7 +56,7 @@ function writeClass(pieces: ForkPieces, module: ModulePieces, isScheduler: boole
     angularImports.push({ name: 'ViewEncapsulation', isType: false, source: '@angular/core' })
   }
 
-  const imports = [...module.imports]
+  const imports = getComponentImports(module, PACKAGE_NAME)
   addImport(imports, { name: 'CalendarOptions', isType: true, source: PACKAGE_NAME })
   if (module.viewEntries.length) {
     addImport(imports, { name: 'ViewOptions', isType: true, source: PACKAGE_NAME })
@@ -120,9 +120,8 @@ function writeClass(pieces: ForkPieces, module: ModulePieces, isScheduler: boole
       ]
     : [
         '/*',
-        'Renders <full-calendar> with the theme\'s options and content, and takes the same inputs. The app\'s',
-        'options go after the theme\'s, so they replace them, except `buttons` and `views`, which are merged',
-        'one level deep: by button, and by view.',
+        'Renders <full-calendar> with the theme\'s options and content and takes the same inputs.',
+        ...MERGE_COMMENT,
         ...contentLine,
         '*/',
       ]
@@ -148,8 +147,12 @@ function writeClass(pieces: ForkPieces, module: ModulePieces, isScheduler: boole
   members.push(`@ViewChild(${inner}, { static: true }) private calendar!: ${inner}`)
 
   const merged = getMergedKeys(module)
+  const cached = merged.filter((key) => key !== 'scopeClass')
   members.push([
     'protected calendarOptions: CalendarOptions = {}',
+    ...(merged.includes('className')
+      ? ["private appClassName?: CalendarOptions['className']", "private className?: CalendarOptions['className']"]
+      : []),
     ...(merged.includes('buttons')
       ? ['private appButtons?: CalendarOptions[\'buttons\']', 'private buttons?: CalendarOptions[\'buttons\']']
       : []),
@@ -180,17 +183,19 @@ function writeClass(pieces: ForkPieces, module: ModulePieces, isScheduler: boole
   members.push([
     'ngDoCheck(): void {',
     `  const ${destructured} = this.options ?? {}`,
-    ...(merged.length
+    ...(cached.length
+      ? ['  // Keep callbacks and objects stable until the corresponding input changes.']
+      : []),
+    ...(merged.includes('className')
       ? [
-          ...(merged.length > 1
-            ? [
-                '  // `buttons` and `views` merge one level deep, by button and by view, and only when the app\'s',
-                '  // change, so the calendar sees the same objects until then',
-              ]
-            : [
-                `  // \`${merged[0]}\` merges one level deep, and only when the app's changes, so the calendar sees`,
-                '  // the same object until then',
-              ]),
+          '  if (!this.className || className !== this.appClassName) {',
+          '    this.appClassName = className',
+          '    const themeClassName = this.themeOptions.className',
+          '    this.className = (info) => joinClassNames(',
+          "      typeof themeClassName === 'function' ? themeClassName(info) : themeClassName,",
+          "      typeof className === 'function' ? className(info) : className,",
+          '    )',
+          '  }',
         ]
       : []),
     ...(merged.includes('buttons')
@@ -218,7 +223,10 @@ function writeClass(pieces: ForkPieces, module: ModulePieces, isScheduler: boole
     '    ...this.themeOptions,',
     '    ...options,',
     ...(isScheduler ? ['    ...(this.resources && { resources: this.resources }),'] : []),
-    ...merged.map((key) => `    ${key}: this.${key},`),
+    ...(merged.includes('scopeClass')
+      ? ['    scopeClass: joinClassNames(this.themeOptions.scopeClass, scopeClass),']
+      : []),
+    ...cached.map((key) => `    ${key}: this.${key},`),
     '  }',
     '}',
   ].join('\n'))

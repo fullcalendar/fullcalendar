@@ -1,9 +1,9 @@
 import { joinSections } from '../../core/text.ts'
 import { preactAdapter, reactAdapter } from '../../frameworks/jsx.ts'
 import { formatJsxEntries } from '../entries.ts'
-import { getComponentEntries, getMergedKeys, userVar } from './components.ts'
+import { MERGE_COMMENT, getComponentEntries, getComponentImports, getComponentParams } from './components.ts'
 import { addImport, formatImport, formatImports } from './imports.ts'
-import type { ForkPieces, ForkWriter, ImportedName, ModulePieces } from './writer.ts'
+import type { ForkPieces, ForkWriter, ModulePieces } from './writer.ts'
 
 /*
 React and Preact: an `EventCalendar` component that renders <FullCalendar> with the theme's options as
@@ -45,9 +45,8 @@ function writeComponent(
   const { typescript } = pieces.options
   const name = isScheduler ? 'Scheduler' : 'EventCalendar'
   const inner = isScheduler ? 'EventCalendar' : 'FullCalendar'
-  const merged = getMergedKeys(module)
 
-  const imports: ImportedName[] = [...module.imports]
+  const imports = getComponentImports(module, packageName)
   addImport(imports, { name: 'forwardRef', isType: false, source: forwardRefSource })
   if (typescript) {
     addImport(imports, { name: 'ForwardedRef', isType: true, source: forwardRefSource })
@@ -62,7 +61,7 @@ function writeComponent(
     importLines.push(formatImport('import', null, ['EventCalendar', ...module.fromEventCalendar], './EventCalendar'))
   }
 
-  const params = `{ ${[...merged.map((key) => `${key}: ${userVar(key)}`), '...restOptions'].join(', ')} }`
+  const params = getComponentParams(module)
   const signature = typescript
     ? [
         `export const ${name} = forwardRef(function ${name}(`,
@@ -104,9 +103,8 @@ function getComment(isScheduler: boolean): string[] {
       ]
     : [
         '/*',
-        'Renders <FullCalendar> with the theme\'s options, and takes the same props, `ref` included. The',
-        'app\'s props go after the theme\'s, so they replace them, except `buttons` and `views`, which are',
-        'merged one level deep: by button, and by view',
+        'Renders <FullCalendar> with the theme\'s options and takes the same props, `ref` included.',
+        ...MERGE_COMMENT,
         '*/',
       ]
 }

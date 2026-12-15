@@ -1,22 +1,29 @@
 import { type OptionEntry, VIEWS_LEADING, formatObjectEntries, spreadLast } from '../entries.ts'
-import type { ModulePieces } from './writer.ts'
+import { addImport } from './imports.ts'
+import type { ImportedName, ModulePieces } from './writer.ts'
 
 /*
-What the frameworks whose forks are components (React, Preact, Vue and Angular) share: the theme's
-options are the component's, with the app's after them, so they replace them, except `buttons` and
-`views`, which are merged one level deep, by button and by view. So an app's `eventClass` replaces
-the theme's, where a plugin's would have joined it: Adam's call (2026-12-04), as in the shadcn and MUI
-components, since an app rarely styles a calendar it has forked.
+Component forks join only the two calendar-wide classes. A caller's dayCellClass, for
+example, still replaces the fork's, so edits to individual parts belong in the fork.
 */
+export const MERGE_COMMENT = [
+  'The app adds to `className` and `scopeClass`, replaces individual buttons and overrides options',
+  'within each view. Other options replace the theme\'s.',
+]
 
-/*
-The options a component writes, with the app's `buttons` and `views` merged into the theme's: its
-buttons after the theme's, and its options for each view after the theme's for that view
-*/
 export function getComponentEntries(module: ModulePieces): OptionEntry[] {
-  const entries = module.entries.map((entry) => (
-    entry.key === 'buttons' ? { ...entry, value: spreadLast(entry.value, '...userButtons') } : entry
-  ))
+  const entries = module.entries.map((entry) => {
+    switch (entry.key) {
+      case 'className':
+        return { ...entry, value: joinRootClassName(entry.value) }
+      case 'scopeClass':
+        return { ...entry, value: `joinClassNames(${entry.value}, userScopeClass)` }
+      case 'buttons':
+        return { ...entry, value: spreadLast(entry.value, '...userButtons') }
+      default:
+        return entry
+    }
+  })
   if (module.viewEntries.length) {
     const viewEntries = module.viewEntries.map((entry) => ({
       ...entry,
@@ -26,6 +33,22 @@ export function getComponentEntries(module: ModulePieces): OptionEntry[] {
     entries.push(getViewsEntry(value))
   }
   return entries
+}
+
+/*
+Keep the theme's classes inline in the fork. A theme gives either a string or a callback
+that already joins classes. In both cases the app's callback gets the same display info.
+*/
+function joinRootClassName(value: string): string {
+  const start = '(info) => joinClassNames('
+  const app = "  typeof userClassName === 'function' ? userClassName(info) : userClassName,"
+  if (value.startsWith(start) && value.endsWith(',\n)')) {
+    return value.slice(0, -1) + app + '\n)'
+  }
+  if (!value.startsWith("'")) {
+    throw new Error("Expected the theme's className to be a string or (info) => joinClassNames(...)")
+  }
+  return [start, `  ${value},`, app, ')'].join('\n')
 }
 
 /*
@@ -39,19 +62,28 @@ export function getViewsEntry(value: string): OptionEntry {
 The options whose app values are merged into the theme's, rather than replacing them
 */
 export function getMergedKeys(module: ModulePieces): string[] {
-  const keys: string[] = []
-  if (module.entries.some((entry) => entry.key === 'buttons')) {
-    keys.push('buttons')
-  }
+  const keys: string[] = module.entries
+    .map((entry) => entry.key)
+    .filter((key) => key === 'className' || key === 'scopeClass' || key === 'buttons')
   if (module.viewEntries.length) {
     keys.push('views')
   }
   return keys
 }
 
+export function getComponentImports(module: ModulePieces, packageName: string): ImportedName[] {
+  const imports = [...module.imports]
+  if (module.entries.some(({ key }) => key === 'className' || key === 'scopeClass')) {
+    addImport(imports, { name: 'joinClassNames', isType: false, source: packageName })
+  }
+  return imports
+}
+
 /*
-The variable an app's value of a merged option is destructured into, ex: userButtons
+Destructure only options that the fork merges. The rest pass through unchanged.
 */
-export function userVar(key: string): string {
-  return 'user' + key.charAt(0).toUpperCase() + key.slice(1)
+export function getComponentParams(module: ModulePieces): string {
+  const params = getMergedKeys(module).map((key) => `${key}: user${key.charAt(0).toUpperCase()}${key.slice(1)}`)
+  params.push('...restOptions')
+  return params.length > 3 ? `{\n    ${params.join(',\n    ')}\n  }` : `{ ${params.join(', ')} }`
 }

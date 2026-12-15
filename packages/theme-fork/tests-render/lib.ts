@@ -499,13 +499,37 @@ export function describeRenderCases(
             ...(renderCase.scheduler ? OPTIONS : STANDARD_OPTIONS),
             plugins: [partsPlugin, ...plugins.standard, ...(renderCase.scheduler ? plugins.scheduler : [])],
             initialView: view,
+            // Cover both input forms, including a callback on themes with their own callback.
+            className: renderCase.scheduler
+              ? (info: { borderlessTop: boolean }) => !info.borderlessTop && 'app-layout'
+              : 'app-layout',
+            scopeClass: 'app-scope',
           }
           const { stock, fork } = await makeSides(renderCase, options)
-          const read = (root: HTMLElement) => interact(root, view !== 'multiMonthYear')
+          const read = (isFork: boolean) => async (root: HTMLElement) => {
+            await interact(root, view !== 'multiMonthYear')
+            // Vanilla renders on the mount element itself.
+            const selector = '.app-layout.app-scope'
+            const calendars = root.matches(selector) ? [root] : root.querySelectorAll(selector)
+            expect(calendars).toHaveLength(1)
+            const popovers = queryParts(document.body, 'popover')
+            if (isFork && renderCase.styling === 'css') {
+              if (renderCase.theme === 'classic') {
+                expect([...calendars[0].classList]).toContain('fc-classic-gap-(--fc-classic-toolbar-view-gap)')
+              }
+              for (const element of [...calendars, ...popovers]) {
+                expect(element.classList.contains(`fc-${renderCase.theme}-root-reset`)).toBe(true)
+              }
+            }
+            for (const popover of popovers) {
+              expect(popover.classList.contains('app-scope')).toBe(true)
+              expect(popover.classList.contains('app-layout')).toBe(false)
+            }
+          }
           const name = `${renderCase.id}-${view}`
           const dark = renderCase.kind === 'dark'
-          const stockResult = await inDarkMode(dark ? 'stock' : null, () => renderAndRead(stock.styles, stock.mount, `${name}-stock`, read))
-          const forkResult = await inDarkMode(dark ? renderCase.colorScheme : null, () => renderAndRead(fork.styles, fork.mount, `${name}-fork`, read))
+          const stockResult = await inDarkMode(dark ? 'stock' : null, () => renderAndRead(stock.styles, stock.mount, `${name}-stock`, read(false)))
+          const forkResult = await inDarkMode(dark ? renderCase.colorScheme : null, () => renderAndRead(fork.styles, fork.mount, `${name}-fork`, read(true)))
 
           if (renderCase.styling === 'css') {
             expect(forkResult.classNames.filter((className) => className.startsWith(`fc-${renderCase.theme}-`)).length).toBeGreaterThan(10)

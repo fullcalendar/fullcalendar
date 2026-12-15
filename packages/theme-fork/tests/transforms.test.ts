@@ -280,11 +280,40 @@ describe('a theme source the build prepares', () => {
     })
   }
 
+  it('joins the app class last in the theme’s root class callback', () => {
+    const source = `export default {
+  name: 'x',
+  optionDefaults: {
+    className: (info) => joinClassNames(
+      'flex',
+      !info.borderlessTop && 'rounded',
+    ),
+  },
+}
+`
+    const result = forkSource(source, 'css')['EventCalendar.tsx']
+    expect(result).toContain(`className={(info) => joinClassNames(
+        'fc-classic-flex',
+        !info.borderlessTop && 'fc-classic-rounded',
+        typeof userClassName === 'function' ? userClassName(info) : userClassName,
+      )}`)
+  })
+
+  it('rejects an unsupported root class expression at build time', () => {
+    const source = "export default { name: 'x', optionDefaults: { className: `flex` } }"
+    expect(() => forkSource(source, 'css')).toThrow("Expected the theme's className")
+  })
+
   it('omits the reset-only scopeClass in Tailwind forks and keeps it in CSS forks', () => {
     const source = 'export default {\n  name: \'x\',\n  optionDefaults: {\n    scopeClass: \'root-reset\',\n    eventClass: \'flex\',\n  },\n}\n'
-    expect(forkSource(source, 'css')['EventCalendar.tsx']).toContain('scopeClass="fc-classic-root-reset"')
+    const css = forkSource(source, 'css')['EventCalendar.tsx']
+    expect(css).toContain("scopeClass={joinClassNames('fc-classic-root-reset', userScopeClass)}")
+    expect(css).toMatch(/import FullCalendar, \{[^}]*\bjoinClassNames\b[^}]*\} from '@fullcalendar\/react'/)
+    expect(css).not.toContain('userEventClass')
+    expect(css).toContain('eventClass="fc-classic-flex"')
     const result = forkSource(source, 'tailwind')['EventCalendar.tsx']
-    expect(result).not.toContain('scopeClass')
+    expect(result).not.toContain('userScopeClass')
+    expect(result).not.toContain('scopeClass=')
     expect(result).toContain('eventClass="flex"')
   })
 

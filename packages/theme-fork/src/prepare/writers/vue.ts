@@ -2,7 +2,7 @@ import { indent, joinSections } from '../../core/text.ts'
 import { vueAdapter } from '../../frameworks/vue.ts'
 import { formatObjectEntries } from '../entries.ts'
 import { BUTTON_ICON_KEY } from '../fragment.ts'
-import { getComponentEntries, getMergedKeys, userVar } from './components.ts'
+import { MERGE_COMMENT, getComponentEntries, getComponentImports, getComponentParams } from './components.ts'
 import { addImport, formatImport, formatImports } from './imports.ts'
 import type { ForkPieces, ForkWriter, ImportedName, ModulePieces } from './writer.ts'
 
@@ -18,8 +18,7 @@ are the theme's, with the app's `options` after them, merged as components.ts sa
 content markup is slots in the template: a calendar's content is all in the fork, edited there. The
 Scheduler draws the resource views' content as slots on <EventCalendar>, which passes the slots it's
 given on to <FullCalendar>, with or without the scheduler, so its file is the same either way.
-What shows when the app also passes one of the theme's content options is left undefined: as with
-the class options, the caller is assumed not to.
+What shows when the app also passes one of the theme's content options is left undefined.
 
 With CSS modules, both scripts and the template read the classes from `styles`, the module imported in
 the plain `<script>`: `useCssModule()` works only inside `<script setup>`, and the helpers the
@@ -45,11 +44,9 @@ function writeComponent(pieces: ForkPieces, module: ModulePieces, isScheduler: b
   const lang = typescript ? ' lang="ts"' : ''
   const inner = isScheduler ? 'EventCalendar' : 'FullCalendar'
 
-  const merged = getMergedKeys(module)
-
   // the plain script: the theme's helpers
 
-  const imports = [...module.imports]
+  const imports = getComponentImports(module, PACKAGE_NAME)
   if (typescript) {
     addImport(imports, { name: 'CalendarOptions', isType: true, source: PACKAGE_NAME })
   }
@@ -91,13 +88,12 @@ function writeComponent(pieces: ForkPieces, module: ModulePieces, isScheduler: b
       ]
     : [
         '/*',
-        'Renders <FullCalendar> with the theme\'s options and content, and takes the same props, `getApi()`',
-        'included. The app\'s options go after the theme\'s, so they replace them, except `buttons` and',
-        '`views`, which are merged one level deep: by button, and by view.',
+        'Renders <FullCalendar> with the theme\'s options and content and exposes `getApi()`.',
+        ...MERGE_COMMENT,
         ...contentLine,
         '*/',
       ]
-  const destructured = `{ ${[...merged.map((key) => `${key}: ${userVar(key)}`), '...restOptions'].join(', ')} }`
+  const destructured = getComponentParams(module)
   const setupScript = [
     setupLines.join('\n'),
     '',

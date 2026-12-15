@@ -5,7 +5,7 @@ each theme's hand-written content markup (content.angular.html) against its JSX.
 options, one of them returning its own template, must replace the fork's content.
 */
 import '@angular/compiler' // the connector is compiled in partial mode, so it's linked at runtime
-import { type ApplicationRef, type Type, createComponent, provideZonelessChangeDetection } from '@angular/core'
+import { type ApplicationRef, type Type, createComponent, getDebugNode, provideZonelessChangeDetection } from '@angular/core'
 import { createApplication } from '@angular/platform-browser'
 import { describe, expect, it } from 'vitest'
 import dayGridPlugin from 'fullcalendar/daygrid'
@@ -102,6 +102,31 @@ describe('the app\'s content options replace the fork\'s, Angular', () => {
   })
 })
 
+it('keeps the merged root class callback until the app changes className', async () => {
+  const renderCase = getCases('angular').find((item) => item.kind === 'standard')!
+  const app = await getAngularApp()
+  const ref = createComponent(getHost(renderCase), { environmentInjector: app.injector })
+  const options = { plugins: plugins.standard, initialView: 'dayGridMonth', className: () => 'first' }
+  ref.setInput('options', options)
+  try {
+    ref.changeDetectorRef.detectChanges()
+    const calendar = getDebugNode(ref.location.nativeElement.querySelector('full-calendar'))!.componentInstance
+    const first = calendar.options.className
+    expect(first()).toMatch(/ first$/)
+
+    ref.setInput('options', { ...options, scopeClass: 'compact' })
+    ref.changeDetectorRef.detectChanges()
+    expect(calendar.options.className).toBe(first)
+
+    ref.setInput('options', { ...options, className: () => 'second' })
+    ref.changeDetectorRef.detectChanges()
+    expect(calendar.options.className).not.toBe(first)
+    expect(calendar.options.className()).toBe(first().replace(/ first$/, ' second'))
+  } finally {
+    ref.destroy()
+  }
+})
+
 // the Monarch fork, which has the most content markup
 function markupCase(): RenderCase {
   return getMarkupCase(getCases('angular'), 'angular')
@@ -111,13 +136,16 @@ function getHost(renderCase: RenderCase): Type<unknown> {
   return (hosts as Record<string, Type<unknown>>)[`host_${renderCase.id.replace(/-/g, '_')}`]
 }
 
+function getAngularApp(): Promise<ApplicationRef> {
+  return appPromise ??= createApplication({ providers: [provideZonelessChangeDetection()] })
+}
+
 /*
 Mounts a host component into the element, as its own view in one application
 */
 function mountAngular(host: Type<unknown>, options: object) {
   return async (el: HTMLElement) => {
-    appPromise ??= createApplication({ providers: [provideZonelessChangeDetection()] })
-    const app = await appPromise
+    const app = await getAngularApp()
     const ref = createComponent(host, { environmentInjector: app.injector, hostElement: el.appendChild(document.createElement('div')) })
     ref.setInput('options', options)
     app.attachView(ref.hostView)

@@ -48,6 +48,7 @@ Forked themes don't pick up stock theme changes automatically; copy any changes 
 - Classic: day-number spacing now uses padding instead of margin, enlarging the nav-link click target (visually unchanged unless the day number has a background)
 - FEATURE: Theme-forking CLI to copy a stock theme into your project as editable code: `npx @fullcalendar/react theme-fork classic --out src/calendar-theme` (also on `@fullcalendar/preact`, `@fullcalendar/vue3`, `@fullcalendar/angular`, `@fullcalendar/mui`, and `fullcalendar`; `@fullcalendar/web-component` forks palettes only with `--palette-only`):
   - Generates React/Preact components, Vue components with slots, Angular standalone components (Angular 17 and later), or `fullcalendar` plugin modules
+  - React, Preact, Vue, and Angular forks add your `className` and `scopeClass` to the theme's classes. Other class options, such as `dayCellClass`, replace the theme's values
   - Supports Tailwind 4, plain CSS with prefixed classes, or CSS modules (except Angular), and matches your app's dark-mode switching
   - Runs offline at the installed version; supports `--help`, `--list` (themes and palettes), and `--json` (structured output for scripts and agents)
 - FEATURE: `@fullcalendar/theme-fork`: JavaScript API behind the CLI (also runs in browsers); `forkTheme(options)` from `@fullcalendar/theme-fork/react`, `/preact`, `/vue3`, `/angular`, `/vanilla`, `/mui`, or `/web-component` returns the fork's files
