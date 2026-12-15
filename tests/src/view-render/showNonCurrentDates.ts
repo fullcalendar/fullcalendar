@@ -1,5 +1,31 @@
 import { expectDayRange } from '../lib/ViewRenderUtils.js'
 
+describe('other-month day numbers', () => {
+  it('meet the minimum text contrast on the default light background', () => {
+    initCalendar({
+      initialView: 'dayGridMonth',
+      initialDate: '2017-06-01',
+      showNonCurrentDates: true,
+    })
+
+    const number = document.querySelector('.fc-day-other .fc-daygrid-day-number')!
+    const dayTop = number.parentElement!
+    const context = document.createElement('canvas').getContext('2d')!
+    context.fillStyle = '#fff'
+    context.fillRect(0, 0, 1, 1)
+    context.globalAlpha = Number(getComputedStyle(dayTop).opacity)
+    context.fillStyle = getComputedStyle(number).color
+    context.fillRect(0, 0, 1, 1)
+
+    const [r, g, b] = Array.from(context.getImageData(0, 0, 1, 1).data, (channel) => {
+      const srgb = channel / 255
+      return srgb <= 0.04045 ? srgb / 12.92 : ((srgb + 0.055) / 1.055) ** 2.4
+    })
+    const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b
+    expect(1.05 / (luminance + 0.05)).toBeGreaterThanOrEqual(4.5)
+  })
+})
+
 describe('showNonCurrentDates', () => {
   pushOptions({
     showNonCurrentDates: false,

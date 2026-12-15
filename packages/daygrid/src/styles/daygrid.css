@@ -42,16 +42,16 @@ $daygrid-event-mirror-z: 7;
     flex-direction: row-reverse;
   }
 
-  & .fc-day-other .fc-daygrid-day-top {
-    opacity: 0.3;
-  }
-
   // day number (within cell top)
 
   & .fc-daygrid-day-number {
     position: relative;
     z-index: $daygrid-topbottom-z;
     padding: 4px;
+  }
+
+  & .fc-day-other .fc-daygrid-day-number {
+    color: var(--fc-daygrid-other-date-color, color-mix(in srgb, currentColor 75%, transparent));
   }
 
   & .fc-daygrid-month-start { // on .fc-daygrid-day-number
