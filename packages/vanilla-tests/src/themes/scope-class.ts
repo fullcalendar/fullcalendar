@@ -15,7 +15,10 @@ describe('scopeClass', () => {
 
   beforeEach(() => {
     const style = appendTestElement(document.createElement('style'))
-    style.textContent = '.compact { --fc-classic-event-font-size: 11px }'
+    style.textContent = `
+      body { font-size: 10px; line-height: 1 }
+      .compact { --fc-classic-event-font-size: 11px }
+    `
   })
 
   it('joins theme and app classes on the root and popover, leaving ordinary events alone', async () => {
@@ -30,6 +33,8 @@ describe('scopeClass', () => {
 
     expect(calendar.el.matches('.test-part-scope.compact.sales.layout')).toBe(true)
     expect(popover.matches('.test-part-scope.compact.sales.popup')).toBe(true)
+    expect(getComputedStyle(popover).fontSize).toBe('16px')
+    expect(getComputedStyle(popover).lineHeight).toBe('24px')
     expect(popover.classList.contains('layout')).toBe(false)
     expect(getEventEls(popover)[0].classList.contains('compact')).toBe(false)
     expect(getComputedStyle(queryPart(popover, 'rowEventInner')!).fontSize).toBe('11px')
@@ -70,6 +75,8 @@ describe('scopeClass', () => {
       const copies = queryParts(document.body, 'event').filter((el) => !calendar.el.contains(el))
       expect(copies).toHaveLength(1)
       expect(copies[0].matches('.test-part-scope.compact.sales.appointment')).toBe(true)
+      expect(getComputedStyle(copies[0]).fontSize).toBe('16px')
+      expect(getComputedStyle(copies[0]).lineHeight).toBe('24px')
       expect(copies[0].classList.contains('layout')).toBe(false)
       expect(getComputedStyle(queryPart(copies[0], 'rowEventInner')!).fontSize).toBe('11px')
       expect(calendar.el.querySelector('.compact')).toBeNull()

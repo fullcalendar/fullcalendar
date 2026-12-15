@@ -84,6 +84,7 @@ describe('MUI forks', () => {
         }
       }
       if (combo.styling === 'tailwind') {
+        expect(code).toContain('scopeClass={scopeClass}')
         expect(code).not.toMatch(/\b(root-reset|button-reset|link-reset)\b/)
       }
     })

@@ -81,7 +81,13 @@ function removeEmptied(ast: Node, s: RecordingCode, emptied: Set<Node>, warnings
       }
 
       if (isJoinClassNamesCall(parent) && parent.arguments.includes(node)) {
-        removeListItem(s, node, parent.arguments)
+        // MUI joins 'root-reset' with the app's scopeClass. Tailwind only needs the latter.
+        const [reset, scope] = parent.arguments
+        if (parent.arguments.length === 2 && node === reset && scope.type === 'Identifier' && scope.name === 'scopeClass') {
+          s.overwrite(parent.start, parent.end, 'scopeClass')
+        } else {
+          removeListItem(s, node, parent.arguments)
+        }
       } else if (parent.type === 'ObjectProperty' && parent.value === node) {
         const object = parents[parents.length - 2]
         removeListItem(s, parent, object.properties)
