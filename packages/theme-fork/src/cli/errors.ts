@@ -1,9 +1,8 @@
-import { ThemeForkError } from '../core/types.ts'
+import { ThemeForkError, type ThemeForkErrorCode } from '../core/types.ts'
 
-// Section 7's codes, and one for a bug in the CLI itself
+// The generator's codes plus CLI-specific failures
 export type CliErrorCode =
-  | 'UNSUPPORTED_VARIANT'
-  | 'INPUT_MISSING'
+  | ThemeForkErrorCode
   | 'OUTPUT_EXISTS'
   | 'VERSION_MISMATCH'
   | 'WRITE_FAILED'

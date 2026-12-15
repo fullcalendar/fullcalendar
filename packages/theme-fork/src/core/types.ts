@@ -66,12 +66,12 @@ export interface ForkOptions {
   darkAttr?: string // required with colorScheme 'attr', ex: 'data-theme'
 
   palette?: string // defaults to the theme's default palette. Not allowed for Classic
-  paletteOnly?: boolean // write palette.css alone. The options below are then ignored
+  paletteOnly?: boolean // write palette.css alone. Ignores styling, typescript and scheduler
 
   styling?: Styling // required unless paletteOnly
   typescript?: boolean // default true
   scheduler?: boolean // default true: also write the Scheduler component
-  prefix?: string // the class prefix of a css fork. Default `fc-<theme>-`
+  prefix?: string // only for a full css fork. Default `fc-<theme>-`
 
   // Where the CLI writes the fork, as the user typed it. Only for the provenance header and the
   // printed wiring steps. Default '.'
@@ -99,7 +99,7 @@ export interface ForkResult {
 }
 
 /*
-How to wire the fork into the app (FORK-CLI.md, section 7's `wiring`). Every path in `addImports` and
+How to wire the fork into the app. Every path in `addImports` and
 `components` is relative to the fork's directory, since only the caller knows where the app's files
 are. `steps` says the same in sentences, for printing.
 */
@@ -126,11 +126,11 @@ export interface ForkComponent {
 }
 
 /*
-The codes are section 7's. UNSUPPORTED_VARIANT covers every value the fork can't take (an unknown
-theme or palette, a bad prefix, a framework that can't do the styling), INPUT_MISSING a required
-option left out
+INPUT_MISSING means a required option was omitted. INVALID_INPUT means a value is unknown or
+malformed. UNSUPPORTED_VARIANT means the requested combination isn't available.
 */
 export type ThemeForkErrorCode =
+  | 'INVALID_INPUT'
   | 'UNSUPPORTED_VARIANT'
   | 'INPUT_MISSING'
 

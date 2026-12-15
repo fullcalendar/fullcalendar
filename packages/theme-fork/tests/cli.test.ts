@@ -198,24 +198,29 @@ describe('detection', () => {
 describe('exit codes and error codes', () => {
   const cases: [string, string[], Partial<Parameters<typeof run>[2]>, number, string][] = [
     ['Bootstrap 5', ['theme-fork', 'bootstrap5', '--out', 'x'], {}, 1, 'UNSUPPORTED_VARIANT'],
-    ['an unknown theme', ['theme-fork', 'nope', '--out', 'x'], {}, 1, 'UNSUPPORTED_VARIANT'],
-    ['an unknown flag', ['theme-fork', 'classic', '--out', 'x', '--colour'], {}, 1, 'UNSUPPORTED_VARIANT'],
-    ['no command', ['classic'], {}, 1, 'UNSUPPORTED_VARIANT'],
-    ['the command as `fork`', ['fork', 'classic', '--out', 'x'], {}, 1, 'UNSUPPORTED_VARIANT'],
+    ['an unknown theme', ['theme-fork', 'nope', '--out', 'x'], {}, 1, 'INVALID_INPUT'],
+    ['an unknown flag', ['theme-fork', 'classic', '--out', 'x', '--colour'], {}, 1, 'INVALID_INPUT'],
+    ['a missing command', [], {}, 1, 'INPUT_MISSING'],
+    ['an extra argument', ['theme-fork', 'classic', 'extra', '--out', 'x'], {}, 1, 'INVALID_INPUT'],
+    ['a missing flag value', ['theme-fork', 'classic', '--out'], {}, 1, 'INVALID_INPUT'],
+    ['conflicting scheduler flags', ['theme-fork', 'classic', '--out', 'x', '--scheduler', '--no-scheduler'], {}, 1, 'INVALID_INPUT'],
+    ['a misspelled command', ['classic'], {}, 1, 'INVALID_INPUT'],
+    ['the command as `fork`', ['fork', 'classic', '--out', 'x'], {}, 1, 'INVALID_INPUT'],
     ['a palette for Classic', ['theme-fork', 'classic', '--out', 'x', '--palette', 'red'], {}, 1, 'UNSUPPORTED_VARIANT'],
-    ['an unknown palette', ['theme-fork', 'breezy', '--out', 'x', '--palette', 'mauve'], {}, 1, 'UNSUPPORTED_VARIANT'],
-    ['a bare fc- prefix', ['theme-fork', 'classic', '--out', 'x', '--styling', 'css', '--prefix', 'fc-'], {}, 1, 'UNSUPPORTED_VARIANT'],
+    ['an unknown palette', ['theme-fork', 'breezy', '--out', 'x', '--palette', 'mauve'], {}, 1, 'INVALID_INPUT'],
+    ['a bare fc- prefix', ['theme-fork', 'classic', '--out', 'x', '--styling', 'css', '--prefix', 'fc-'], {}, 1, 'INVALID_INPUT'],
     ['a prefix without css', ['theme-fork', 'classic', '--out', 'x', '--styling', 'tailwind', '--prefix', 'x-'], {}, 1, 'UNSUPPORTED_VARIANT'],
-    ['--ts and --js', ['theme-fork', 'classic', '--out', 'x', '--ts', '--js'], {}, 1, 'UNSUPPORTED_VARIANT'],
+    ['--ts and --js', ['theme-fork', 'classic', '--out', 'x', '--ts', '--js'], {}, 1, 'INVALID_INPUT'],
     ['--dark-class without class', ['theme-fork', 'classic', '--out', 'x', '--dark-class', 'night'], {}, 1, 'UNSUPPORTED_VARIANT'],
-    ['an unknown color scheme', ['theme-fork', 'classic', '--out', 'x', '--color-scheme', 'auto'], {}, 1, 'UNSUPPORTED_VARIANT'],
+    ['an unknown color scheme', ['theme-fork', 'classic', '--out', 'x', '--color-scheme', 'auto'], {}, 1, 'INVALID_INPUT'],
     ['CSS modules in Angular', ['theme-fork', 'classic', '--out', 'x', '--styling', 'css-modules'], { entry: angular, pkg: null }, 1, 'UNSUPPORTED_VARIANT'],
     ['JavaScript in Angular', ['theme-fork', 'classic', '--out', 'x', '--js'], { entry: angular, pkg: null }, 1, 'UNSUPPORTED_VARIANT'],
     ['a full Web Component fork', ['theme-fork', 'classic', '--out', 'x'], { entry: webComponent, pkg: null }, 1, 'UNSUPPORTED_VARIANT'],
     ['no theme', ['theme-fork', '--out', 'x'], {}, 1, 'INPUT_MISSING'],
-    ['an empty --out', ['theme-fork', 'classic', '--out', ''], {}, 1, 'UNSUPPORTED_VARIANT'],
+    ['an empty --out', ['theme-fork', 'classic', '--out', ''], {}, 1, 'INVALID_INPUT'],
+    ['a prefix with CSS modules', ['theme-fork', 'classic', '--out', 'x', '--styling', 'css-modules', '--prefix', 'my-'], {}, 1, 'UNSUPPORTED_VARIANT'],
     ['a prefix with --palette-only', ['theme-fork', 'pulse', '--palette-only', '--out', 'x', '--prefix', 'my-'], {}, 1, 'UNSUPPORTED_VARIANT'],
-    ['an unknown styling', ['theme-fork', 'classic', '--out', 'x', '--styling', 'sass'], {}, 1, 'UNSUPPORTED_VARIANT'],
+    ['an unknown styling', ['theme-fork', 'classic', '--out', 'x', '--styling', 'sass'], {}, 1, 'INVALID_INPUT'],
     ['no --out', ['theme-fork', 'classic'], {}, 1, 'INPUT_MISSING'],
     ['a version the templates aren\'t from', ['theme-fork', 'classic', '--out', 'x'], { pkg: { name: '@fullcalendar/react', version: '0.0.1' } }, 1, 'VERSION_MISMATCH'],
   ]
@@ -345,7 +350,7 @@ describe('exit codes and error codes', () => {
     const dir = makeProject({ '@fullcalendar/react': '7' })
     for (const out of ['a\nb', 'a\u2028b', 'a\u2029b']) {
       const result = await run(dir, ['theme-fork', 'classic', '--out', out, '--json'], { entry: vanilla, pkg: null })
-      expect(JSON.parse(result.stdout).error.code, JSON.stringify(out)).toBe('UNSUPPORTED_VARIANT')
+      expect(JSON.parse(result.stdout).error.code, JSON.stringify(out)).toBe('INVALID_INPUT')
     }
   })
 
@@ -402,7 +407,7 @@ describe('--json', () => {
         'src/calendar-theme/theme.module.css',
         'src/calendar-theme/palette.css',
       ],
-      wiring: {
+      instructions: {
         removeImports: [
           '@fullcalendar/react/themes/classic',
           '@fullcalendar/react/themes/classic/theme.css',
@@ -436,7 +441,7 @@ describe('--json', () => {
   it('writes an import path for a directory whose name starts with a dot', async () => {
     const dir = makeProject({ '@fullcalendar/react': '7' })
     const result = await run(dir, ['theme-fork', 'classic', '--out', '.theme', '--json'])
-    expect(JSON.parse(result.stdout).wiring.addImports).toEqual(['./.theme/theme.css', './.theme/palette.css'])
+    expect(JSON.parse(result.stdout).instructions.addImports).toEqual(['./.theme/theme.css', './.theme/palette.css'])
   })
 
   it('ignores --scheduler and --ts flags with --palette-only, even contradictory ones', async () => {
@@ -481,7 +486,7 @@ describe('--json', () => {
       scheduler: null,
       outDir: './styles',
       files: ['./styles/palette.css'],
-      wiring: { addImports: ['./styles/palette.css'], components: [] },
+      instructions: { addImports: ['./styles/palette.css'], components: [] },
     })
     expect(readFileSync(join(dir, 'styles/palette.css'), 'utf8')).toContain('.dark {')
   })
@@ -524,7 +529,7 @@ describe('prompts', () => {
     const palette = await run(dir, ['theme-fork', 'classic', '--palette', 'blue'], { answers: ['x'] })
     expect(palette.stderr).toMatch(/^Error \(UNSUPPORTED_VARIANT\): The classic theme has one palette/)
     const prefix = await run(dir, ['theme-fork', 'classic', '--prefix', 'fc-'], { answers: ['x'] })
-    expect(prefix.stderr).toMatch(/^Error \(UNSUPPORTED_VARIANT\): .*bare "fc-"/)
+    expect(prefix.stderr).toMatch(/^Error \(INVALID_INPUT\): .*bare "fc-"/)
   })
 
   it('refuses a prefix, dark-mode name or --out the generator would, before asking for the theme', async () => {
@@ -538,7 +543,7 @@ describe('prompts', () => {
     for (const flags of cases) {
       const result = await run(dir, ['theme-fork', ...flags], { answers: ['classic', 'x'] })
       expect(result.code, flags.join(' ')).toBe(1)
-      expect(result.stderr, flags.join(' ')).toMatch(/^Error \(UNSUPPORTED_VARIANT\)/)
+      expect(result.stderr, flags.join(' ')).toMatch(/^Error \(INVALID_INPUT\)/)
     }
   })
 
@@ -701,7 +706,7 @@ describe('MUI', () => {
       'icons.tsx',
       'theme.css',
     ])
-    expect(report.wiring.components.map((item: { from: string, to: string, file: string, importKind: string }) => [item.from, item.to, item.file, item.importKind])).toEqual([
+    expect(report.instructions.components.map((item: { from: string, to: string, file: string, importKind: string }) => [item.from, item.to, item.file, item.importKind])).toEqual([
       ['EventCalendar', 'EventCalendar', 'src/calendar-theme/EventCalendar.tsx', 'default'],
       ['ResourceTimeline', 'Scheduler', 'src/calendar-theme/Scheduler.tsx', 'default'],
       ['ResourceTimeGrid', 'Scheduler', 'src/calendar-theme/Scheduler.tsx', 'default'],

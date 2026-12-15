@@ -30,7 +30,7 @@ export function transformPalette(
       // `(prefers-color-scheme: dark) and (not print)` is invalid, so it never matches
       return css.replace(STOCK_DARK_BLOCK, '@media screen and (prefers-color-scheme: dark) {$1:root {')
   }
-  throw new ThemeForkError('UNSUPPORTED_VARIANT', `Unknown color scheme: ${colorScheme}`)
+  throw new ThemeForkError('INVALID_INPUT', `Unknown color scheme: ${colorScheme}`)
 }
 
 /*

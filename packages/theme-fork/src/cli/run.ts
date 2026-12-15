@@ -9,7 +9,9 @@ import {
   type ForkResult,
   type Styling,
   type ThemeName,
+  type WiringInstructions,
   COLOR_SCHEMES,
+  STYLINGS,
   THEME_NAMES,
 } from '../core/types.ts'
 import { type ProjectInfo, detectProject } from './detect.ts'
@@ -94,14 +96,14 @@ export async function runCli(entry: ForkEntry, pkg: CliPackage | null, io: CliIo
     }
     if (positionals[0] !== SUBCOMMAND) {
       throw new CliError(
-        'UNSUPPORTED_VARIANT',
+        positionals[0] ? 'INVALID_INPUT' : 'INPUT_MISSING',
         positionals[0]
           ? `Unknown command "${positionals[0]}". The command is ${SUBCOMMAND}`
           : `No command given. The command is ${SUBCOMMAND}`,
       )
     }
     if (positionals.length > 2) {
-      throw new CliError('UNSUPPORTED_VARIANT', `Unexpected arguments: ${positionals.slice(2).join(' ')}`)
+      throw new CliError('INVALID_INPUT', `Unexpected arguments: ${positionals.slice(2).join(' ')}`)
     }
     if (pkg && pkg.version !== entry.templates.version) {
       throw new CliError(
@@ -148,7 +150,7 @@ export async function runCli(entry: ForkEntry, pkg: CliPackage | null, io: CliIo
     }
     outDir = toDisplayPath(outDir)
     if (/[\x00-\x1f\x7f\u2028\u2029]/.test(outDir)) {
-      throw new CliError('UNSUPPORTED_VARIANT', '--out has a control character, such as a line break, in it')
+      throw new CliError('INVALID_INPUT', '--out has a control character, such as a line break, in it')
     }
     const outPath = resolve(io.cwd, outDir)
     const project = detectProject(outPath)
@@ -249,7 +251,7 @@ export async function runCli(entry: ForkEntry, pkg: CliPackage | null, io: CliIo
       outDir,
       dryRun: Boolean(flags['dry-run']),
       files,
-      wiring: getWiring(result, outDir),
+      instructions: getCliInstructions(result.instructions, outDir),
       warnings,
     }
 
@@ -273,7 +275,7 @@ function readArgs(argv: string[]): { flags: Flags, positionals: string[] } {
     const { values, positionals } = parseArgs({ args: argv, options: OPTIONS, allowPositionals: true, strict: true })
     return { flags: values as Flags, positionals }
   } catch (error) {
-    throw new CliError('UNSUPPORTED_VARIANT', (error as Error).message)
+    throw new CliError('INVALID_INPUT', (error as Error).message)
   }
 }
 
@@ -299,20 +301,20 @@ function checkFlags(flags: Flags, entry: ForkEntry, packageName: string, palette
     )
   }
   if (flags.out === '') {
-    throw new CliError('UNSUPPORTED_VARIANT', '--out is empty')
+    throw new CliError('INVALID_INPUT', '--out is empty')
   }
   if (!paletteOnly) { // a palette-only fork ignores them (FORK-CLI.md, section 3)
     if (flags.ts && flags.js) {
-      throw new CliError('UNSUPPORTED_VARIANT', 'Pass --ts or --js, not both')
+      throw new CliError('INVALID_INPUT', 'Pass --ts or --js, not both')
     }
     if (flags.scheduler && flags['no-scheduler']) {
-      throw new CliError('UNSUPPORTED_VARIANT', 'Pass --scheduler or --no-scheduler, not both')
+      throw new CliError('INVALID_INPUT', 'Pass --scheduler or --no-scheduler, not both')
     }
     if (flags.js && framework.typescriptOnly) {
       throw new CliError('UNSUPPORTED_VARIANT', `${packageName} forks are TypeScript`)
     }
-    if (flags.styling !== undefined && !(framework.stylings as string[]).includes(flags.styling)) {
-      throw new CliError('UNSUPPORTED_VARIANT', `Unknown or unsupported styling "${flags.styling}". Stylings: ${framework.stylings.join(', ')}`)
+    if (flags.styling !== undefined && !STYLINGS.includes(flags.styling as Styling)) {
+      throw new CliError('INVALID_INPUT', `Unknown styling "${flags.styling}". Stylings: ${framework.stylings.join(', ')}`)
     }
   }
   const colorScheme = flags['color-scheme']
@@ -357,14 +359,14 @@ function checkTheme(theme: string): void {
     throw new CliError('UNSUPPORTED_VARIANT', 'The Bootstrap 5 theme can\'t be forked yet')
   }
   if (!(THEME_NAMES as string[]).includes(theme)) {
-    throw new CliError('UNSUPPORTED_VARIANT', `Unknown theme "${theme}". Themes: ${THEME_NAMES.join(', ')}`)
+    throw new CliError('INVALID_INPUT', `Unknown theme "${theme}". Themes: ${THEME_NAMES.join(', ')}`)
   }
 }
 
 function readColorScheme(flags: Flags): ColorScheme {
   const value = flags['color-scheme'] ?? 'prop' // the stock theme's [data-color-scheme=dark]
   if (!(COLOR_SCHEMES as string[]).includes(value)) {
-    throw new CliError('UNSUPPORTED_VARIANT', `Unknown color scheme "${value}". Color schemes: ${COLOR_SCHEMES.join(', ')}`)
+    throw new CliError('INVALID_INPUT', `Unknown color scheme "${value}". Color schemes: ${COLOR_SCHEMES.join(', ')}`)
   }
   return value as ColorScheme
 }
@@ -424,19 +426,14 @@ function generate(entry: ForkEntry, options: AnyForkOptions): ForkResult {
 }
 
 /*
-Section 7's `wiring`: the generator's instructions, with the fork's own paths, relative to its
-directory there, relative to the directory the command ran in, since the CLI can't know which of the
-app's files imports them. The stylesheets as imports (`./src/calendar-theme/palette.css`), each
-component's file as a path, as `files` has it
+The API returns paths within the fork. The CLI includes the output directory, using import
+paths for stylesheets and the same paths as `files` for components.
 */
-function getWiring(result: ForkResult, outDir: string) {
-  const { instructions } = result
+function getCliInstructions(instructions: WiringInstructions, outDir: string): WiringInstructions {
   return {
-    removeImports: instructions.removeImports,
+    ...instructions,
     addImports: instructions.addImports.map((file) => toImportPath(joinDisplayPath(outDir, file))),
     components: instructions.components.map((component) => ({ ...component, file: joinDisplayPath(outDir, component.file) })),
-    keepImports: instructions.keepImports,
-    steps: instructions.steps,
   }
 }
 
@@ -459,7 +456,7 @@ function reportError(error: unknown, json: boolean, io: CliIo): number {
     io.stdout.write(JSON.stringify({ schemaVersion: SCHEMA_VERSION, ok: false, error: body }, null, 2) + '\n')
   } else {
     io.stderr.write(`Error (${cliError.code}): ${cliError.message}\n`)
-    if (cliError.code === 'UNSUPPORTED_VARIANT' || cliError.code === 'INPUT_MISSING') {
+    if (cliError.code === 'INVALID_INPUT' || cliError.code === 'UNSUPPORTED_VARIANT' || cliError.code === 'INPUT_MISSING') {
       io.stderr.write(`Run with --help for the options, or ${SUBCOMMAND} --list for the themes\n`)
     }
   }

@@ -48,10 +48,17 @@ Each framework has its own entry point, which carries only that framework's temp
 | `paletteOnly` | write only `palette.css`                                           | `false`                                 |
 | `typescript`  | TypeScript or JavaScript                                           | `true`                                  |
 | `scheduler`   | also write `Scheduler`, for the premium views                      | `true`                                  |
-| `prefix`      | the class prefix of a `css` fork                                   | `fc-<theme>-`                           |
+| `prefix`      | class prefix for a full `css` fork only                             | `fc-<theme>-`                           |
 | `outDir`      | where the files go, for the provenance header and the wiring steps | `.`                                     |
 
-A bad option throws a `ThemeForkError` with a `code`: `UNSUPPORTED_VARIANT` or `INPUT_MISSING`.
+If an option is missing or invalid, `forkTheme` throws a `ThemeForkError`. The API and CLI share
+three input error codes.
+
+| Code | When it applies |
+| --- | --- |
+| `INPUT_MISSING` | A required choice is missing, such as the theme. |
+| `INVALID_INPUT` | A value is unknown or malformed, such as a misspelled theme or an invalid CSS prefix. |
+| `UNSUPPORTED_VARIANT` | The combination is unavailable, such as CSS modules in Angular or a prefix on a Tailwind or palette-only fork. |
 
 ## The CLI
 
@@ -61,6 +68,11 @@ entry point into one self-contained Node script, `bin/<framework>.js`, which the
 own build copies in as `bin/fork.js` (`standard/scripts/src/pkg/fork-bin.ts`, and Angular's
 `scripts/postprocess-dist.ts`). So the CLI runs offline at the installed version, and the framework
 packages don't depend on this one. It runs on Node 18.3 and later.
+
+With `--json`, read `instructions.steps` on success and `error.code` and `error.message` on failure.
+Unknown flags and conflicting flags such as `--ts --js` produce `INVALID_INPUT`. The CLI includes
+the output directory in `instructions.addImports` and `instructions.components[].file`. The JS API
+returns those paths relative to the fork directory.
 
 ## Development
 

@@ -18,9 +18,9 @@ wrote each file of the fork (fork-file.ts), and this applies the edits of the fo
 language, renames its classes, and picks its stylesheet's rules.
 */
 export function generateThemeFork(templates: ForkTemplates<ComponentAdapter>, input: AnyForkOptions): ForkResult {
-  const { options, theme, warnings } = normalizeOptions(templates, input)
+  const { options, theme } = normalizeOptions(templates, input)
   if (options.paletteOnly) {
-    return forkPalette(templates, theme, options, warnings)
+    return forkPalette(templates, theme, options)
   }
   const { framework } = templates
   if (!theme.files || !theme.stylesheet) {
@@ -58,7 +58,7 @@ export function generateThemeFork(templates: ForkTemplates<ComponentAdapter>, in
     instructions: framework.getInstructions
       ? framework.getInstructions(theme, options, fileNames)
       : getInstructions(framework, theme, options, fileNames),
-    warnings,
+    warnings: [],
   }
 }
 

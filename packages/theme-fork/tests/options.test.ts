@@ -47,23 +47,25 @@ describe('options', () => {
     return 'ok'
   }
 
-  it('fails with section 7\'s codes', () => {
+  it('distinguishes missing and invalid inputs from unsupported variants', () => {
     expect(codeOf({ theme: 'bootstrap5' as any })).toBe('UNSUPPORTED_VARIANT')
-    expect(codeOf({ theme: 'nope' as any })).toBe('UNSUPPORTED_VARIANT')
+    expect(codeOf({ theme: 'nope' as any })).toBe('INVALID_INPUT')
     expect(codeOf({ theme: undefined })).toBe('INPUT_MISSING')
     expect(codeOf({ palette: 'purple' })).toBe('UNSUPPORTED_VARIANT') // Classic has one palette
-    expect(codeOf({ theme: 'monarch', palette: 'nope' })).toBe('UNSUPPORTED_VARIANT')
+    expect(codeOf({ theme: 'monarch', palette: 'nope' })).toBe('INVALID_INPUT')
     expect(codeOf({ theme: 'monarch', palette: 'red' })).toBe('ok')
     expect(codeOf({ styling: undefined })).toBe('INPUT_MISSING')
-    expect(codeOf({ styling: 'sass' as any })).toBe('UNSUPPORTED_VARIANT')
+    expect(codeOf({ styling: 'sass' as any })).toBe('INVALID_INPUT')
+    expect(codeOf({ colorScheme: 'auto' as any })).toBe('INVALID_INPUT')
+    expect(codeOf({ outDir: 'a\nb' })).toBe('INVALID_INPUT')
     expect(codeOf({ colorScheme: undefined })).toBe('INPUT_MISSING')
     expect(codeOf({ colorScheme: 'class' })).toBe('INPUT_MISSING')
-    expect(codeOf({ colorScheme: 'class', darkClass: '.dark' })).toBe('UNSUPPORTED_VARIANT')
+    expect(codeOf({ colorScheme: 'class', darkClass: '.dark' })).toBe('INVALID_INPUT')
     expect(codeOf({ colorScheme: 'attr' })).toBe('INPUT_MISSING')
-    expect(codeOf({ colorScheme: 'attr', darkAttr: 'data.theme' })).toBe('UNSUPPORTED_VARIANT')
-    expect(codeOf({ theme: 'monarch', palette: 'constructor' })).toBe('UNSUPPORTED_VARIANT')
-    expect(codeOf({ prefix: 'fc-' })).toBe('UNSUPPORTED_VARIANT')
-    expect(codeOf({ prefix: '1x-' })).toBe('UNSUPPORTED_VARIANT')
+    expect(codeOf({ colorScheme: 'attr', darkAttr: 'data.theme' })).toBe('INVALID_INPUT')
+    expect(codeOf({ theme: 'monarch', palette: 'constructor' })).toBe('INVALID_INPUT')
+    expect(codeOf({ prefix: 'fc-' })).toBe('INVALID_INPUT')
+    expect(codeOf({ prefix: '1x-' })).toBe('INVALID_INPUT')
     expect(codeOf({ prefix: 'cal-' })).toBe('ok')
     expect(codeOf({ colorScheme: 'class', darkClass: 'fc-classic-flex' })).toBe('UNSUPPORTED_VARIANT')
     expect(codeOf({ colorScheme: 'class', darkClass: 'cal-hidden', prefix: 'cal-' })).toBe('UNSUPPORTED_VARIANT')
@@ -74,9 +76,12 @@ describe('options', () => {
     expect(codeOf({ colorScheme: 'class', darkClass: 'fc-classic-size-4', scheduler: false })).toBe('ok')
   })
 
-  it('warns about a prefix it doesn\'t use', () => {
-    const result = forkReact({ ...base, styling: 'tailwind', prefix: 'cal-' })
-    expect(result.warnings).toEqual(['The prefix is only for the css styling, so "cal-" isn\'t used'])
+  it('rejects a prefix outside a full plain CSS fork', () => {
+    expect(codeOf({ styling: 'tailwind', prefix: 'cal-' })).toBe('UNSUPPORTED_VARIANT')
+    expect(codeOf({ styling: 'css-modules', prefix: 'cal-' })).toBe('UNSUPPORTED_VARIANT')
+    expect(codeOf({ paletteOnly: true, prefix: 'cal-' })).toBe('UNSUPPORTED_VARIANT')
+    expect(() => forkWebComponent({ theme: 'classic', colorScheme: 'prop', paletteOnly: true, prefix: 'cal-' }))
+      .toThrow(expect.objectContaining({ code: 'UNSUPPORTED_VARIANT' }))
   })
 
   it('lists the themes', () => {
