@@ -63,6 +63,19 @@ export function assembleFork(writer: ForkWriter, source: ThemeSource, options: A
   }
   const removed = kind ? moveContentOptions(source, s, kind) : new Set<PropChunk>()
 
+  // Stripping resets for Tailwind deletes the entire `scopeClass: 'root-reset'` property.
+  // Skip any option removed this way so component writers don't read its value from deleted text.
+  if (options.styling === 'tailwind') {
+    for (const prop of source.plugin.optionDefaults?.props || []) {
+      const node = prop.node
+      if (node && source.tailwind.edits.some(([kind, start, end]) =>
+        kind === 'r' && start <= node.start && end >= node.value.end
+      )) {
+        removed.add(prop)
+      }
+    }
+  }
+
   const importSources = writer.importSources || {}
   const pieces = cutPieces(source, split, s, writer.adapter.packageName, importSources, options, fragment, markup, removed)
   return writer.writeFiles(pieces)

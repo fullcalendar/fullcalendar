@@ -280,10 +280,12 @@ describe('a theme source the build prepares', () => {
     })
   }
 
-  it('refuses an option the Tailwind transform empties, rather than writing it with no value', () => {
-    const source = 'export default {\n  name: \'x\',\n  optionDefaults: {\n    dayHeaderClass: \'root-reset\',\n    eventClass: \'flex\',\n  },\n}\n'
-    expect(forkSource(source, 'css')['EventCalendar.tsx']).toContain('dayHeaderClass="fc-classic-root-reset"')
-    expect(() => forkSource(source, 'tailwind')).toThrow(/slice/)
+  it('omits the reset-only scopeClass in Tailwind forks and keeps it in CSS forks', () => {
+    const source = 'export default {\n  name: \'x\',\n  optionDefaults: {\n    scopeClass: \'root-reset\',\n    eventClass: \'flex\',\n  },\n}\n'
+    expect(forkSource(source, 'css')['EventCalendar.tsx']).toContain('scopeClass="fc-classic-root-reset"')
+    const result = forkSource(source, 'tailwind')['EventCalendar.tsx']
+    expect(result).not.toContain('scopeClass')
+    expect(result).toContain('eventClass="flex"')
   })
 
   it('takes a view named buttons as a view', () => {

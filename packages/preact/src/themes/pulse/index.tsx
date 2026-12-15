@@ -134,7 +134,8 @@ const dayRowCommonClasses: CalendarOptions = {
 export default {
   name: 'theme-pulse',
   optionDefaults: {
-    className: "gap-6 root-reset",
+    scopeClass: 'root-reset',
+    className: 'gap-6',
     viewClass: (info) => {
       const hasBorderTop = info.options.headerToolbar || !info.borderlessTop
       const hasBorderBottom = info.options.footerToolbar || !info.borderlessBottom
@@ -230,7 +231,6 @@ export default {
     eventColor: "var(--fc-pulse-event)",
     eventContrastColor: "var(--fc-pulse-event-contrast)",
     eventClass: (info) => joinClassNames(
-      info.isDragging && 'root-reset',
       info.event.url && 'link-reset',
       info.isSelected
         ? joinClassNames(
@@ -474,7 +474,7 @@ export default {
     /* Popover
     --------------------------------------------------------------------------------------------- */
 
-    popoverClass: "bg-(--fc-pulse-background) border border-(--fc-pulse-strong-border) rounded-sm overflow-hidden shadow-md m-1 min-w-55 root-reset",
+    popoverClass: 'bg-(--fc-pulse-background) border border-(--fc-pulse-strong-border) rounded-sm overflow-hidden shadow-md m-1 min-w-55',
     popoverCloseClass: `group absolute top-1.5 end-1.5 p-0.5 rounded-sm ${mutedHoverPressableClass} ${outlineWidthFocusClass} ${tertiaryOutlineColorClass} button-reset`,
     popoverCloseContent: () => x(`size-5 ${mutedFgPressableGroupClass}`),
 

@@ -39,6 +39,7 @@
 
 Forked themes don't pick up stock theme changes automatically; copy any changes you want from the stock theme.
 
+- FEATURE: [`scopeClass`](https://fullcalendar.io/docs/scopeClass) applies the same classes to the calendar root, "+N more" popovers, and floating copies of dragged events. Use it to share CSS variables or a font across one calendar. Keep root-only styles on `className`
 - FEATURE: The "+N more" popover now takes its z-index from `popoverClass` (such as Tailwind's `z-50`), defaulting to `4` if neither `popoverClass` nor `--fc-popover-z` sets one. Bootstrap 5, MUI, and shadcn now use classes (`popover`, `z-(--mui-zIndex-modal)`, and `z-50`) instead of `--fc-popover-z`
 - Deprecated `--fc-popover-z`. It now works regardless of CSS load order (previously, `:root` values could lose to FullCalendar's default). Set on the popover via `popoverClass`, it beats the class's z-index; set on `:root`, it applies only when `popoverClass` sets none
 - Removed `--fc-sticky-header-footer-z`, which had no effect outside the calendar. Set a z-index on the calendar via `className` to control how it stacks against the rest of the page
@@ -50,7 +51,7 @@ Forked themes don't pick up stock theme changes automatically; copy any changes 
   - Supports Tailwind 4, plain CSS with prefixed classes, or CSS modules (except Angular), and matches your app's dark-mode switching
   - Runs offline at the installed version; supports `--help`, `--list` (themes and palettes), and `--json` (structured output for scripts and agents)
 - FEATURE: `@fullcalendar/theme-fork`: JavaScript API behind the CLI (also runs in browsers); `forkTheme(options)` from `@fullcalendar/theme-fork/react`, `/preact`, `/vue3`, `/angular`, `/vanilla`, `/mui`, or `/web-component` returns the fork's files
-- FIX: Bootstrap 5: removed the unused `fc-theme-bootstrap5` class from the calendar root. Move any CSS scoped to it onto a class passed in `className`
+- FIX: Bootstrap 5: removed the unused `fc-theme-bootstrap5` class from the calendar root. Use `scopeClass` for shared styles and `className` for the root alone
 - FIX: MUI Monarch: restored the missing background brightening on week numbers and upper timeline slot headers
 - FIX: Breezy and Pulse: removed the print drop shadow under timeline headers (and, in Breezy, under one-column multi-month day headers)
 - FIX: Monarch, Forma, Breezy, Pulse, Classic, and Bootstrap 5: toolbar button labels no longer wrap onto two lines when squeezed. The same goes for MUI's view buttons

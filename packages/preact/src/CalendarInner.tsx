@@ -71,6 +71,7 @@ export class CalendarInner extends PureComponent<CalendarInnerProps> {
       props.emitter,
       props.calendarApi,
       props.baseId,
+      props.calendarOptions.scopeClass || '',
       this.registerInteractiveComponent,
       this.unregisterInteractiveComponent,
     )

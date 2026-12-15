@@ -47,7 +47,7 @@ export class MorePopover extends DateComponent<MorePopoverProps> {
   private focusEndRef = createRef<HTMLDivElement>()
 
   // internal
-  private zIndexPopoverClass: unknown // the popoverClass the z-index was decided for
+  private zIndexClassName: string // the classes the z-index was decided for
 
   render() {
     let { props, context } = this
@@ -110,6 +110,7 @@ export class MorePopover extends DateComponent<MorePopoverProps> {
         role='dialog'
         aria-labelledby={props.titleId}
         className={joinClassNames(
+          context.scopeClass,
           options.popoverClass,
           classNames.flexCol,
           classNames.abs,
@@ -257,7 +258,7 @@ export class MorePopover extends DateComponent<MorePopoverProps> {
   }
 
   componentDidUpdate() {
-    if (this.context.options.popoverClass !== this.zIndexPopoverClass) {
+    if (this.rootEl.className !== this.zIndexClassName) {
       this.applyZIndex()
     }
   }
@@ -306,8 +307,8 @@ export class MorePopover extends DateComponent<MorePopoverProps> {
   */
   private applyZIndex() {
     let { rootEl: popoverEl } = this
-    this.zIndexPopoverClass = this.context.options.popoverClass
-    popoverEl.style.zIndex = '' // in case popoverClass changed, let it show through
+    this.zIndexClassName = popoverEl.className
+    popoverEl.style.zIndex = '' // in case the classes changed, let it show through
 
     let computedStyle = window.getComputedStyle(popoverEl)
     let zVar = computedStyle.getPropertyValue('--fc-popover-z').trim()

@@ -133,7 +133,8 @@ function removeListItem(s: RecordingCode, item: Node, items: Node[]): void {
   const ownsLines = !code.slice(lineStart, item.start).trim() && !code.slice(end, lineEnd).trim()
 
   if (ownsLines) {
-    s.remove(lineStart, Math.min(lineEnd + 1, code.length))
+    // Keep the following newline with the next option so its chunk still starts after the comma.
+    s.remove(Math.max(0, lineStart - 1), lineEnd)
   } else if (index < items.length - 1) {
     s.remove(item.start, items[index + 1].start)
   } else if (index > 0) {

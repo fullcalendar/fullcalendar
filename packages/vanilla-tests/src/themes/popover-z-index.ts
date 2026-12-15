@@ -69,6 +69,19 @@ describe('popover z-index', () => {
     expect(getComputedStyle(popoverEl).zIndex).toBe('50')
   })
 
+  it('recalculates z-index when only scopeClass changes on an open popover', async () => {
+    injectCss('.raised.popup { z-index: 50 } .legacy.popup { --fc-popover-z: 77 }')
+    const { calendar, popoverEl } = await openPopoverInCalendar('popup')
+    expect(getComputedStyle(popoverEl).zIndex).toBe('4')
+
+    for (const [scopeClass, expected] of [['raised', '50'], ['legacy', '77'], ['', '4']]) {
+      calendar.setOption('scopeClass', scopeClass)
+      await waitForSettle()
+      expect(popoverEl.isConnected).toBe(true)
+      expect(getComputedStyle(popoverEl).zIndex).toBe(expected)
+    }
+  })
+
   it('uses the variable on :root when popoverClass sets no z-index, even loaded before FullCalendar\'s CSS', async () => {
     injectCss(':root { --fc-popover-z: 66 }', true)
     const popoverEl = await openPopover()

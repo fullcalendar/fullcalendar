@@ -118,7 +118,8 @@ const continuationArrowClass = 'mx-1 border-y-[5px] border-y-transparent opacity
 export default {
   name: 'theme-bootstrap5',
   optionDefaults: {
-    className: "gap-5 root-reset",
+    scopeClass: 'root-reset',
+    className: 'gap-5',
     viewClass: (info) => {
       const hasBorderTop = info.options.headerToolbar || !info.borderlessTop
       const hasBorderBottom = info.options.footerToolbar || !info.borderlessBottom
@@ -168,7 +169,6 @@ export default {
     eventColor: "var(--bs-primary)",
     eventContrastColor: "var(--bs-white)",
     eventClass: (info) => joinClassNames(
-      info.isDragging && 'root-reset',
       info.event.url && 'link-reset',
       info.isSelected
         ? joinClassNames(
@@ -333,7 +333,7 @@ export default {
     /* Popover
     --------------------------------------------------------------------------------------------- */
 
-    popoverClass: "popover m-1 bg-body text-body min-w-55 root-reset",
+    popoverClass: 'popover m-1 bg-body text-body min-w-55',
     popoverCloseClass: `group absolute top-3 end-2 ${outlineWidthFocusClass} ${primaryOutlineColorClass} button-reset bi bi-x-lg`,
 
     /* Lane

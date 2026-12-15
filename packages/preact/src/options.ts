@@ -2442,6 +2442,13 @@ export const CALENDAR_ONLY_OPTION_REFINERS = { // does not include base nor cale
   className: refineClassNameGenerator as Identity<ClassNameGenerator<CalendarDisplayInfo>>,
 
   /**
+   * Class names for the calendar root, its popovers, and the floating copy of a dragged event.
+   * Use a space-separated string to share styles such as CSS variables across these elements.
+   * @see https://fullcalendar.io/docs/scopeClass
+   */
+  scopeClass: refineClassName,
+
+  /**
    * Per-view settings and custom view definitions, keyed by view name (such as `timeGridWeek`), view
    * type (such as `timeGrid`), or duration unit (such as `week`, for every one-week view). A custom
    * view entry sets `type` plus a duration, visible range, or day count.
