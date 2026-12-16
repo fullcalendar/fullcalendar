@@ -13,6 +13,15 @@ npm install @fullcalendar/web-component temporal-polyfill
 
 In v7, plugins like dayGrid and timeGrid are part of this package, imported from subpaths like `@fullcalendar/web-component/daygrid`. The separate `@fullcalendar/core`, `@fullcalendar/daygrid`, `@fullcalendar/interaction` (etc.) packages are FullCalendar v6. Don't install them with v7, and don't downgrade to v6: uninstall them and import plugins from `@fullcalendar/web-component/daygrid`. See the [upgrade guide](https://fullcalendar.io/docs/upgrading-from-v6).
 
+## Agent skills
+
+Point your coding agent to the installed guide for your task.
+
+- Upgrade from v6 to v7 — `node_modules/@fullcalendar/web-component/skills/upgrade-to-v7/SKILL.md`
+- Customize a stock theme — `node_modules/@fullcalendar/web-component/skills/theming/SKILL.md`
+
+Still on v6? To keep your project intact for comparison, run `npm pack @fullcalendar/web-component@7` in a temporary directory, extract the tarball and point your agent to `package/skills/upgrade-to-v7/SKILL.md`.
+
 ## Usage
 
 Configure the `<full-calendar>` element with [options](https://fullcalendar.io/docs#toc), including one or more plugins:

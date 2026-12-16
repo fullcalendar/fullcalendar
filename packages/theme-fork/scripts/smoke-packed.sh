@@ -37,10 +37,15 @@ touch "$WORK/.smoke-packed"
 mkdir -p "$PACKS"
 
 # 1. Pack, each from its publish directory
-for dir in react preact vue3 angular vanilla web-component core-types headless-calendar theme-fork; do
-  pkg_dir="$ROOT/standard/packages/$dir"
+pack_package() {
+  local pkg_dir="$1" publish_dir
   publish_dir="$(node -e "console.log(require('$pkg_dir/package.json').publishConfig.directory)")"
   (cd "$pkg_dir/$publish_dir" && "$PNPM" pack --pack-destination "$PACKS" > /dev/null)
+}
+
+frameworks=(react preact vue3 angular vanilla web-component)
+for dir in "${frameworks[@]}" core-types headless-calendar theme-fork; do
+  pack_package "$ROOT/standard/packages/$dir"
 done
 ls "$PACKS"
 
@@ -77,6 +82,25 @@ tarball() { # the tarball of a package name, ex: @fullcalendar/react -> .../full
 }
 
 # 2. A scratch project per package, with the workspace's packages from their tarballs
+# Scheduler points agents to the base package and ships no skills of its own.
+if [ -d "$ROOT/premium/packages" ]; then
+  for dir in "${frameworks[@]}"; do
+    base_pkg="$(node -p "require('$ROOT/standard/packages/$dir/package.json').name")"
+    pack_package "$ROOT/premium/packages/$dir-scheduler"
+    archive="$(tarball "$base_pkg-scheduler")"
+    files="$(tar -tzf "$archive")"
+    if grep -q '^package/skills/' <<< "$files"; then
+      echo "FAIL: $base_pkg-scheduler packed duplicate skills"
+      exit 1
+    fi
+    readme="$(tar -xOf "$archive" package/README.md)"
+    for skill in theming upgrade-to-v7; do
+      grep -Fq "node_modules/$base_pkg/skills/$skill/SKILL.md" <<< "$readme"
+    done
+    echo "ok: $base_pkg-scheduler points to the base skills"
+  done
+fi
+
 make_app() { # <dir> <package> <other dependencies as JSON>, besides temporal-polyfill
   local dir="$1" pkg="$2" deps="$3"
   mkdir -p "$dir"
@@ -93,6 +117,29 @@ make_app() { # <dir> <package> <other dependencies as JSON>, besides temporal-po
     cat "$dir/install.log"
     exit 1
   }
+
+  # Check the installed skill paths, including Angular's separately built package.
+  local base="$dir/node_modules/$pkg" source="$ROOT/standard/skills"
+  local upgrade="$source/upgrade-to-v7"
+  case "$pkg" in
+    fullcalendar) upgrade="$upgrade/vanilla" ;;
+    @fullcalendar/react) ;;
+    *) upgrade="$upgrade/${pkg#@fullcalendar/}" ;;
+  esac
+  for file in SKILL.md views.md dates-and-locales.md; do
+    cmp "$source/theming/$file" "$base/skills/theming/$file"
+  done
+  for file in SKILL.md theming.md; do
+    cmp "$upgrade/$file" "$base/skills/upgrade-to-v7/$file"
+  done
+  if [ "$(find "$base/skills" -type f | wc -l)" -ne 5 ]; then
+    echo "FAIL: unexpected files in $pkg/skills"
+    exit 1
+  fi
+  for skill in theming upgrade-to-v7; do
+    grep -Fq "node_modules/$pkg/skills/$skill/SKILL.md" "$base/README.md"
+  done
+  echo "ok: $pkg installed both skills and their README paths"
 }
 
 VERSION="$(node -p "require('$ROOT/standard/packages/theme-fork/package.json').version")"

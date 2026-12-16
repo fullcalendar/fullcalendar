@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import fs from 'node:fs'
 import path from 'node:path'
+import { copySkills } from '../../../scripts/src/pkg/skills.ts'
 import { copyForkBin } from '../../theme-fork/scripts/copy-bin.ts'
 
 const STANDARD_ROOT = path.resolve(import.meta.dirname, '../../..')
@@ -156,4 +157,5 @@ if (binPaths.length !== 1) {
 copyForkBin('angular', path.join(ANGULAR_DIST, binPaths[0]))
 console.log(`Copied the fork CLI to ${binPaths[0]}`)
 
+copySkills(angularPkg.name, ANGULAR_DIST)
 console.log('Done!')
