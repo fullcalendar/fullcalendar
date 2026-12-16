@@ -5,7 +5,7 @@ Angular's scripts/postprocess-dist.ts).
 
 This package must be built first. Turbo does that (turbo.json). A recursive `pnpm run build` would
 order it after the framework packages, since its tests devDepend on them, so CI, the release workflow
-and scripts/bin/release-prep.sh build it on its own first, and leave it out of the recursive build.
+and scripts/bin/check-release.sh build it on its own first, and leave it out of the recursive build.
 A bin that's missing is an error, except in `pnpm dev`, which doesn't need the CLI. One that's stale,
 after an edit here without a rebuild, is copied as it is.
 */

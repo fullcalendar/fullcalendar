@@ -10,10 +10,8 @@
 #
 # <work-dir> as smoke-packed.sh takes it: new or empty, or one this script made before. Default: a new
 # temporary directory, removed when the checks pass. Needs a production build first (`pnpm build` at
-# the root), as smoke-packed.sh does, and local ports for the browser. Runs the Node tests first
-# (`pnpm test`), which release-prep.sh's `pnpm run test` doesn't (it runs the test packages only).
-# smoke-packed.sh's `pnpm dlx` check is skipped: offline, it can't install the dependencies of a
-# version that isn't published yet, as after release-prep.sh's version bump.
+# the root), as smoke-packed.sh does, and local ports for the browser. Runs the Node tests first.
+# Skip the `pnpm dlx` check because it can't install unpublished dependencies offline.
 
 set -euo pipefail
 

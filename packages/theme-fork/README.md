@@ -96,8 +96,8 @@ attributes, text and computed style, `::before` and `::after` included, rather t
 they also take (`.screenshots/`). Tailwind forks are compiled with Tailwind 4 as a production build, and
 may differ from the stock theme only in ways `getTailwindDifferences()` in `tests-render/lib.ts` lists,
 none drawn. CI runs `test` and `test:render` with `THEME_FORK_SKIP_ANGULAR=1`, since it doesn't build
-`@fullcalendar/angular`; the release workflow runs `test` and `test:render:full`, and
-`scripts/bin/release-prep.sh` runs `test:release`.
+`@fullcalendar/angular`. The release workflow and `scripts/bin/check-release.sh` run `test` and
+`test:render:full`. To test the packed packages locally, replace those two commands with `test:release`.
 
 The templates are the stock themes in `standard/packages/preact/src/themes/`, read by
 `scripts/generate-templates.ts` into `src/templates/*.generated.ts` before the tests and the build. Vue's

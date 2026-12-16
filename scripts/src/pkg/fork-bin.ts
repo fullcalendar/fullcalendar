@@ -10,7 +10,7 @@ at the installed version and the package has no dependency on theme-fork. `build
 the framework.
 
 theme-fork's scripts/copy-bin.ts copies the bin in. theme-fork must be built first: turbo.json orders
-it so, and CI, the release workflow and release-prep.sh build it on its own before a recursive
+it so, and CI, the release workflow and check-release.sh build it on its own before a recursive
 `pnpm run build`, which would order it after these packages, since its tests devDepend on them. In
 `pnpm dev`, a bin that isn't built yet is skipped, with a warning.
 
