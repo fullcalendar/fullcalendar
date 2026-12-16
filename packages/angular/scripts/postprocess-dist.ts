@@ -18,6 +18,29 @@ interface BuildExportConfig {
 const vanillaPkg = JSON.parse(fs.readFileSync(VANILLA_PKG, 'utf-8'))
 const buildExports: Record<string, BuildExportConfig> = vanillaPkg.buildConfig.exports
 
+// ng-packagr emits extensionless relative paths, including imports it generates for NgModules.
+// NodeNext requires explicit extensions in this ESM package.
+for (const file of fs.globSync('**/*.d.ts', { cwd: ANGULAR_DIST })) {
+  const dest = path.join(ANGULAR_DIST, file)
+  const source = fs.readFileSync(dest, 'utf8')
+  const updated = source.replace(/\b(from\s+|import\()(['"])(\.\.?\/[^'"]+)\2/g, (match, prefix, quote, id) => {
+    if (/\.(?:[cm]?js|json)$/.test(id)) {
+      return match
+    }
+    const target = path.resolve(path.dirname(dest), id)
+    if (fs.existsSync(target + '.d.ts')) {
+      return prefix + quote + id + '.js' + quote
+    }
+    if (fs.existsSync(path.join(target, 'index.d.ts'))) {
+      return prefix + quote + id + '/index.js' + quote
+    }
+    throw new Error(`Cannot resolve ${id} in ${file}`)
+  })
+  if (updated !== source) {
+    fs.writeFileSync(dest, updated)
+  }
+}
+
 // 1. Vanilla publishes each locale at locales/<code>/index.js.
 const localeModules = fs.globSync('locales/*/index.js', { cwd: VANILLA_DIST })
   .map(file => `./locales/${path.basename(path.dirname(file))}`)

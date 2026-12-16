@@ -11,6 +11,7 @@
 - FIX: Options without a default (such as `dateClick` or `colorScheme`) stayed active when the only change was removing them from the calendar options or switching to a view that omitted them
 - FIX: Angular: `<ng-template #backgroundEventContent>` now renders custom content for background events
 - FIX: DayGrid: disabled event resizing and resize handles in the "+N more" popover (previously, list-item event dots also became resize handles)
+- FIX: TypeScript projects using NodeNext can now resolve the type declarations of subpaths such as `@fullcalendar/react/locales/es`
 - FIX: TypeScript types: `views` entries (such as `views: { list: { viewClass: 'my-list' } }`) now accept `viewClass`, `viewDidMount`, and `viewWillUnmount`
 
 ### Standard :: Toolbar
@@ -67,6 +68,7 @@ Forked themes don't pick up stock theme changes automatically; copy any changes 
 
 ### Vue and Angular
 
+- Angular: `@fullcalendar/angular` now declares `"type": "module"` to match its ES modules. TypeScript projects using `module: "node16"` should import it from an ES module. CommonJS files can use dynamic `import()`
 - FIX: Angular: individual locale imports such as `@fullcalendar/angular/locales/es` now resolve in JavaScript and TypeScript
 - FIX: A Vue slot or Angular `<ng-template>` now replaces a content option of the same name instead of rendering alongside it, without calling the option. This covers stock theme options (such as `#dayHeaderContent` over `dayHeaderContent`) and per-item content (such as `#resourceColumnHeaderContent` over a resource column's `headerContent`)
 - A Vue slot or Angular `<ng-template>` now takes precedence over a same-named option that returns a Vue node (`h()`) or Angular `TemplateRef`

@@ -2,8 +2,8 @@
 #
 # Packs the six framework packages (and what they depend on from this workspace, and this package),
 # installs them into scratch projects outside the workspace, and runs each one's fork CLI the ways an
-# app would: npx, npm exec, pnpm exec and pnpm dlx. Then a React + Classic fork is type-checked in its
-# scratch project.
+# app would: npx, npm exec, pnpm exec and pnpm dlx. Type-checks the Angular root and locale
+# exports, a React + Classic fork, and the theme-fork API in the scratch projects.
 #
 #   scripts/smoke-packed.sh <work-dir>
 #
@@ -208,16 +208,23 @@ run_all @fullcalendar/react fullcalendar-react "$(installed "$TOOLS" react react
   classic css EventCalendar.jsx theme.css palette.css
 run_all @fullcalendar/preact fullcalendar-preact "$(installed "$TOOLS" preact)" \
   pulse tailwind EventCalendar.jsx palette.css
-# Vue and Angular themselves aren't installed: the CLI doesn't need them, and offline their trees
-# resolve past what the store has
+# The CLIs work without installing Vue or Angular. The type check below uses the workspace's Angular.
 run_all @fullcalendar/vue3 fullcalendar-vue3 '{}' \
   breezy css-modules EventCalendar.vue theme.module.css palette.css
 run_all @fullcalendar/angular fullcalendar-angular "$(installed "$TOOLS" fullcalendar typescript)" \
   monarch css event-calendar.component.ts event-calendar.component.html theme.css palette.css
 
-# Test the published Angular subpaths against the packed Vanilla peer, including regional aliases.
+# Test Angular's root and locale subpaths against the packed Vanilla peer.
 (
   cd "$WORK/app-fullcalendar-angular"
+  # Resolve the Angular declarations from the workspace without an offline peer install.
+  for peer in core common; do
+    if [ ! -d "$TOOLS/node_modules/@angular/$peer" ]; then
+      echo "Missing @angular/$peer in $TOOLS/node_modules for the packed Angular type check" >&2
+      exit 1
+    fi
+  done
+  ln -s "$TOOLS/node_modules/@angular" node_modules/@angular
   node --input-type=module <<'EOF'
 import assert from 'node:assert/strict'
 import { readdirSync, writeFileSync } from 'node:fs'
@@ -226,19 +233,19 @@ import allLocales from '@fullcalendar/angular/locales-all'
 const codes = readdirSync('node_modules/fullcalendar/locales')
 assert.ok(codes.includes('es'))
 assert.equal(codes.length, allLocales.length)
-const imports = []
+const imports = ["export { FullCalendarComponent, FullCalendarModule } from '@fullcalendar/angular'"]
 for (const [i, code] of codes.entries()) {
   const angular = await import(`@fullcalendar/angular/locales/${code}`)
   const vanilla = await import(`fullcalendar/locales/${code}`)
   assert.equal(angular.default, vanilla.default, code)
   imports.push(`export { default as locale${i} } from '@fullcalendar/angular/locales/${code}'`)
 }
-writeFileSync('locales.mts', imports.join('\n'))
+writeFileSync('angular.mts', imports.join('\n'))
 console.log(`ok: ${codes.length} Angular locale modules match Vanilla`)
 EOF
-  ./node_modules/.bin/tsc --noEmit --strict --module nodenext --target es2022 locales.mts
-  ./node_modules/.bin/tsc --noEmit --strict --module esnext --moduleResolution bundler --target es2022 locales.mts
-  echo "ok: Angular locale types resolve with NodeNext and bundler"
+  ./node_modules/.bin/tsc --noEmit --strict --module nodenext --target es2022 angular.mts
+  ./node_modules/.bin/tsc --noEmit --strict --module esnext --moduleResolution bundler --target es2022 angular.mts
+  echo "ok: Angular root and locale types resolve with NodeNext and bundler"
 )
 
 run_all fullcalendar fullcalendar '{}' \

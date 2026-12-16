@@ -123,8 +123,8 @@ export async function writeDistPkgJson(
       pkgJson.name.startsWith('@full-ui/') // HACK
         ? (pkgJson.keywords || basePkgJson.keywords || []) // don't merge
         : (basePkgJson.keywords || []).concat(pkgJson.keywords || []),
-    types: `${typesRoot}/index.d.ts`,
-    main: './index' + esmExtension,
+    types: exportsMap['.']?.types,
+    main: exportsMap['.']?.default,
     ...(primaryStylePath ? { style: primaryStylePath } : {}),
     ...(
       primaryGlobalPath
