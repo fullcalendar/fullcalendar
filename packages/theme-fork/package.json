@@ -58,6 +58,9 @@
     "samples": "pnpm run generate && node ./scripts/write-samples.ts",
     "test:render": "pnpm run generate && vitest run --config vitest.render.config.ts",
     "test:render:preact10": "pnpm run generate && THEME_FORK_SKIP_ANGULAR=1 TEST_PREACT_10=1 vitest run --config vitest.render.config.ts tests-render/preact.test.tsx",
+    "test:render:smoke": "pnpm run generate && FORK_RENDER_SIZE=smoke vitest run --config vitest.render.config.ts && FORK_RENDER_SIZE=smoke THEME_FORK_SKIP_ANGULAR=1 TEST_PREACT_10=1 vitest run --config vitest.render.config.ts tests-render/preact.test.tsx",
+    "test:render:check": "pnpm run generate && node scripts/render-fingerprint.ts --check",
+    "test:render:verify": "bash scripts/verify-render.sh",
     "test:render:full": "pnpm run generate && FORK_RENDER_SIZE=full vitest run --config vitest.render.config.ts",
     "test:release": "./scripts/release-check.sh"
   },

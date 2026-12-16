@@ -6,9 +6,8 @@ import type { BrowserCommand } from 'vitest/node'
 import { configDefaults, defineConfig } from 'vitest/config'
 
 /*
-The rendering checks, FORK-CLI.md section 8's release checks: forks rendered next to the stock theme
-in Chromium, through Vitest's browser mode. `pnpm test:render` runs Classic (each pull request),
-`pnpm test:render:full` every theme (each release). See tests-render/matrix.ts and write-forks.ts.
+Compare forks with the stock themes in Chromium. CI renders a sample. Local verification
+renders the full matrix. See tests-render/matrix.ts and write-forks.ts.
 */
 const VIEWPORT = { width: 1280, height: 1000 }
 

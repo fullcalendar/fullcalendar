@@ -88,6 +88,9 @@ for (const muiCase of getMuiCases(SIZE)) {
   describe(muiCase.id, () => {
     for (const comparison of COMPARISONS.filter((item) => muiCase.scheduler || !item.scheduler)) {
       for (const view of comparison.views) {
+        if (SIZE === 'smoke' && view !== 'timeGridWeek') {
+          continue
+        }
         it(`renders ${view} as the stock ${comparison.stock} does`, async () => {
           const options = {
             ...(comparison.scheduler ? schedulerOptions : standardOptions),

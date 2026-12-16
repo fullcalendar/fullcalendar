@@ -1,14 +1,15 @@
 /*
-The forks the rendering checks render, in two sizes (FORK-CLI.md section 8, "When they run"):
-- `classic`, on each pull request: Classic, in every framework and styling it takes, plus Classic's
+The forks the rendering checks render, in three sizes:
+- `smoke`, in CI: one view per framework plus forwarding, palette and markup checks
+- `classic`: Classic, in every framework and styling it takes, plus Classic's
   JavaScript, standard-only and dark-mode forks, and Classic's palette
-- `full`, before each release: the same for every theme and palette
+- `full`, to verify a changed theme or fork: the same for every theme and palette
 Read in Node by the global setup, which writes the forks, and in the browser by the tests.
 */
 import { type ColorScheme, type Styling, type ThemeName, COLOR_SCHEMES, THEME_NAMES } from '../src/core/types.ts'
 import { palettes } from '../src/templates/palettes.generated.ts'
 
-export type RenderSize = 'classic' | 'full'
+export type RenderSize = 'smoke' | 'classic' | 'full'
 
 export type Framework = 'react' | 'preact' | 'vanilla' | 'vue3' | 'angular'
 
@@ -91,6 +92,18 @@ export function getRenderCases(size: RenderSize): RenderCase[] {
     add('markup', 'vue3', 'monarch', 'css')
     add('markup', 'angular', 'monarch', 'css')
   }
+  if (size === 'smoke') {
+    // Keep Monarch for the Vue and Angular template checks.
+    return cases.filter(({ framework, kind, styling }) => {
+      if (kind === 'markup') {
+        return true
+      }
+      if (framework === 'angular') {
+        return kind === 'standard'
+      }
+      return kind === 'full' && styling === (framework === 'vue3' ? 'css-modules' : 'css')
+    })
+  }
   return cases
 }
 
@@ -128,9 +141,12 @@ export const STANDARD_VIEWS = ['dayGridMonth', 'timeGridWeek', 'listWeek', 'mult
 
 export const DARK_VIEWS = ['dayGridMonth', 'resourceTimelineWeek']
 
-export function getViews(renderCase: RenderCase): string[] {
+export function getViews(renderCase: RenderCase, size: RenderSize): string[] {
   if (renderCase.kind === 'markup') {
     return []
+  }
+  if (size === 'smoke') {
+    return [renderCase.framework === 'react' ? 'resourceTimelineWeek' : 'dayGridMonth']
   }
   return renderCase.kind === 'standard' ? STANDARD_VIEWS : renderCase.kind === 'dark' ? DARK_VIEWS : FULL_VIEWS
 }
@@ -178,6 +194,9 @@ export function getMuiCases(size: RenderSize): MuiCase[] {
     }
     add('js', theme, 'css')
     add('standard', theme, 'css')
+  }
+  if (size === 'smoke') {
+    return cases.filter((item) => item.kind === 'full' && item.styling === 'tailwind')
   }
   return cases
 }

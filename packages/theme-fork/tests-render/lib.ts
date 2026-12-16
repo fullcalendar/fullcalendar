@@ -121,7 +121,9 @@ export async function renderAndRead(
     const result = readRendered(el)
     // after reading: a screenshot of an element taller than the viewport resizes the viewport while
     // it's taken, and the calendar lays itself out again
-    await page.screenshot({ element: el, path: `./.screenshots/${name}.png` })
+    if (SIZE !== 'smoke') {
+      await page.screenshot({ element: el, path: `./.screenshots/${name}.png` })
+    }
     return result
   } finally {
     // so a failure leaves nothing behind for the next test
@@ -491,9 +493,13 @@ export function describeRenderCases(
   plugins: { standard: object[], scheduler: object[] },
   makeSides: (renderCase: RenderCase, options: Record<string, unknown>) => Promise<{ stock: Side, fork: Side }>,
 ) {
-  for (const renderCase of getCases(framework).filter((item) => getViews(item).length)) {
+  for (const renderCase of getCases(framework)) {
+    const views = getViews(renderCase, SIZE)
+    if (!views.length) {
+      continue
+    }
     describe(renderCase.id, () => {
-      for (const view of getViews(renderCase)) {
+      for (const view of views) {
         it(`renders ${view} as the stock theme does`, async () => {
           const options = {
             ...(renderCase.scheduler ? OPTIONS : STANDARD_OPTIONS),

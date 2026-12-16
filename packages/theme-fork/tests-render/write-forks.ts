@@ -1,6 +1,6 @@
 /*
 Writes the forks the rendering checks import, before Vite serves them: every case in matrix.ts for
-the size FORK_RENDER_SIZE names (`classic`, the default, or `full`).
+the size FORK_RENDER_SIZE names (`smoke`, `classic`, the default, or `full`).
 
 - **From the source or from the packed packages.** By default the forks come from the generator's
   source (src/entries/). With THEME_FORK_PACKS set to a directory of packed tarballs (scripts/pack.sh),
@@ -29,6 +29,7 @@ import {
   DARK_ATTR,
   DARK_CLASS,
   type Framework,
+  type MuiCase,
   type PaletteCase,
   type RenderCase,
   type RenderSize,
@@ -68,13 +69,13 @@ export default async function setup() {
   const renderCases = getRenderCases(size).filter((renderCase) => !skipAngular || renderCase.framework !== 'angular')
   for (const renderCase of renderCases) {
     const dir = getDir(renderCase)
-    write(dir, fork(renderCase.framework, getForkOptions(renderCase), getOutArg(renderCase)))
+    write(dir, renderFiles(renderCase, fork))
     if (renderCase.styling === 'tailwind') {
       writeFileSync(dir + 'tailwind.css', await compileTailwind(dir))
     }
   }
   for (const paletteCase of getPaletteCases(size)) {
-    write(forksDir + paletteCase.id + '/', fork('react', getPaletteOptions(paletteCase), paletteCase.id))
+    write(forksDir + paletteCase.id + '/', paletteFiles(paletteCase, fork))
   }
   // MUI's, from the source even with THEME_FORK_PACKS: the packed run doesn't pack @fullcalendar/mui
   const muiCases = getMuiCases(size)
@@ -89,13 +90,7 @@ export default async function setup() {
   }
   for (const muiCase of muiCases) {
     const dir = forksDir + muiCase.id + '/'
-    write(dir, mui.forkTheme({
-      theme: muiCase.theme,
-      styling: muiCase.styling,
-      typescript: muiCase.typescript,
-      scheduler: muiCase.scheduler,
-      outDir: muiCase.id,
-    }).files)
+    write(dir, muiFiles(muiCase))
     if (muiCase.styling === 'tailwind') {
       writeFileSync(dir + 'tailwind.css', await compileTailwind(dir))
     }
@@ -115,8 +110,8 @@ export default async function setup() {
 
 export function getSize(): RenderSize {
   const size = process.env.FORK_RENDER_SIZE || 'classic'
-  if (size !== 'classic' && size !== 'full') {
-    throw new Error(`FORK_RENDER_SIZE is classic or full, not ${size}`)
+  if (size !== 'smoke' && size !== 'classic' && size !== 'full') {
+    throw new Error(`FORK_RENDER_SIZE is smoke, classic or full, not ${size}`)
   }
   return size
 }
@@ -129,23 +124,28 @@ function getOutArg(renderCase: RenderCase): string {
   return (renderCase.framework === 'angular' ? 'angular/' : '') + renderCase.id
 }
 
-function getForkOptions(renderCase: RenderCase): ForkOptions {
-  return {
+// The browser setup and the verification fingerprint must generate the same files.
+export function muiFiles({ theme, styling, typescript, scheduler, id }: MuiCase) {
+  return mui.forkTheme({ theme, styling, typescript, scheduler, outDir: id }).files
+}
+
+export function renderFiles(renderCase: RenderCase, fork = forkFromSource) {
+  return fork(renderCase.framework, {
     theme: renderCase.theme,
     styling: renderCase.styling,
     typescript: renderCase.typescript,
     scheduler: renderCase.scheduler,
     ...getColorSchemeOptions(renderCase.colorScheme),
-  }
+  }, getOutArg(renderCase))
 }
 
-function getPaletteOptions(paletteCase: PaletteCase): ForkOptions {
-  return {
+export function paletteFiles(paletteCase: PaletteCase, fork = forkFromSource) {
+  return fork('react', {
     theme: paletteCase.theme,
     palette: paletteCase.palette || undefined,
     paletteOnly: true,
     ...getColorSchemeOptions(paletteCase.colorScheme),
-  }
+  }, paletteCase.id)
 }
 
 function getColorSchemeOptions(colorScheme: ForkOptions['colorScheme']) {

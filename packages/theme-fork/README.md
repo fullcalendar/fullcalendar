@@ -86,26 +86,43 @@ pnpm test                 # every combination, stylesheets, type-checks (tsc, vu
 pnpm typecheck            # tsc over the source, the scripts and both test suites (pnpm test runs it first)
 pnpm test:render          # renders Classic's forks next to the stock theme in Chromium: each framework and styling
 pnpm test:render:preact10 # Classic on the older supported Preact peer
-pnpm test:render:full     # the same for every theme and palette (before a release)
+pnpm test:render:full     # every theme, framework, styling and palette
+pnpm test:render:smoke    # a sample of forks against the current builds, including both Preact majors
+pnpm test:render:check    # fail if the last full verification is missing or stale
+pnpm test:render:verify   # rebuild, run the full matrix and Classic on Preact 10, then record a pass
 pnpm test:release         # test packed CLIs and render their forks on both Preact majors (after a root pnpm build)
 pnpm samples              # writes sample forks for reading, into .planning/theme-fork/samples/
 pnpm build
 ```
 
-The rendering checks (`tests-render/`, the forks in `tests-render/matrix.ts`) compare every element's
-attributes, text and computed style, `::before` and `::after` included, rather than screenshots, which
-they also take (`.screenshots/`). Tailwind forks are compiled with Tailwind 4 as a production build, and
-may differ from the stock theme only in ways `getTailwindDifferences()` in `tests-render/lib.ts` lists,
-none drawn. CI runs `test` and `test:render` with `THEME_FORK_SKIP_ANGULAR=1`, since it doesn't build
-`@fullcalendar/angular`. The release workflow and `scripts/bin/check-release.sh` run `test` and
-`test:render:full`. Both workflows and the local script also run `test:render:preact10` to check
-Classic against Preact 10. To run all three checks against packed forks locally, use `test:release`.
+CI, release CI and `scripts/bin/check-release.sh` run `test:render:check` before building.
+After the build, they run `test` and `test:render:smoke`. The browser sample checks both
+how forks look and whether they pass app props, refs, slots and templates to the calendar.
+Regular CI skips the Angular build and browser tests. All three check the same fingerprint,
+including Angular.
+
+If the check fails, it lists which inputs changed. For dependency mismatches, check your
+install against the lockfile first. To verify new inputs, run `pnpm test:render:verify` from
+`standard/packages/theme-fork`. This rebuilds the required packages for production and runs
+the full matrix plus Classic on Preact 10. Both runs must pass without focused, skipped or
+todo tests, and the inputs must stay the same throughout. Commit the resulting
+`render-verification.json` with your changes.
+
+The fingerprint covers the generated forks, stock themes, skeleton CSS, render tests and their
+configuration, and rendering dependency versions. A FullCalendar version bump alone leaves it
+unchanged. Calendar runtime changes run through the browser sample. If a runtime change affects
+markup or styling beyond that sample, run the full comparison locally too.
+
+The Chromium tests compare each element's attributes, text and computed styles, including
+`::before` and `::after`. Longer runs also save screenshots in `tests-render/.screenshots/` for
+manual inspection. Tailwind forks use a production Tailwind 4 build. The allowed differences
+from the stock theme are listed in `getTailwindDifferences()` in `tests-render/lib.ts`.
 
 The templates are the stock themes in `standard/packages/preact/src/themes/`, read by
 `scripts/generate-templates.ts` into `src/templates/*.generated.ts` before the tests and the build. Vue's
 and Angular's content markup is written by hand beside each theme, in `content.vue` and
 `content.angular.html` (the format is in `src/prepare/fragment.ts`), and checked against the theme's JSX by
-`pnpm test:render:full`.
+`pnpm test:render:verify`.
 
 An MUI theme is a set of React components already (`theming/ui-mui/src/<theme>/`), so `/mui` forks it
 file by file (`src/prepare/mui.ts`): the internal `EventCalendarNoPlugins` and
