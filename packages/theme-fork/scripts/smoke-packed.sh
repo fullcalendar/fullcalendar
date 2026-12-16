@@ -203,8 +203,35 @@ run_all @fullcalendar/preact fullcalendar-preact "$(installed "$TOOLS" preact)" 
 # resolve past what the store has
 run_all @fullcalendar/vue3 fullcalendar-vue3 '{}' \
   breezy css-modules EventCalendar.vue theme.module.css palette.css
-run_all @fullcalendar/angular fullcalendar-angular '{}' \
+run_all @fullcalendar/angular fullcalendar-angular "$(installed "$TOOLS" fullcalendar typescript)" \
   monarch css event-calendar.component.ts event-calendar.component.html theme.css palette.css
+
+# Test the published Angular subpaths against the packed Vanilla peer, including regional aliases.
+(
+  cd "$WORK/app-fullcalendar-angular"
+  node --input-type=module <<'EOF'
+import assert from 'node:assert/strict'
+import { readdirSync, writeFileSync } from 'node:fs'
+import allLocales from '@fullcalendar/angular/locales-all'
+
+const codes = readdirSync('node_modules/fullcalendar/locales')
+assert.ok(codes.includes('es'))
+assert.equal(codes.length, allLocales.length)
+const imports = []
+for (const [i, code] of codes.entries()) {
+  const angular = await import(`@fullcalendar/angular/locales/${code}`)
+  const vanilla = await import(`fullcalendar/locales/${code}`)
+  assert.equal(angular.default, vanilla.default, code)
+  imports.push(`export { default as locale${i} } from '@fullcalendar/angular/locales/${code}'`)
+}
+writeFileSync('locales.mts', imports.join('\n'))
+console.log(`ok: ${codes.length} Angular locale modules match Vanilla`)
+EOF
+  ./node_modules/.bin/tsc --noEmit --strict --module nodenext --target es2022 locales.mts
+  ./node_modules/.bin/tsc --noEmit --strict --module esnext --moduleResolution bundler --target es2022 locales.mts
+  echo "ok: Angular locale types resolve with NodeNext and bundler"
+)
+
 run_all fullcalendar fullcalendar '{}' \
   forma css event-calendar.js theme.css palette.css
 

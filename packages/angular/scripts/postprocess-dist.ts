@@ -18,47 +18,29 @@ interface BuildExportConfig {
 const vanillaPkg = JSON.parse(fs.readFileSync(VANILLA_PKG, 'utf-8'))
 const buildExports: Record<string, BuildExportConfig> = vanillaPkg.buildConfig.exports
 
-// 1. Get locale codes from vanilla dist (by scanning files)
-const localeCodes = fs.readdirSync(path.join(VANILLA_DIST, 'locales'))
-  .filter(f => f.endsWith('.js') && !f.includes('.global') && !f.includes('.min'))
-  .map(f => f.replace('.js', ''))
+// 1. Vanilla publishes each locale at locales/<code>/index.js.
+const localeModules = fs.globSync('locales/*/index.js', { cwd: VANILLA_DIST })
+  .map(file => `./locales/${path.basename(path.dirname(file))}`)
 
-console.log(`Found ${localeCodes.length} locale codes`)
-
-// 2. Generate locale re-export files
-fs.mkdirSync(path.join(ANGULAR_DIST, 'locales'), { recursive: true })
-for (const code of localeCodes) {
-  fs.writeFileSync(
-    path.join(ANGULAR_DIST, `locales/${code}.mjs`),
-    `export { default } from "fullcalendar/locales/${code}"\n`
-  )
+if (!localeModules.length) {
+  throw new Error('No Vanilla locale modules found. Build fullcalendar before @fullcalendar/angular.')
 }
-fs.writeFileSync(
-  path.join(ANGULAR_DIST, 'locales/locale.d.ts'),
-  `export { default } from "fullcalendar/locales/locale"\n`
-)
 
-console.log(`Generated ${localeCodes.length} locale JS files + locale.d.ts`)
-
-// 3. Generate theme JS re-exports (driven by buildConfig.exports)
+// 2. Get the theme modules from buildConfig.exports.
 const themeModules = Object.entries(buildExports)
   .filter(([key, val]) => key.startsWith('./themes/') && val.format === 'module')
   .map(([key]) => key)
 
-for (const exportKey of themeModules) {
-  const themePath = exportKey.slice(2) // 'themes/classic'
-  fs.mkdirSync(path.dirname(path.join(ANGULAR_DIST, themePath)), { recursive: true })
-  fs.writeFileSync(
-    path.join(ANGULAR_DIST, `${themePath}.mjs`),
-    `export { default } from "fullcalendar/${themePath}"\n`
-  )
-  fs.writeFileSync(
-    path.join(ANGULAR_DIST, `${themePath}.d.ts`),
-    `export { default } from "fullcalendar/${themePath}"\n`
-  )
+// 3. Re-export each locale and theme with its matching declaration.
+for (const exportKey of [...localeModules, ...themeModules]) {
+  const modulePath = exportKey.slice(2)
+  const content = `export { default } from "fullcalendar/${modulePath}"\n`
+  fs.mkdirSync(path.dirname(path.join(ANGULAR_DIST, modulePath)), { recursive: true })
+  fs.writeFileSync(path.join(ANGULAR_DIST, `${modulePath}.mjs`), content)
+  fs.writeFileSync(path.join(ANGULAR_DIST, `${modulePath}.d.ts`), content)
 }
 
-console.log(`Generated ${themeModules.length} theme module re-exports`)
+console.log(`Generated ${localeModules.length} locale and ${themeModules.length} theme re-exports`)
 
 // 4. Generate plugin/utility module re-exports (driven by buildConfig.exports)
 const pluginUtilityModules = Object.entries(buildExports)
@@ -111,7 +93,7 @@ const angularPkg = JSON.parse(fs.readFileSync(path.join(ANGULAR_DIST, 'package.j
 
 // Add locale wildcard
 angularPkg.exports['./locales/*'] = {
-  types: './locales/locale.d.ts',
+  types: './locales/*.d.ts',
   default: './locales/*.mjs'
 }
 

@@ -67,6 +67,7 @@ Forked themes don't pick up stock theme changes automatically; copy any changes 
 
 ### Vue and Angular
 
+- FIX: Angular: individual locale imports such as `@fullcalendar/angular/locales/es` now resolve in JavaScript and TypeScript
 - FIX: A Vue slot or Angular `<ng-template>` now replaces a content option of the same name instead of rendering alongside it, without calling the option. This covers stock theme options (such as `#dayHeaderContent` over `dayHeaderContent`) and per-item content (such as `#resourceColumnHeaderContent` over a resource column's `headerContent`)
 - A Vue slot or Angular `<ng-template>` now takes precedence over a same-named option that returns a Vue node (`h()`) or Angular `TemplateRef`
 - FIX: `resourceExpanderContent`, `rowEventBeforeContent`, and `rowEventAfterContent` slots and `<ng-template>`s were ignored
