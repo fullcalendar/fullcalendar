@@ -90,7 +90,7 @@ Options:
   --out <dir>             Where to write palette.css. Asked for at a terminal, required otherwise
   --palette <name>        The theme's palette, ex: indigo. Default: the theme's default
   --palette-only          Write only palette.css. Required
-  --color-scheme <mode>   How the app switches to dark mode: prop (default), class, attr or media
+  --color-scheme <mode>   How the app switches to dark mode: attr (default), class or media
   --dark-class <name>     With --color-scheme class. Default: dark
   --dark-attr <name>      With --color-scheme attr, matched as [<name>=dark]. Default: data-color-scheme
 ${COMMON_USAGE}`

@@ -32,7 +32,8 @@ export function forkPalette(
     steps.push(`Remove the import of the stock palette: ${stock.palettes.join(' or ')}`)
     steps.push(`Import ${out}/palette.css in its place`)
   }
-  steps.push(`Dark mode now follows ${describeDarkSelector(options.colorScheme!, options.darkClass, options.darkAttr)}`)
+  const target = framework.name === 'web-component' ? '<full-calendar> or an ancestor' : undefined
+  steps.push(`Dark mode now follows ${describeDarkSelector(options.colorScheme!, options.darkClass, options.darkAttr, target)}`)
 
   const { command, header } = getProvenance(templates, theme, options)
   return {

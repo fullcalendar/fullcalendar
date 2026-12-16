@@ -95,6 +95,18 @@ describe('detection', () => {
     expect(listFiles(join(dir, 'src/theme'))).toEqual(['EventCalendar.tsx', 'Scheduler.tsx', 'palette.css'])
   })
 
+  it('uses attr by default for the Web Component and accepts --dark-attr alone', async () => {
+    const args = ['theme-fork', 'classic', '--palette-only', '--out', 'styles', '--json']
+    const config = { entry: webComponent, pkg: null }
+    const dir = makeProject(null)
+    const result = await run(dir, args, config)
+    expect(JSON.parse(result.stdout)).toMatchObject({ ok: true, colorScheme: 'attr' })
+    expect(readFileSync(join(dir, 'styles/palette.css'), 'utf8')).toContain('[data-color-scheme=dark]')
+    const custom = await run(dir, [...args, '--dark-attr', 'data-theme', '--force'], config)
+    expect(JSON.parse(custom.stdout).instructions.steps.join(' ')).toContain('data-theme="dark"')
+    expect(readFileSync(join(dir, 'styles/palette.css'), 'utf8')).toContain('[data-theme=dark]')
+  })
+
   it('matches [data-color-scheme=dark] for the attr color scheme without --dark-attr', async () => {
     const dir = makeProject({ '@fullcalendar/react': '7' })
     const result = await run(dir, ['theme-fork', 'monarch', '--out', 'src/theme', '--palette-only', '--color-scheme', 'attr', '--json'])
@@ -215,6 +227,7 @@ describe('exit codes and error codes', () => {
     ['an unknown color scheme', ['theme-fork', 'classic', '--out', 'x', '--color-scheme', 'auto'], {}, 1, 'INVALID_INPUT'],
     ['CSS modules in Angular', ['theme-fork', 'classic', '--out', 'x', '--styling', 'css-modules'], { entry: angular, pkg: null }, 1, 'UNSUPPORTED_VARIANT'],
     ['JavaScript in Angular', ['theme-fork', 'classic', '--out', 'x', '--js'], { entry: angular, pkg: null }, 1, 'UNSUPPORTED_VARIANT'],
+    ['the Web Component prop color scheme', ['theme-fork', 'classic', '--palette-only', '--out', 'x', '--color-scheme', 'prop'], { entry: webComponent, pkg: null }, 1, 'UNSUPPORTED_VARIANT'],
     ['a full Web Component fork', ['theme-fork', 'classic', '--out', 'x'], { entry: webComponent, pkg: null }, 1, 'UNSUPPORTED_VARIANT'],
     ['no theme', ['theme-fork', '--out', 'x'], {}, 1, 'INPUT_MISSING'],
     ['an empty --out', ['theme-fork', 'classic', '--out', ''], {}, 1, 'INVALID_INPUT'],
@@ -451,7 +464,9 @@ describe('--json', () => {
   })
 
   it('says in --help what the framework can do', async () => {
-    expect((await run(rootDir, ['--help'], { entry: webComponent, pkg: null })).stdout).toMatch(/forks palettes\s+only/)
+    const help = (await run(rootDir, ['--help'], { entry: webComponent, pkg: null })).stdout
+    expect(help).toMatch(/forks palettes\s+only/)
+    expect(help).toContain('attr (default), class or media')
     const angularHelp = (await run(rootDir, ['--help'], { entry: angular, pkg: null })).stdout
     expect(angularHelp).toContain('--styling <method>      tailwind (Tailwind 4) or css.')
     expect(angularHelp).not.toContain('--ts, --js')
@@ -466,7 +481,7 @@ describe('--json', () => {
     expect(listing.themes.map((theme: { name: string }) => theme.name)).toEqual(['classic', 'monarch', 'forma', 'breezy', 'pulse'])
 
     const webComponentListing = JSON.parse((await run(rootDir, ['theme-fork', '--list', '--json'], { entry: webComponent, pkg: null })).stdout)
-    expect(webComponentListing).toMatchObject({ stylings: [], paletteOnly: true })
+    expect(webComponentListing).toMatchObject({ stylings: [], paletteOnly: true, colorSchemes: ['attr', 'class', 'media'] })
 
     const human = await run(rootDir, ['theme-fork', '--list'])
     expect(human.stdout).toContain('  breezy   palettes: amber, emerald, indigo (default), rose\n')

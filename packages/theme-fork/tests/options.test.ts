@@ -80,7 +80,8 @@ describe('options', () => {
     expect(codeOf({ styling: 'tailwind', prefix: 'cal-' })).toBe('UNSUPPORTED_VARIANT')
     expect(codeOf({ styling: 'css-modules', prefix: 'cal-' })).toBe('UNSUPPORTED_VARIANT')
     expect(codeOf({ paletteOnly: true, prefix: 'cal-' })).toBe('UNSUPPORTED_VARIANT')
-    expect(() => forkWebComponent({ theme: 'classic', colorScheme: 'prop', paletteOnly: true, prefix: 'cal-' }))
+    // @ts-expect-error A palette-only fork has no class prefix.
+    expect(() => forkWebComponent({ theme: 'classic', paletteOnly: true, prefix: 'cal-' }))
       .toThrow(expect.objectContaining({ code: 'UNSUPPORTED_VARIANT' }))
   })
 
@@ -212,7 +213,8 @@ describe('Vue, Angular and the Web Component', () => {
   })
 
   it('give the Web Component palettes only', () => {
-    expect(() => forkWebComponent({ theme: 'classic', styling: 'css', colorScheme: 'prop' }))
+    // @ts-expect-error The Web Component requires paletteOnly: true.
+    expect(() => forkWebComponent({ theme: 'classic' }))
       .toThrow(expect.objectContaining({ code: 'UNSUPPORTED_VARIANT' }))
     const result = forkWebComponent({ theme: 'monarch', palette: 'red', paletteOnly: true, colorScheme: 'class', darkClass: 'dark' })
     expect(Object.keys(result.files)).toEqual(['palette.css'])
@@ -223,6 +225,31 @@ describe('Vue, Angular and the Web Component', () => {
       '@fullcalendar/web-component/themes/monarch',
       '@fullcalendar/web-component/themes/monarch/theme.styles',
     ])
+    expect(result.instructions.steps.join(' ')).toContain('class on <full-calendar> or an ancestor')
     expect(listWebComponentThemes().stylings).toEqual([])
+  })
+
+  it('defaults Web Component palettes to an app-controlled attribute', () => {
+    const options = { theme: 'classic', paletteOnly: true } as const
+    const result = forkWebComponent(options)
+    expect(listWebComponentThemes().colorSchemes).toEqual(['attr', 'class', 'media'])
+    expect(result.files['palette.css']).toContain('[data-color-scheme=dark]')
+    expect(result.command).toContain('--color-scheme attr --dark-attr data-color-scheme')
+    expect(result.instructions.steps.join(' ')).toContain('attribute on <full-calendar> or an ancestor')
+    expect(forkWebComponent({ ...options, darkAttr: 'data-theme' }).files['palette.css']).toContain('[data-theme=dark]')
+    expect(forkWebComponent({ ...options, colorScheme: 'media' }).files['palette.css']).toContain('prefers-color-scheme')
+  })
+
+  it('rejects Web Component palette triggers the page would ignore', () => {
+    const options = { theme: 'classic', paletteOnly: true } as const
+    // @ts-expect-error The default mode uses an attribute.
+    expect(() => forkWebComponent({ ...options, darkClass: 'night' }))
+      .toThrow(expect.objectContaining({ code: 'UNSUPPORTED_VARIANT', message: expect.stringContaining('darkClass') }))
+    // @ts-expect-error A media query cannot use a custom attribute.
+    expect(() => forkWebComponent({ ...options, colorScheme: 'media', darkAttr: 'data-mode' }))
+      .toThrow(expect.objectContaining({ code: 'UNSUPPORTED_VARIANT', message: expect.stringContaining('darkAttr') }))
+    // @ts-expect-error The Web Component rejects prop at compile time and at runtime.
+    expect(() => forkWebComponent({ ...options, colorScheme: 'prop' }))
+      .toThrow(expect.objectContaining({ code: 'UNSUPPORTED_VARIANT', message: expect.stringContaining('attr') }))
   })
 })

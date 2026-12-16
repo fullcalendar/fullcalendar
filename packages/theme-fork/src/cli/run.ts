@@ -119,9 +119,9 @@ export async function runCli(entry: ForkEntry, pkg: CliPackage | null, io: CliIo
 
     // everything the command alone says is checked before anything is asked
     const paletteOnly = Boolean(flags['palette-only'])
-    checkFlags(flags, entry, packageName, paletteOnly)
-    const colorScheme = framework.noPalettes ? null : readColorScheme(flags)
     const listing = entry.listThemes()
+    const colorScheme = framework.noPalettes ? null : readColorScheme(flags, listing.colorSchemes)
+    checkFlags(flags, entry, packageName, paletteOnly, colorScheme)
     let theme = positionals[1]
     if (theme !== undefined) {
       checkTheme(theme)
@@ -282,7 +282,7 @@ function readArgs(argv: string[]): { flags: Flags, positionals: string[] } {
 /*
 What can be refused from the flags alone
 */
-function checkFlags(flags: Flags, entry: ForkEntry, packageName: string, paletteOnly: boolean): void {
+function checkFlags(flags: Flags, entry: ForkEntry, packageName: string, paletteOnly: boolean, colorScheme: ColorScheme | null): void {
   const { framework } = entry.templates
   if (framework.noPalettes) {
     const given = (['palette', 'palette-only', 'color-scheme', 'dark-class', 'dark-attr'] as const)
@@ -317,7 +317,6 @@ function checkFlags(flags: Flags, entry: ForkEntry, packageName: string, palette
       throw new CliError('INVALID_INPUT', `Unknown styling "${flags.styling}". Stylings: ${framework.stylings.join(', ')}`)
     }
   }
-  const colorScheme = flags['color-scheme']
   if (flags['dark-class'] !== undefined && colorScheme !== 'class') {
     throw new CliError('UNSUPPORTED_VARIANT', '--dark-class goes with --color-scheme class')
   }
@@ -363,10 +362,10 @@ function checkTheme(theme: string): void {
   }
 }
 
-function readColorScheme(flags: Flags): ColorScheme {
-  const value = flags['color-scheme'] ?? 'prop' // the stock theme's [data-color-scheme=dark]
+function readColorScheme(flags: Flags, schemes: ColorScheme[]): ColorScheme {
+  const value = flags['color-scheme'] ?? schemes[0]
   if (!(COLOR_SCHEMES as string[]).includes(value)) {
-    throw new CliError('INVALID_INPUT', `Unknown color scheme "${value}". Color schemes: ${COLOR_SCHEMES.join(', ')}`)
+    throw new CliError('INVALID_INPUT', `Unknown color scheme "${value}". Color schemes: ${schemes.join(', ')}`)
   }
   return value as ColorScheme
 }

@@ -60,7 +60,7 @@ export interface ForkTemplates<Adapter extends FrameworkAdapter = FrameworkAdapt
 export interface ForkOptions {
   theme: ThemeName
 
-  // How the app switches to dark mode. Required: the API has no default (FORK-CLI.md, "Decided")
+  // Required for standard forks. Web Component and MUI have their own options below.
   colorScheme: ColorScheme
   darkClass?: string // required with colorScheme 'class', ex: 'dark'
   darkAttr?: string // required with colorScheme 'attr', ex: 'data-theme'
@@ -84,8 +84,17 @@ since an MUI fork's colors come from the app's MUI theme
 */
 export type MuiForkOptions = Omit<ForkOptions, 'colorScheme' | 'darkClass' | 'darkAttr' | 'palette' | 'paletteOnly'>
 
+// The page palette sees the Web Component's host. It defaults to [data-color-scheme=dark].
+export type WebComponentForkOptions = Pick<ForkOptions, 'theme' | 'palette' | 'outDir'> & {
+  paletteOnly: true
+} & (
+  | { colorScheme?: 'attr', darkAttr?: string, darkClass?: never }
+  | { colorScheme: 'class', darkClass: string, darkAttr?: never }
+  | { colorScheme: 'media', darkClass?: never, darkAttr?: never }
+)
+
 // what the generator takes, for any framework
-export type AnyForkOptions = ForkOptions | MuiForkOptions
+export type AnyForkOptions = ForkOptions | MuiForkOptions | WebComponentForkOptions
 
 export interface ForkResult {
   // file name, relative to the fork's directory, to file contents

@@ -5,6 +5,7 @@ byte for byte: `node scripts/capture-matrix.ts <dir>`, then `diff -r`.
 */
 import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { type AnyForkOptions, type ColorScheme, type ForkOptions, COLOR_SCHEMES, STYLINGS, THEME_NAMES } from '../src/core/types.ts'
+import type { ForkEntry } from '../src/entries/bind.ts'
 import * as react from '../src/entries/react.ts'
 import * as preact from '../src/entries/preact.ts'
 import * as vanilla from '../src/entries/vanilla.ts'
@@ -35,7 +36,8 @@ let count = 0
 function capture(name: string, framework: Framework | 'mui', options: AnyForkOptions): void {
   let result: unknown
   try {
-    result = framework === 'mui' ? mui.forkTheme(options) : entries[framework].forkTheme(options as ForkOptions)
+    const entry: ForkEntry = framework === 'mui' ? mui : entries[framework]
+    result = entry.forkTheme(options)
   } catch (error) {
     const { code, message } = error as { code?: string, message: string }
     result = { error: { code, message } }

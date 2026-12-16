@@ -40,9 +40,9 @@ Each framework has its own entry point, which carries only that framework's temp
 | Option        | Values                                                             | Default                                 |
 | ------------- | ------------------------------------------------------------------ | --------------------------------------- |
 | `theme`       | `classic`, `monarch`, `forma`, `breezy`, `pulse`                   | required                                |
-| `colorScheme` | `prop` (`[data-color-scheme=dark]`), `class`, `attr`, `media`      | required, except for MUI, which takes none |
+| `colorScheme` | `prop` (`[data-color-scheme=dark]`), `class`, `attr`, `media`      | required except for MUI and Web Component |
 | `darkClass`   | a class name, without the dot                                      | required with `class`                   |
-| `darkAttr`    | an attribute name, matched as `[<darkAttr>=dark]`                  | required with `attr`                    |
+| `darkAttr`    | an attribute name, matched as `[<darkAttr>=dark]`                  | required with `attr` except for Web Component |
 | `styling`     | `tailwind` (Tailwind 4), `css`, `css-modules`                      | required, unless `paletteOnly`          |
 | `palette`     | the theme's palette names, from `listThemes()`                     | the theme's default. Classic and MUI take none |
 | `paletteOnly` | write only `palette.css`                                           | `false`                                 |
@@ -50,6 +50,11 @@ Each framework has its own entry point, which carries only that framework's temp
 | `scheduler`   | also write `Scheduler`, for the premium views                      | `true`                                  |
 | `prefix`      | class prefix for a full `css` fork only                             | `fc-<theme>-`                           |
 | `outDir`      | where the files go, for the provenance header and the wiring steps | `.`                                     |
+
+MUI takes no color scheme. For the Web Component, pass `paletteOnly: true` and choose
+`attr` (default), `class` or `media`. Supply `darkClass` only with `class` and `darkAttr` only with `attr`.
+Its palette defaults to `data-color-scheme="dark"` on `<full-calendar>` or an ancestor.
+The `prop` mode is unavailable because page CSS can't see inside the shadow root.
 
 If an option is missing or invalid, `forkTheme` throws a `ThemeForkError`. The API and CLI share
 three input error codes.

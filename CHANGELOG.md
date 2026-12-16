@@ -73,6 +73,7 @@ Forked themes don't pick up stock theme changes automatically; copy any changes 
 
 ### Web Component
 
+- FIX: Connecting or moving the element now creates a fresh calendar from the last options supplied through the property or attribute
 - FIX: `@fullcalendar/web-component` now declares `temporal-polyfill` as a peer dependency (a typo in the key made package managers ignore it)
 - FIX: `all/global.js` no longer bundles all 81 locales (about 57KB); each locale global file and `locales-all/global.js` now carry their own data
 

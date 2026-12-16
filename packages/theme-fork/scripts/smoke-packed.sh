@@ -253,7 +253,7 @@ import { type ForkOptions, generateThemeFork, THEME_NAMES } from '@fullcalendar/
 
 const options: ForkOptions = { theme: 'classic', styling: 'css', colorScheme: 'class', darkClass: 'dark', scheduler: false }
 const counts = [react, preact, vanilla, vue3, angular].map((fork) => Object.keys(fork(options).files).length)
-counts.push(Object.keys(webComponent({ ...options, paletteOnly: true }).files).length)
+counts.push(Object.keys(webComponent({ theme: 'classic', paletteOnly: true }).files).length)
 console.log(listThemes().themes.length === THEME_NAMES.length && typeof generateThemeFork === 'function' ? counts.join(',') : 'FAIL')
 EOF
 result="$(node forks.mts)"

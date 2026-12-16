@@ -1,12 +1,13 @@
 import type { FrameworkAdapter } from '../core/framework.ts'
+import { getColorSchemes } from '../core/options.ts'
 import {
   type AnyForkOptions,
+  type ColorScheme,
   type ForkResult,
   type ForkTemplates,
   type Styling,
   type ThemeName,
   type ThemeTemplate,
-  COLOR_SCHEMES,
   THEME_NAMES,
 } from '../core/types.ts'
 import { version } from '../templates/version.generated.ts'
@@ -25,7 +26,7 @@ export interface ThemeListing {
   version: string
   themes: { name: ThemeName, palettes: string[], defaultPalette: string | null }[]
   stylings: Styling[] // empty when the framework forks palettes only
-  colorSchemes: string[] // empty for MUI, which takes the app's MUI theme's colors
+  colorSchemes: ColorScheme[] // empty for MUI, which takes the app's MUI theme's colors
 }
 
 /*
@@ -53,7 +54,7 @@ export function bindTemplates<Adapter extends FrameworkAdapter>(
         defaultPalette: themes[name].defaultPalette || null,
       })),
       stylings: [...framework.stylings],
-      colorSchemes: framework.noPalettes ? [] : [...COLOR_SCHEMES],
+      colorSchemes: getColorSchemes(framework),
     }),
   }
 }

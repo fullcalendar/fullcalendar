@@ -1,3 +1,4 @@
+import type { FrameworkAdapter } from './framework.ts'
 import {
   type AnyForkOptions,
   type ColorScheme,
@@ -28,6 +29,14 @@ export interface NormalizedOptions {
 
 const CLASS_NAME_RE = /^[_a-zA-Z][-\w]*$/ // no leading dash, which a command line reads as a flag
 const ATTR_NAME_RE = /^[_a-zA-Z][-\w]*$/
+
+// The first scheme is the CLI default. Page CSS can't see the Web Component's inner root.
+export function getColorSchemes(framework: FrameworkAdapter): ColorScheme[] {
+  if (framework.noPalettes) {
+    return []
+  }
+  return framework.name === 'web-component' ? ['attr', 'class', 'media'] : [...COLOR_SCHEMES]
+}
 
 /*
 Checks the options against the templates, and fills in the defaults. Throws a ThemeForkError with
@@ -86,16 +95,34 @@ export function normalizeOptions(templates: ForkTemplates, input: AnyForkOptions
     palette = options.palette
   }
 
-  if (!options.colorScheme && !framework.noPalettes) {
-    throw new ThemeForkError('INPUT_MISSING', 'No color scheme given. Color schemes: ' + COLOR_SCHEMES.join(', '))
+  const schemes = getColorSchemes(framework)
+  const webComponent = framework.name === 'web-component'
+  const {
+    colorScheme = webComponent ? 'attr' : undefined,
+    darkAttr = webComponent ? 'data-color-scheme' : undefined,
+  } = options
+  if (!colorScheme && !framework.noPalettes) {
+    throw new ThemeForkError('INPUT_MISSING', 'No color scheme given. Color schemes: ' + schemes.join(', '))
   }
-  if (options.colorScheme && !COLOR_SCHEMES.includes(options.colorScheme)) {
+  if (webComponent && colorScheme === 'prop') {
     throw new ThemeForkError(
-      'INVALID_INPUT',
-      `Unknown color scheme "${options.colorScheme}". Color schemes: ${COLOR_SCHEMES.join(', ')}`,
+      'UNSUPPORTED_VARIANT',
+      'The Web Component palette cannot see the colorScheme option. Use attr and set data-color-scheme="dark" on <full-calendar> or an ancestor.',
     )
   }
-  if (options.colorScheme === 'class') {
+  if (colorScheme && !schemes.includes(colorScheme)) {
+    throw new ThemeForkError(
+      'INVALID_INPUT',
+      `Unknown color scheme "${colorScheme}". Color schemes: ${schemes.join(', ')}`,
+    )
+  }
+  if (webComponent && options.darkClass !== undefined && colorScheme !== 'class') {
+    throw new ThemeForkError('UNSUPPORTED_VARIANT', 'darkClass requires colorScheme: "class"')
+  }
+  if (webComponent && options.darkAttr !== undefined && colorScheme !== 'attr') {
+    throw new ThemeForkError('UNSUPPORTED_VARIANT', 'darkAttr requires colorScheme: "attr"')
+  }
+  if (colorScheme === 'class') {
     if (!options.darkClass) {
       throw new ThemeForkError('INPUT_MISSING', 'The class color scheme needs a dark class name, ex: dark')
     }
@@ -103,12 +130,12 @@ export function normalizeOptions(templates: ForkTemplates, input: AnyForkOptions
       throw new ThemeForkError('INVALID_INPUT', `"${options.darkClass}" isn't a valid class name. Give it without the dot`)
     }
   }
-  if (options.colorScheme === 'attr') {
-    if (!options.darkAttr) {
+  if (colorScheme === 'attr') {
+    if (!darkAttr) {
       throw new ThemeForkError('INPUT_MISSING', 'The attr color scheme needs an attribute name, ex: data-theme')
     }
-    if (!ATTR_NAME_RE.test(options.darkAttr)) {
-      throw new ThemeForkError('INVALID_INPUT', `"${options.darkAttr}" isn't a valid attribute name`)
+    if (!ATTR_NAME_RE.test(darkAttr)) {
+      throw new ThemeForkError('INVALID_INPUT', `"${darkAttr}" isn't a valid attribute name`)
     }
   }
 
@@ -170,9 +197,9 @@ export function normalizeOptions(templates: ForkTemplates, input: AnyForkOptions
       theme: options.theme,
       palette,
       paletteOnly,
-      colorScheme: options.colorScheme ?? null,
-      darkClass: options.colorScheme === 'class' ? options.darkClass : undefined,
-      darkAttr: options.colorScheme === 'attr' ? options.darkAttr : undefined,
+      colorScheme: colorScheme ?? null,
+      darkClass: colorScheme === 'class' ? options.darkClass : undefined,
+      darkAttr: colorScheme === 'attr' ? darkAttr : undefined,
       styling,
       typescript: options.typescript ?? true,
       scheduler: options.scheduler ?? true,

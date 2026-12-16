@@ -730,6 +730,7 @@ export const BASE_OPTION_REFINERS = {
    * The calendar's color scheme, such as `'light'` or `'dark'`, applied to its root element,
    * popovers, and drag mirrors as a `data-color-scheme` attribute. If unset, the scheme is inherited
    * from an ancestor's `data-color-scheme` attribute.
+   * For the Web Component, set `data-color-scheme` on `<full-calendar>` or an ancestor to switch the page palette.
    * @see https://fullcalendar.io/docs/color-palettes
    */
   colorScheme: String as Identity<'light' | 'dark' | string | undefined>,
