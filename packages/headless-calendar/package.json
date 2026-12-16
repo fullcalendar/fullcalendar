@@ -1,6 +1,6 @@
 {
   "name": "@full-ui/headless-calendar",
-  "version": "7.1.5",
+  "version": "7.2.0",
   "keywords": [
     "headless",
     "calendar",
@@ -13,7 +13,7 @@
   },
   "devDependencies": {
     "@fullcalendar-scripts/standard": "workspace:*",
-    "temporal-polyfill": "^1.0.7",
+    "temporal-polyfill": "^1.0.9",
     "typescript": "^4.8.2",
     "vitest": "^4.0.16"
   },
