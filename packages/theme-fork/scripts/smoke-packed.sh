@@ -95,7 +95,7 @@ if [ -d "$ROOT/premium/packages" ]; then
     fi
     readme="$(tar -xOf "$archive" package/README.md)"
     for skill in theming upgrade-to-v7; do
-      grep -Fq "node_modules/$base_pkg/skills/$skill/SKILL.md" <<< "$readme"
+      grep -Fq "node_modules/$base_pkg/skills/fullcalendar-$dir-$skill/SKILL.md" <<< "$readme"
     done
     echo "ok: $base_pkg-scheduler points to the base skills"
   done
@@ -120,25 +120,34 @@ make_app() { # <dir> <package> <other dependencies as JSON>, besides temporal-po
 
   # Check the installed skill paths, including Angular's separately built package.
   local base="$dir/node_modules/$pkg" source="$ROOT/standard/skills"
+  local framework="${pkg#@fullcalendar/}"
+  if [ "$pkg" = fullcalendar ]; then
+    framework=vanilla
+  fi
+  local prefix="fullcalendar-$framework"
   local upgrade="$source/upgrade-to-v7"
-  case "$pkg" in
-    fullcalendar) upgrade="$upgrade/vanilla" ;;
-    @fullcalendar/react) ;;
-    *) upgrade="$upgrade/${pkg#@fullcalendar/}" ;;
-  esac
-  for file in SKILL.md views.md dates-and-locales.md; do
-    cmp "$source/theming/$file" "$base/skills/theming/$file"
+  if [ "$framework" != react ]; then
+    upgrade="$upgrade/$framework"
+  fi
+  for skill in theming upgrade-to-v7; do
+    local name="$prefix-$skill"
+    local entry="$base/skills/$name/SKILL.md"
+    grep -Fxq "name: $name" "$entry"
+    grep -Fq "node_modules/$pkg/skills/$name/SKILL.md" "$base/README.md"
   done
-  for file in SKILL.md theming.md; do
-    cmp "$upgrade/$file" "$base/skills/upgrade-to-v7/$file"
+  # Only frontmatter and the link between the skills change at build time.
+  cmp <(sed '1,/^---$/d' "$source/theming/SKILL.md") <(sed '1,/^---$/d' "$base/skills/$prefix-theming/SKILL.md")
+  cmp <(sed '1,/^---$/d' "$upgrade/SKILL.md") <(sed '1,/^---$/d' "$base/skills/$prefix-upgrade-to-v7/SKILL.md")
+  for file in views.md dates-and-locales.md; do
+    cmp "$source/theming/$file" "$base/skills/$prefix-theming/$file"
   done
+  local reference="$base/skills/$prefix-upgrade-to-v7/theming.md"
+  grep -Fq "../$prefix-theming/SKILL.md" "$reference"
+  cmp "$upgrade/theming.md" <(sed "s|$prefix-theming/SKILL.md|theming/SKILL.md|g" "$reference")
   if [ "$(find "$base/skills" -type f | wc -l)" -ne 5 ]; then
     echo "FAIL: unexpected files in $pkg/skills"
     exit 1
   fi
-  for skill in theming upgrade-to-v7; do
-    grep -Fq "node_modules/$pkg/skills/$skill/SKILL.md" "$base/README.md"
-  done
   echo "ok: $pkg installed both skills and their README paths"
 }
 

@@ -3,7 +3,7 @@
 
 ### Standard
 
-- FEATURE: The React, Preact, Vue 3, Angular, Vanilla JS and Web Component base packages include agent skills for upgrading from v6 (`skills/upgrade-to-v7/SKILL.md`) and customizing themes (`skills/theming/SKILL.md`). Both cover Scheduler features
+- FEATURE: The React, Preact, Vue 3, Angular, Vanilla JS and Web Component base packages include agent skills for upgrading from v6 (`skills/fullcalendar-<framework>-upgrade-to-v7/SKILL.md`) and customizing themes (`skills/fullcalendar-<framework>-theming/SKILL.md`). Both cover Scheduler features
 - FIX: TimeGrid with `snapDuration` shorter than `slotDuration`: starting an event drag could shift an event by one or more snaps even when moving sideways, and a touch long press alone could move it (#6382)
 - FIX: MultiMonth: months completely outside `validRange` no longer throw `Cannot read properties of null (reading 'start')` on events, selections, business hours, or pointer presses/drags. They now omit events, selections, and business hours and ignore pointer input (#8134)
 - FEATURE: Localization: exported the built-in English locale as `locales/en` (such as `@fullcalendar/react/locales/en` and `fullcalendar/locales/en`). Spread it into a reusable locale object to override strings without losing other English defaults, e.g. `const customEnglish = { ...enLocale, todayText: 'Go to today' }`

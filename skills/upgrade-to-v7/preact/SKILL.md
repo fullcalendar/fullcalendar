@@ -33,9 +33,9 @@ wait. In a noninteractive session, end with the question and leave the project u
 
 - **Identify the v6 integration.** There was no native Preact package in v6. Use this procedure
   for a component ported through `preact/compat`. For `new Calendar(...)` from
-  `@fullcalendar/core`, keep the imperative integration. Read `skills/upgrade-to-v7/SKILL.md`
-  from the chosen `fullcalendar` release for that instance. If necessary, unpack the release in
-  a temporary directory outside the project.
+  `@fullcalendar/core`, keep the imperative integration. Read
+  `skills/fullcalendar-vanilla-upgrade-to-v7/SKILL.md` from the chosen `fullcalendar` release.
+  If necessary, unpack the release in a temporary directory outside the project.
 - **Preact compatibility.** Check the resolved `preact` version against the package's peer
   range. If incompatible, report both and ask for a Preact upgrade first. Leave `preact` and the
   app entry point alone.

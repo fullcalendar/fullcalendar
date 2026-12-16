@@ -17,10 +17,10 @@ In v7, plugins like dayGrid and timeGrid are part of this package, imported from
 
 Point your coding agent to the installed guide for your task.
 
-- Upgrade from v6 to v7 — `node_modules/fullcalendar/skills/upgrade-to-v7/SKILL.md`
-- Build a custom theme — `node_modules/fullcalendar/skills/theming/SKILL.md`
+- Upgrade from v6 to v7 — `node_modules/fullcalendar/skills/fullcalendar-vanilla-upgrade-to-v7/SKILL.md`
+- Build a custom theme — `node_modules/fullcalendar/skills/fullcalendar-vanilla-theming/SKILL.md`
 
-Still on v6? To keep your project intact for comparison, run `npm pack fullcalendar@7` in a temporary directory, extract the tarball and point your agent to `package/skills/upgrade-to-v7/SKILL.md`.
+Still on v6? To keep your project intact for comparison, run `npm pack fullcalendar@7` in a temporary directory, extract the tarball and point your agent to `package/skills/fullcalendar-vanilla-upgrade-to-v7/SKILL.md`.
 
 ## Usage
 

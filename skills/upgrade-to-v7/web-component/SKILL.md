@@ -80,10 +80,10 @@ styling and the user hasn't chosen a replacement, explain what would change. Ask
 accept those differences or switch to Vanilla JS (`fullcalendar`), where page CSS can target
 calendar parts. Wait before editing.
 
-If they choose Vanilla JS, use `skills/upgrade-to-v7/SKILL.md` and its sibling `theming.md`
-from the chosen `fullcalendar` release. If needed, run `npm pack fullcalendar@<version>` in a
-temporary directory and unpack the tarball there. Follow those guides and replace the custom
-element with a `Calendar` instance.
+If they choose Vanilla JS, use `skills/fullcalendar-vanilla-upgrade-to-v7/SKILL.md` and its
+sibling `theming.md` from the chosen `fullcalendar` release. If needed, run
+`npm pack fullcalendar@<version>` in a temporary directory and unpack the tarball there.
+Follow those guides and replace the custom element with a `Calendar` instance.
 
 | Route                                                          | Before changing packages                                              | After installation                      |
 | -------------------------------------------------------------- | --------------------------------------------------------------------- | --------------------------------------- |
