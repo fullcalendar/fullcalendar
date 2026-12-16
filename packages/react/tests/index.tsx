@@ -33,6 +33,16 @@ const DEFAULT_OPTIONS = {
   },
 }
 
+it('should accept the id prop without warning about an unknown option', () => {
+  const warn = vi.spyOn(console, 'warn')
+  try {
+    render(<FullCalendar {...DEFAULT_OPTIONS} id="app-calendar" />)
+    expect(warn).not.toHaveBeenCalledWith('FullCalendar:', 'Unknown option `id`.')
+  } finally {
+    warn.mockRestore()
+  }
+})
+
 it('should render without crashing', () => {
   let { container } = render(
     <FullCalendar {...DEFAULT_OPTIONS} />

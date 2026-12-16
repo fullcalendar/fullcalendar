@@ -6,6 +6,7 @@ import React, {
   useState,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useImperativeHandle,
 } from 'react'
@@ -76,7 +77,15 @@ export const Calendar: FunctionComponent<CalendarProps> = forwardRef<CalendarRef
     getApi: () => calendarApi
   }), [])
 
-  const data = calendarDataManager.update(props)
+  // Preserve the data manager's options cache when React reuses the same props object.
+  const optionOverrides = useMemo(() => {
+    if (!('id' in props)) {
+      return props
+    }
+    const { id: _id, ...options } = props
+    return options
+  }, [props])
+  const data = calendarDataManager.update(optionOverrides)
   renderedDataRef.current = data
 
   return (
