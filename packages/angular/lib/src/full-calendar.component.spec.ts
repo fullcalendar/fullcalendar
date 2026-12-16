@@ -663,7 +663,10 @@ describe(`during background custom event rendering`, async () => {
     template: `
       <full-calendar #calendar [options]="calendarOptions">
         <ng-template #eventContent let-arg>
-          <i>{{ arg.event.title }}</i>
+          <i class="foreground">{{ arg.event.title }}</i>
+        </ng-template>
+        <ng-template #backgroundEventContent let-arg>
+          <i class="background">{{ arg.event.title }}</i>
         </ng-template>
       </full-calendar>
     `
@@ -674,6 +677,11 @@ describe(`during background custom event rendering`, async () => {
       initialDate: '2023-03-20',
       events: [
         {
+          title: 'Meeting',
+          start: '2023-03-20',
+        },
+        {
+          title: 'Available',
           start: '2023-03-20',
           display: 'background',
         }
@@ -697,6 +705,11 @@ describe(`during background custom event rendering`, async () => {
     fixture = TestBed.createComponent(MonthComponent3);
     component = fixture.componentInstance;
     fixture.detectChanges(); // necessary for initializing change detection system
+  });
+
+  it('renders foreground and background templates independently', () => {
+    expect(fixture.nativeElement.querySelector('.foreground').textContent).toBe('Meeting');
+    expect(fixture.nativeElement.querySelector('.background').textContent).toBe('Available');
   });
 
   it('receives el', (done) => {

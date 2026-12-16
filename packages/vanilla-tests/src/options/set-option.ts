@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { Calendar, CalendarOptions } from 'fullcalendar'
 import frLocale from 'fullcalendar/locales/fr'
-import { initCalendar } from '../lib/calendar'
+import dayGridPlugin from 'fullcalendar/daygrid'
+import { createCalendarElement, initCalendar } from '../lib/calendar'
 import { getEventEls, queryPart, queryParts } from '../lib/models/events'
 import { ToolbarModel } from '../lib/models/toolbar'
 import { waitForSettle } from '../lib/settle'
@@ -123,5 +124,23 @@ describe('setOption', () => {
       expect(calendar.view.type).toBe('timeGridWeek')
       expect(queryPart(calendar.el, 'dayLane')).toBe(laneEl)
     })
+  })
+})
+
+describe('resetOptions', () => {
+  it('drops a calendar option with no default when nothing else changed', async () => {
+    const options: CalendarOptions = {
+      plugins: [dayGridPlugin],
+      initialView: 'dayGridMonth',
+    }
+    const calendar = new Calendar(createCalendarElement(), { ...options, colorScheme: 'dark' })
+    calendar.render()
+    await waitForSettle()
+    expect(calendar.el.dataset.colorScheme).toBe('dark')
+
+    calendar.resetOptions(options)
+    await waitForSettle()
+    expect(calendar.getOption('colorScheme')).toBeUndefined()
+    expect(calendar.el.hasAttribute('data-color-scheme')).toBe(false)
   })
 })

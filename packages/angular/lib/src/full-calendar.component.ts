@@ -49,6 +49,7 @@ export class FullCalendarComponent implements AfterViewInit, DoCheck, AfterConte
   Templates
   */
   @ContentChild('allDayHeaderContent', { static: true }) allDayHeaderContent?: CalendarTemplateRef<'allDayHeaderContent'>;
+  @ContentChild('backgroundEventContent', { static: true }) backgroundEventContent?: CalendarTemplateRef<'backgroundEventContent'>;
   @ContentChild('buttonIconContent', { static: true }) buttonIconContent?: CalendarTemplateRef<'buttonIconContent'>;
   @ContentChild('dayCellTopContent', { static: true }) dayCellTopContent?: CalendarTemplateRef<'dayCellTopContent'>;
   @ContentChild('dayHeaderContent', { static: true }) dayHeaderContent?: CalendarTemplateRef<'dayHeaderContent'>;

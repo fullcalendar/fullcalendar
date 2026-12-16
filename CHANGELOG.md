@@ -7,7 +7,8 @@
 - FIX: MultiMonth: months completely outside `validRange` no longer throw `Cannot read properties of null (reading 'start')` on events, selections, business hours, or pointer presses/drags. They now omit events, selections, and business hours and ignore pointer input (#8134)
 - FEATURE: Localization: exported the built-in English locale as `locales/en` (such as `@fullcalendar/react/locales/en` and `fullcalendar/locales/en`). Spread it into a reusable locale object to override strings without losing other English defaults, e.g. `const customEnglish = { ...enLocale, todayText: 'Go to today' }`
 - FIX: Passing a new `locales` array with the same locale objects in the same order no longer fires `datesSet` again or causes a render loop with `useCalendarController` (#7701)
-- FIX: An option set in `views` with no default (such as `dateClick`) stayed active when switching to a view that differed only by omitting it
+- FIX: Options without a default (such as `dateClick` or `colorScheme`) stayed active when the only change was removing them from the calendar options or switching to a view that omitted them
+- FIX: Angular: `<ng-template #backgroundEventContent>` now renders custom content for background events
 - FIX: DayGrid: disabled event resizing and resize handles in the "+N more" popover (previously, list-item event dots also became resize handles)
 - FIX: TypeScript types: `views` entries (such as `views: { list: { viewClass: 'my-list' } }`) now accept `viewClass`, `viewDidMount`, and `viewWillUnmount`
 

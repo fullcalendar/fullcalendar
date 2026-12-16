@@ -15,12 +15,9 @@ In v7, plugins like dayGrid and timeGrid are part of this package, imported from
 
 ## Usage
 
-Render a `FullCalendar` component with [options](https://fullcalendar.io/docs#toc), including one or more plugins:
+Configure the `<full-calendar>` element with [options](https://fullcalendar.io/docs#toc), including one or more plugins:
 
 ```js
-// globally installs the <full-calendar> tag
-import '@fullcalendar/web-component/global'
-
 // plugins
 import themePlugin from '@fullcalendar/web-component/themes/monarch' // YOUR THEME
 import dayGridPlugin from '@fullcalendar/web-component/daygrid'
@@ -30,7 +27,9 @@ import '@fullcalendar/web-component/skeleton.styles' // ALWAYS NEED SKELETON
 import '@fullcalendar/web-component/themes/monarch/theme.styles' // YOUR THEME
 import '@fullcalendar/web-component/themes/monarch/palettes/purple.css' // YOUR THEME'S PALETTE
 
-// initialize with options and plugins
+// Register the element after loading its styles
+import '@fullcalendar/web-component/global'
+
 const fullCalendarElement = document.querySelector('full-calendar')
 fullCalendarElement.options = {
   plugins: [themePlugin, dayGridPlugin],
@@ -42,7 +41,7 @@ fullCalendarElement.options = {
 }
 ```
 
-Please note, `skeleton.styles` and `theme.styles` are JS, and yes they do inject CSS. This is required for the web component’s shadow DOM.
+Load `skeleton.styles` and `theme.styles` before registering the element. Registering the element immediately runs the constructor for any `<full-calendar>` tags already on the page.
 
 Then, in your HTML:
 

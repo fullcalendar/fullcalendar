@@ -468,7 +468,7 @@ export class CalendarDataManager {
           dynamicOptionOverrides,
         ),
         refiners,
-      )
+      ),
     )
 
     let refined: Partial<CalendarOptionsRefined> = {}
@@ -492,7 +492,7 @@ export class CalendarDataManager {
       }
     }
 
-    if (anyChanges) {
+    if (anyChanges || hasRemovedOptions(currentRaw, raw)) {
       this.currentCalendarOptionsInput = raw
       this.currentCalendarOptionsRefined = refined as CalendarOptionsRefined
 
@@ -618,17 +618,7 @@ export class CalendarDataManager {
       }
     }
 
-    // an option the previous view had and this one doesn't, such as a listener only it set, is dropped
-    if (!anyChanges) {
-      for (let optionName in currentRaw) {
-        if (!(optionName in raw)) {
-          anyChanges = true
-          break
-        }
-      }
-    }
-
-    if (anyChanges) {
+    if (anyChanges || hasRemovedOptions(currentRaw, raw)) {
       this.currentViewOptionsInput = raw
       this.currentViewOptionsRefined = refined as ViewOptionsRefined
     }
@@ -638,6 +628,16 @@ export class CalendarDataManager {
       refinedOptions: this.currentViewOptionsRefined,
     }
   }
+}
+
+// Iterating the new options alone misses a removed option with no default.
+function hasRemovedOptions(previous: object, next: object): boolean {
+  for (const name in previous) {
+    if (!(name in next)) {
+      return true
+    }
+  }
+  return false
 }
 
 function buildDateEnv(

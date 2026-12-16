@@ -42,8 +42,7 @@ export interface ComponentAdapter extends FrameworkAdapter {
   // Vue and Angular: the components load their stylesheets themselves, so the app imports none
   stylesInComponent?: boolean
 
-  // The wiring step after the render step that moves the app's own content markup into the fork, for
-  // a framework whose components take none from the app (Vue's slots, Angular's templates)
+  // Explain how to keep the app's Vue slots or Angular templates when switching to the fork.
   getContentStep?(components: ForkComponent[], out: string): string
 
   // All the wiring, for a framework whose forks wire in another way than a stock theme's (MUI's).

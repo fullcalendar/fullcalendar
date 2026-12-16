@@ -25,8 +25,10 @@ export const vueAdapter: ComponentAdapter = {
 
   getContentStep(components, out) {
     const scheduler = components.find((component) => component.to === 'Scheduler')
-    return `Move any slots you passed to <FullCalendar> into the template of ${out}/EventCalendar.vue` +
-      (scheduler ? ` (or of ${out}/${scheduler.file}, for the resource views' content)` : '') +
-      ': a fork\'s content is edited in its own files'
+    return 'Keep your slots on <EventCalendar>, which forwards them to <FullCalendar>' +
+      (scheduler
+        ? `. To pass slots to <Scheduler>, copy the $slots loop from ${out}/EventCalendar.vue into ${out}/${scheduler.file}, ` +
+          'after the existing slots inside <EventCalendar>'
+        : '')
   },
 }

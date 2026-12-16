@@ -28,9 +28,8 @@ export const angularAdapter: ComponentAdapter = {
   },
 
   getContentStep(components, out) {
-    const scheduler = components.find((component) => component.to === 'SchedulerComponent')
-    return `Move any <ng-template>s you had inside <full-calendar> into ${out}/event-calendar.component.html` +
-      (scheduler ? ` (or ${out}/scheduler.component.html, for the resource views' content)` : '') +
-      `: the fork's ${scheduler ? 'components take' : 'component takes'} none`
+    const scheduler = components.some((component) => component.to === 'SchedulerComponent')
+    return `Move any <ng-template>s${scheduler ? ' (including resource templates)' : ''} inside <full-calendar> in ` +
+      `${out}/event-calendar.component.html. To keep a template in your app, return its TemplateRef from the matching content callback`
   },
 }

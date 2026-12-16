@@ -151,29 +151,25 @@ describe('Vue, Angular and the Web Component', () => {
     ])
   })
 
-  it('tell a Vue or Angular app to move its own content into the fork, after the render step', () => {
+  it('explain Vue slots and Angular templates after the render step', () => {
     const steps = (fork: typeof forkAngular, scheduler: boolean) => (
       fork({ theme: 'classic', styling: 'css', colorScheme: 'prop', outDir: 'src/theme', scheduler }).instructions.steps
     )
     const vue = steps(forkVue, true)
+    const slotStep = 'Keep your slots on <EventCalendar>, which forwards them to <FullCalendar>'
     expect(vue[vue.findIndex((step) => step.startsWith('Render <Scheduler>')) + 1]).toBe(
-      'Move any slots you passed to <FullCalendar> into the template of src/theme/EventCalendar.vue (or of ' +
-      'src/theme/Scheduler.vue, for the resource views\' content): a fork\'s content is edited in its own files',
+      slotStep + '. To pass slots to <Scheduler>, copy the $slots loop from src/theme/EventCalendar.vue into ' +
+      'src/theme/Scheduler.vue, after the existing slots inside <EventCalendar>',
     )
     expect(vue.join('\n')).not.toContain('and slots')
-    expect(steps(forkVue, false)).toContain(
-      'Move any slots you passed to <FullCalendar> into the template of src/theme/EventCalendar.vue: a fork\'s ' +
-      'content is edited in its own files',
-    )
+    expect(steps(forkVue, false)).toContain(slotStep)
     const angular = steps(forkAngular, true)
+    const templateTarget = 'inside <full-calendar> in src/theme/event-calendar.component.html. ' +
+      'To keep a template in your app, return its TemplateRef from the matching content callback'
     expect(angular[angular.findIndex((step) => step.startsWith('Render <scheduler>')) + 1]).toBe(
-      'Move any <ng-template>s you had inside <full-calendar> into src/theme/event-calendar.component.html (or ' +
-      'src/theme/scheduler.component.html, for the resource views\' content): the fork\'s components take none',
+      'Move any <ng-template>s (including resource templates) ' + templateTarget,
     )
-    expect(steps(forkAngular, false)).toContain(
-      'Move any <ng-template>s you had inside <full-calendar> into src/theme/event-calendar.component.html: the ' +
-      'fork\'s component takes none',
-    )
+    expect(steps(forkAngular, false)).toContain('Move any <ng-template>s ' + templateTarget)
     for (const fork of [forkReact, forkVanilla]) {
       expect(steps(fork, true).join('\n')).not.toContain('Move any')
     }
