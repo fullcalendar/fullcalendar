@@ -33,6 +33,9 @@ PNPM="$PNPM" SMOKE_SKIP_DLX=1 "$PKG/scripts/smoke-packed.sh" "$WORK"
 echo "== the full render matrix, from the packed packages"
 (cd "$PKG" && THEME_FORK_PACKS="$WORK/packs" "$PNPM" run test:render:full)
 
+echo "== Classic Preact forks with Preact 10"
+(cd "$PKG" && THEME_FORK_PACKS="$WORK/packs" "$PNPM" run test:render:preact10)
+
 echo "theme-fork release checks passed in $(( (SECONDS - started) / 60 )) min"
 if [ -n "$TEMPORARY" ]; then
   rm -rf "$TEMPORARY"

@@ -82,12 +82,13 @@ returns those paths relative to the fork directory.
 ## Development
 
 ```sh
-pnpm test              # every combination, stylesheets, type-checks (tsc, vue-tsc, ngc) against the built packages
-pnpm typecheck         # tsc over the source, the scripts and both test suites (pnpm test runs it first)
-pnpm test:render       # renders Classic's forks next to the stock theme in Chromium: each framework and styling
-pnpm test:render:full  # the same for every theme and palette (before a release)
-pnpm test:release      # the CLI from each packed package, then test:render:full from them (after a root pnpm build)
-pnpm samples           # writes sample forks for reading, into .planning/theme-fork/samples/
+pnpm test                 # every combination, stylesheets, type-checks (tsc, vue-tsc, ngc) against the built packages
+pnpm typecheck            # tsc over the source, the scripts and both test suites (pnpm test runs it first)
+pnpm test:render          # renders Classic's forks next to the stock theme in Chromium: each framework and styling
+pnpm test:render:preact10 # Classic on the older supported Preact peer
+pnpm test:render:full     # the same for every theme and palette (before a release)
+pnpm test:release         # test packed CLIs and render their forks on both Preact majors (after a root pnpm build)
+pnpm samples              # writes sample forks for reading, into .planning/theme-fork/samples/
 pnpm build
 ```
 
@@ -97,7 +98,8 @@ they also take (`.screenshots/`). Tailwind forks are compiled with Tailwind 4 as
 may differ from the stock theme only in ways `getTailwindDifferences()` in `tests-render/lib.ts` lists,
 none drawn. CI runs `test` and `test:render` with `THEME_FORK_SKIP_ANGULAR=1`, since it doesn't build
 `@fullcalendar/angular`. The release workflow and `scripts/bin/check-release.sh` run `test` and
-`test:render:full`. To test the packed packages locally, replace those two commands with `test:release`.
+`test:render:full`. Both workflows and the local script also run `test:render:preact10` to check
+Classic against Preact 10. To run all three checks against packed forks locally, use `test:release`.
 
 The templates are the stock themes in `standard/packages/preact/src/themes/`, read by
 `scripts/generate-templates.ts` into `src/templates/*.generated.ts` before the tests and the build. Vue's

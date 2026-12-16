@@ -5,6 +5,7 @@ here and in the forks is Preact's (vitest.render.config.ts).
 */
 /** @jsxImportSource preact */
 import { type ComponentType, type VNode, createRef, render } from 'preact'
+import { version as preactVersion } from 'preact/package.json'
 import { describe, expect, it } from 'vitest'
 import FullCalendar, { type CalendarRef, type PluginInput } from '@fullcalendar/preact'
 import dayGridPlugin from '@fullcalendar/preact/daygrid'
@@ -25,6 +26,8 @@ import {
   settle,
 } from './lib.ts'
 
+declare const __PREACT_MAJOR__: number
+
 type Component = ComponentType<Record<string, unknown>>
 
 const plugins = {
@@ -33,6 +36,11 @@ const plugins = {
 }
 
 const forks = import.meta.glob<Record<string, Component>>('./.forks/preact-*/{Scheduler,EventCalendar}.{tsx,jsx}')
+
+// Catch a missing alias before both CI runs silently test the same Preact version.
+it('loads the requested Preact major', () => {
+  expect(parseInt(preactVersion, 10)).toBe(__PREACT_MAJOR__)
+})
 
 describeRenderCases('preact', plugins, async (renderCase, options) => {
   const stockTheme = await getStockPlugin('preact', renderCase.theme)

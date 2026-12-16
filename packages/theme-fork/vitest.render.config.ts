@@ -16,6 +16,7 @@ const size = process.env.FORK_RENDER_SIZE || 'classic'
 
 // CI leaves Angular out: it doesn't build @fullcalendar/angular, a standing decision. The release runs it
 const skipAngular = Boolean(process.env.THEME_FORK_SKIP_ANGULAR)
+const testPreact10 = Boolean(process.env.TEST_PREACT_10)
 
 /*
 Preact's JSX, in the Preact test and the Preact forks, where everything else's is React's
@@ -50,6 +51,7 @@ export default defineConfig({
   esbuild: { jsx: 'automatic' },
   define: {
     __FORK_RENDER_SIZE__: JSON.stringify(size),
+    __PREACT_MAJOR__: testPreact10 ? 10 : 11,
   },
   resolve: {
     // the MUI forks' and the stock MUI components' MUI, from @fullcalendar/mui's install, since this
@@ -57,13 +59,15 @@ export default defineConfig({
     // rest of what they import resolves as the forks' does: React, from its own install, is a copy of
     // its own)
     alias: {
+      // Run the native connector and its generated forks on the app's older peer, including hooks and JSX.
+      ...(testPreact10 ? { preact: 'preact10' } : {}),
       '@mui/material': fileURLToPath(new URL('../../../theming/ui-mui/node_modules/@mui/material', import.meta.url)),
       '@mui/icons-material': fileURLToPath(new URL('../../../theming/ui-mui/node_modules/@mui/icons-material', import.meta.url)),
       // the Angular hosts write-forks.ts compiles (types: tests-render/angular-hosts.d.ts)
       '#angular-hosts': fileURLToPath(new URL('./tests-render/.forks/angular/out/hosts.js', import.meta.url)),
     },
     // the linked connectors have their own copies otherwise, Angular's at another version
-    dedupe: ['react', 'react-dom', 'preact', 'vue', '@angular/core', '@angular/common', '@angular/compiler', '@angular/platform-browser'],
+    dedupe: ['react', 'react-dom', 'preact', 'preact10', 'vue', '@angular/core', '@angular/common', '@angular/compiler', '@angular/platform-browser'],
   },
   // what the MUI checks load, bundled before the tests start: found mid-run, Vite reloads the page
   // with a second copy of React, and the stock side's hooks fail

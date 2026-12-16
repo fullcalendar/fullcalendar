@@ -65,6 +65,13 @@ Forked themes don't pick up stock theme changes automatically; see [Upgrading a 
 
 - FIX: Strict Mode, in development: dragging the handle between two resource columns in a Resource Timeline resized them by the first movement only
 
+### Preact
+
+- FEATURE: `@fullcalendar/preact` and `@fullcalendar/preact-scheduler` now support Preact 11 alongside Preact 10 (`preact` peer dependency `^10.29.0 || ^11.0.0`)
+- INTERNAL: Vanilla JS, Angular (via Vanilla JS), Vue 3, and Web Component now use Preact 11
+  - For custom views and content in Vanilla JS, import virtual DOM helpers from `fullcalendar/preact` so they match the calendar's version
+  - Replace `Component.base` with a DOM ref, and use TypeScript 5.1+ for Preact TSX ([Preact 11 upgrade guide](https://preactjs.com/guide/v11/upgrade-guide/))
+
 ### Vue
 
 - FIX: A slot now replaces a content option of the same name instead of rendering alongside it (without calling the option), and takes precedence even when the option returns a Vue node (`h()`). This covers stock theme options (such as `#dayHeaderContent` over `dayHeaderContent`) and per-item content (such as `#resourceColumnHeaderContent` over a resource column's `headerContent`)

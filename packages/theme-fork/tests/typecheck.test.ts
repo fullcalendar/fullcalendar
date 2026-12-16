@@ -32,6 +32,18 @@ describe('generated forks type-check', () => {
     }
   }
 
+  it('Preact 10, including the scheduler, TypeScript', () => {
+    const dir = join(rootDir, 'preact10-scheduler-ts')
+    rmSync(dir, { recursive: true, force: true })
+    const files = writeApp(dir, 'preact', true, true)
+    const preact10 = join(import.meta.dirname, '../node_modules/preact10')
+    expect(check(files, 'preact', true, {
+      react: [join(preact10, 'compat')],
+      preact: [preact10],
+      'preact/*': [join(preact10, '*')],
+    })).toEqual([])
+  })
+
   // as `npm create vite -- --template vanilla-ts` sets one up: no React types anywhere. The published
   // declarations name preact/compat's `ReactNode`, so content options keep their types
   for (const scheduler of [true, false]) {
@@ -119,7 +131,7 @@ function check(
   // Only for `pnpm dev`, whose declarations (.tsout) import content types from 'react': this resolves
   // them as a release build's do, to preact/compat. Without it, every content option's callback loses
   // its types. The published declarations don't import 'react', so it changes nothing there
-  paths = framework === 'react' ? undefined : { react: [preactCompatTypes] },
+  paths: ts.CompilerOptions['paths'] = framework === 'react' ? undefined : { react: [preactCompatTypes] },
 ): string[] {
   return typeCheck(files, typescript, rootDir, {
     jsxImportSource: framework === 'preact' ? 'preact' : undefined,
