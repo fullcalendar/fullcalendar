@@ -1,4 +1,5 @@
 import { buildLocale, RawLocaleInfo, organizeRawLocales, LocaleSingularArg } from '../datelib/locale'
+import { isMaybeArraysEqual } from '../util/array'
 import { memoize, memoizeObjArg } from '../util/memoize'
 import { Action } from './Action'
 import { buildBuildPluginHooks } from '../plugin-system'
@@ -439,6 +440,12 @@ export class CalendarDataManager {
       optionOverrides,
       dynamicOptionOverrides,
     )
+    // Locale defaults are needed before the option comparators run. Reuse the array here
+    // too, so an inline [enLocale] doesn't rebuild the date environment and fire datesSet.
+    let currentRefined = this.currentCalendarOptionsRefined
+    if (isMaybeArraysEqual(locales, currentRefined.locales)) {
+      locales = currentRefined.locales
+    }
     let availableLocaleData = this.organizeRawLocales(locales)
     let availableRawLocales = availableLocaleData.map
     let localeDefaults = this.buildLocale(locale || availableLocaleData.defaultCode, availableRawLocales).options
@@ -466,7 +473,6 @@ export class CalendarDataManager {
 
     let refined: Partial<CalendarOptionsRefined> = {}
     let currentRaw = this.currentCalendarOptionsInput
-    let currentRefined = this.currentCalendarOptionsRefined
     let anyChanges = false
 
     for (let optionName in raw) {

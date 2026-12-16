@@ -2582,6 +2582,7 @@ export const COMPLEX_OPTION_COMPARATORS: {
   footerToolbar: isMaybePropsEqualShallow,
   buttons: isMaybePropsEqualDepth1,
   toolbarElements: isMaybePropsEqualShallow, // an equal-but-new value, like `{ search: true }` from a React rerender
+  locales: isMaybeArraysEqual,
   plugins: isMaybeArraysEqual,
   events: isMaybeArraysEqual,
   eventSources: isMaybeArraysEqual,
