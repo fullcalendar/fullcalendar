@@ -3,6 +3,8 @@ import { Calendar, CalendarOptions } from 'fullcalendar'
 import { strictModeFactor } from 'fullcalendar/protected-api'
 import classicThemePlugin from 'fullcalendar/themes/classic'
 import dayGridPlugin from 'fullcalendar/daygrid'
+import enLocale from 'fullcalendar/locales/en'
+import frLocale from 'fullcalendar/locales/fr'
 import { createCalendarElement, initCalendar } from '../lib/calendar'
 import { waitForSettle } from '../lib/settle'
 import testPlugin from '../lib/test-plugin'
@@ -59,6 +61,9 @@ describe('datesSet', () => {
       ['a non-date option changes', () => ({ weekNumbers: false }), () => ({ weekNumbers: true })],
       ['an object option is rebuilt equal', () => ({ headerToolbar: { left: 'today' } })],
       ['the plugins are rebuilt equal', () => ({ plugins: [dayGridPlugin, classicThemePlugin, testPlugin] })],
+      // https://github.com/fullcalendar/fullcalendar/issues/7701
+      ['locales is rebuilt with the same entries', () => ({ locales: [enLocale, frLocale] })],
+      ['the first locale changes', () => ({ locales: [enLocale, frLocale] }), () => ({ locales: [frLocale, enLocale] }), 1],
       // https://github.com/fullcalendar/fullcalendar/issues/7069
       ['validRange is rebuilt equal, with strings', () => ({ validRange: { start: '2020-06-10' } })],
       ['validRange is rebuilt equal, with Dates', () => ({ validRange: { start: new Date('2020-06-10T00:00:00Z') } })],

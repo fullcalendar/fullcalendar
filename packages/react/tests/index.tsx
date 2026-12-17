@@ -5,10 +5,11 @@ import { render } from '@testing-library/react'
 /*
 Only works on build dist code!
 */
-import FullCalendar, { sliceEvents } from '../dist/index'
+import FullCalendar, { sliceEvents, useCalendarController } from '../dist/index'
 import classicThemePlugin from '../dist/themes/classic'
 import dayGridPlugin from '../dist/daygrid'
 import listPlugin from '../dist/list'
+import enLocale from '../dist/locales/en'
 import { anyElsIntersect } from './utils'
 import type { DateComponent } from '../dist/.tsout/protected-api'
 
@@ -31,6 +32,16 @@ const DEFAULT_OPTIONS = {
     return (day === 0 || day === 6) ? TEST_WEEKEND_CLASS : ''
   },
 }
+
+it('should accept the id prop without warning about an unknown option', () => {
+  const warn = vi.spyOn(console, 'warn')
+  try {
+    render(<FullCalendar {...DEFAULT_OPTIONS} id="app-calendar" />)
+    expect(warn).not.toHaveBeenCalledWith('FullCalendar:', 'Unknown option `id`.')
+  } finally {
+    warn.mockRestore()
+  }
+})
 
 it('should render without crashing', () => {
   let { container } = render(
@@ -200,6 +211,31 @@ it('preserves day-grid hit detection when Strict Mode replays mount lifecycles',
     unmount?.()
     vi.unstubAllGlobals()
   }
+})
+
+// https://github.com/fullcalendar/fullcalendar/issues/7701
+it('accepts an inline locales array with useCalendarController and updates changed entries', () => {
+  const customEnglish = { ...enLocale, todayText: 'Go to today' }
+  let renders = 0
+
+  function TestApp({ custom }: { custom: boolean }) {
+    const controller = useCalendarController()
+    if (++renders > 10) {
+      throw new Error('Rebuilding locales triggered a controller render loop')
+    }
+    return (
+      <FullCalendar
+        {...DEFAULT_OPTIONS}
+        controller={controller}
+        locales={[custom ? customEnglish : enLocale]}
+      />
+    )
+  }
+
+  const { getByText, rerender } = render(<TestApp custom={false} />)
+  expect(getByText('Today')).toBeTruthy()
+  rerender(<TestApp custom />)
+  expect(getByText('Go to today')).toBeTruthy()
 })
 
 // https://github.com/fullcalendar/fullcalendar-react/issues/185

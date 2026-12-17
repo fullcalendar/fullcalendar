@@ -418,9 +418,12 @@ function buildGlobalSplitOptions(pkgBundleStruct: PkgBundleStruct): IifeSplitOpt
     primaryGlobal: globalConfig.primaryGlobal || '',
     secondaryProps,
     sharedProp: globalConfig.sharedProp || '',
+    // `id` is a resolved file path, not an import string
     unshared(id) {
-      // includes the built @fullcalendar/preact locale files duplicated in single-locale and locales-all
-      return /\/locales\/[\w-]+\.js$/.test(id)
+      // The built locale files, each duplicated in its own global file and in locales-all:
+      //   preact/dist/locales/fr.js
+      //   vanilla/dist/locales/fr/index.js (a directory, shared with the IIFE global.js)
+      return /\/locales\/[\w-]+(\/index)?\.js$/.test(id)
     },
     // debugDir,
     // skipRequireGlobals: true,

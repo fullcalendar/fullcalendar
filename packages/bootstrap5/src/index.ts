@@ -118,7 +118,8 @@ const continuationArrowClass = 'mx-1 border-y-[5px] border-y-transparent opacity
 export default {
   name: 'theme-bootstrap5',
   optionDefaults: {
-    className: "fc-theme-bootstrap5 gap-5 root-reset",
+    scopeClass: 'root-reset',
+    className: 'gap-5',
     viewClass: (info) => {
       const hasBorderTop = info.options.headerToolbar || !info.borderlessTop
       const hasBorderBottom = info.options.footerToolbar || !info.borderlessBottom
@@ -134,15 +135,17 @@ export default {
     /* Toolbar
     --------------------------------------------------------------------------------------------- */
 
+    toolbarLayout: 'wrap',
+
     toolbarClass: (info) => joinClassNames(
-      'flex flex-row flex-wrap items-center justify-between gap-3',
+      info.layout !== 'none' && 'gap-3',
       info.borderlessX && 'px-3',
     ),
-    toolbarSectionClass: "shrink-0 flex flex-row items-center gap-3",
+    toolbarSectionClass: (info) => info.layout !== 'none' && 'gap-3',
     toolbarTitleClass: "text-2xl font-bold",
     buttonGroupClass: "btn-group",
     buttonClass: (info) => joinClassNames(
-      'btn btn-primary print:border-black print:bg-white print:text-black',
+      'btn btn-primary whitespace-nowrap print:border-black print:bg-white print:text-black',
       info.isSelected && 'active',
     ),
     buttons: {
@@ -166,7 +169,6 @@ export default {
     eventColor: "var(--bs-primary)",
     eventContrastColor: "var(--bs-white)",
     eventClass: (info) => joinClassNames(
-      info.isDragging && 'root-reset',
       info.event.url && 'link-reset',
       info.isSelected
         ? joinClassNames(
@@ -205,8 +207,14 @@ export default {
       outlineOffsetClass,
     ),
     blockEventInnerClass: "text-(--fc-event-contrast-color) print:text-black",
-    blockEventTimeClass: "whitespace-nowrap overflow-hidden shrink-1",
-    blockEventTitleClass: "whitespace-nowrap overflow-hidden shrink-100",
+    blockEventTimeClass: (info) => joinClassNames(
+      'whitespace-nowrap overflow-hidden',
+      info.isShort ? 'order-1 shrink-100' : 'shrink-1', // one line: second, shrinks first. Otherwise shrinks second
+    ),
+    blockEventTitleClass: (info) => joinClassNames(
+      'whitespace-nowrap overflow-hidden',
+      info.isShort ? 'shrink-1' : 'shrink-100', // one line: first, shrinks second. Otherwise shrinks first
+    ),
 
     /* Row Event
     --------------------------------------------------------------------------------------------- */
@@ -325,7 +333,7 @@ export default {
     /* Popover
     --------------------------------------------------------------------------------------------- */
 
-    popoverClass: "popover [--fc-popover-z:var(--bs-popover-zindex)] m-1 bg-body text-body min-w-55 root-reset",
+    popoverClass: 'popover m-1 bg-body text-body min-w-55',
     popoverCloseClass: `group absolute top-3 end-2 ${outlineWidthFocusClass} ${primaryOutlineColorClass} button-reset bi bi-x-lg`,
 
     /* Lane
@@ -450,6 +458,8 @@ export default {
       ------------------------------------------------------------------------------------------- */
 
       allDayHeaderClass: 'items-center justify-end',
+      // Classic's all-day row (36px empty). Bootstrap's events are taller than Classic's, so a row with
+      // one all-day event grows 3px. Accepted
       allDayHeaderInnerClass: (info) => joinClassNames(
         'mx-1 my-2 text-end',
         info.isNarrow ? xxsTextClass : 'text-sm',

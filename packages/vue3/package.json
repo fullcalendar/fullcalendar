@@ -1,6 +1,6 @@
 {
   "name": "@fullcalendar/vue3",
-  "version": "7.1.5",
+  "version": "7.2.0",
   "title": "FullCalendar Vue 3 Component",
   "description": "The official Vue 3 component for FullCalendar",
   "keywords": [
@@ -18,9 +18,9 @@
     "url": "https://github.com/fullcalendar/fullcalendar-vue.git"
   },
   "dependencies": {
-    "@full-ui/headless-calendar": "workspace:7.1.5",
-    "@fullcalendar/core": "workspace:7.1.5",
-    "preact": "^10.29.8"
+    "@full-ui/headless-calendar": "workspace:7.2.0",
+    "@fullcalendar/core": "workspace:7.2.0",
+    "preact": "^11.3.0"
   },
   "peerDependencies": {
     "vue": "^3.0.11",
@@ -28,14 +28,14 @@
   },
   "devDependencies": {
     "@fullcalendar-scripts/standard": "workspace:*",
-    "fullcalendar": "workspace:7.1.5",
+    "fullcalendar": "workspace:7.2.0",
     "@vitejs/plugin-vue": "^6.0.3",
     "@vitest/browser-playwright": "^4.0.18",
     "@vue/test-utils": "^2.4.6",
     "globby": "^13.1.2",
     "handlebars": "^4.1.2",
     "playwright": "^1.58.1",
-    "temporal-polyfill": "^1.0.7",
+    "temporal-polyfill": "^1.0.9",
     "typescript": "^5.9.3",
     "vitest": "^4.0.18",
     "vue": "^3.5.27",
@@ -50,7 +50,11 @@
     "typecheck": "tsc -p tsconfig.tests.json"
   },
   "type": "module",
+  "bin": {
+    "fullcalendar-vue3": "./bin/fork.js"
+  },
   "buildConfig": {
+    "forkBin": "vue3",
     "exports": {
       ".": {
         "format": "module"

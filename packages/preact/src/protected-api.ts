@@ -201,6 +201,7 @@ export { CalendarMediaRoot, computeRootClassName } from './calendar-root'
 export { RenderId } from './content-inject/RenderId'
 
 export { ContentContainer, generateClassName } from './content-inject/ContentContainer'
+export { hasCustomRenderingHandler } from './content-inject/ContentInjector'
 export type { CustomRendering } from './content-inject/CustomRenderingStore'
 export { CustomRenderingStore } from './content-inject/CustomRenderingStore'
 

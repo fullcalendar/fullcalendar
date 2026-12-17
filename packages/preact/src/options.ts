@@ -48,8 +48,10 @@ import {
   ButtonInfo,
   ButtonGroupInfo,
   ToolbarElementInput,
+  ToolbarElementInfo,
   ToolbarSectionInfo,
   ToolbarInfo,
+  ToolbarLayout,
   ButtonDisplay,
   DayHeaderInfo,
   DayHeaderDividerInfo,
@@ -123,13 +125,22 @@ export const BASE_OPTION_REFINERS = {
   >,
 
   /**
-   * Custom toolbar elements keyed by name, each a content injection input. Reference the names in
+   * Custom toolbar elements keyed by name, each a content injection input receiving
+   * `ToolbarElementInfo`, or `true` to have `toolbarElementContent` draw it. Reference the names in
    * `headerToolbar` or `footerToolbar` alongside buttons and `title`.
    * @see https://fullcalendar.io/docs/toolbarElements
    */
   toolbarElements: identity as Identity<{
     [elementName: string]: ToolbarElementInput
   }>,
+
+  /**
+   * The content of every custom toolbar element declared in `toolbarElements`, receiving
+   * `ToolbarElementInfo`, so one generator, Vue slot or Angular template can draw them all by the
+   * element's `name`. An element's own content wins over it, and can return `true` to fall back to it.
+   * @see https://fullcalendar.io/docs/toolbarElementContent
+   */
+  toolbarElementContent: identity as Identity<ContentGenerator<ToolbarElementInfo>>,
 
   /**
    * Text for the toolbar's `prev` button. Defined by the locale; only visible when the button
@@ -245,6 +256,16 @@ export const BASE_OPTION_REFINERS = {
   buttonClass: refineClassNameGenerator as Identity<ClassNameGenerator<ButtonInfo>>,
 
   /**
+   * The icon of every toolbar button that shows one, receiving `ButtonInfo`, so one generator, Vue
+   * slot or Angular template can draw them all by the button's `name`. A button's own `iconContent`
+   * or `iconClass` wins over it, and its `iconContent` can return `true` to fall back to it. Doesn't
+   * decide which buttons show an icon: with `buttonDisplay: 'auto'`, only a button's own icon does,
+   * so set `display: 'icon'` on the buttons this draws.
+   * @see https://fullcalendar.io/docs/buttonIconContent
+   */
+  buttonIconContent: identity as Identity<ContentGenerator<ButtonInfo>>,
+
+  /**
    * The duration assumed for all-day events that have no `end`. The event's actual `end` stays unset
    * unless `forceEventDuration` is `true`.
    * @see https://fullcalendar.io/docs/defaultAllDayEventDuration
@@ -325,6 +346,15 @@ export const BASE_OPTION_REFINERS = {
    * @see https://fullcalendar.io/docs/footerToolbar
    */
   footerToolbar: identity as Identity<ToolbarInput | false>,
+
+  /**
+   * How the header and footer toolbars arrange their sections. `'wrap'` lays them out in a row,
+   * spaced apart, wrapping onto a new line when they don't fit; the stock themes set it. `'none'`, the
+   * default, adds no layout, so `toolbarClass` and `toolbarSectionClass` arrange them, breakpoints
+   * included. Class generators for the toolbar and its sections receive it as `layout`.
+   * @see https://fullcalendar.io/docs/toolbarLayout
+   */
+  toolbarLayout: String as Identity<ToolbarLayout>,
 
   /**
    * Whether events without an `end` get one assigned, computed from `defaultTimedEventDuration` or
@@ -700,6 +730,7 @@ export const BASE_OPTION_REFINERS = {
    * The calendar's color scheme, such as `'light'` or `'dark'`, applied to its root element,
    * popovers, and drag mirrors as a `data-color-scheme` attribute. If unset, the scheme is inherited
    * from an ancestor's `data-color-scheme` attribute.
+   * For the Web Component, set `data-color-scheme` on `<full-calendar>` or an ancestor to switch the page palette.
    * @see https://fullcalendar.io/docs/color-palettes
    */
   colorScheme: String as Identity<'light' | 'dark' | string | undefined>,
@@ -2126,6 +2157,25 @@ export const BASE_OPTION_REFINERS = {
    * @see https://fullcalendar.io/docs/single-month-header-render-hooks
    */
   singleMonthHeaderInnerClass: refineClassNameGenerator as Identity<ClassNameGenerator<SingleMonthHeaderInfo>>,
+
+  /**
+   * Class names for the view element: everything between the toolbars. A string, or a function that
+   * receives `ViewDisplayInfo` and returns one. Can differ per view, in a `views` entry.
+   * @see https://fullcalendar.io/docs/view-render-hooks
+   */
+  viewClass: refineClassNameGenerator as Identity<ClassNameGenerator<ViewDisplayInfo>>,
+
+  /**
+   * Called right after each `view` part's element is added to the DOM.
+   * @see https://fullcalendar.io/docs/view-render-hooks
+   */
+  viewDidMount: identity as Identity<DidMountHandler<ViewDisplayInfo>>,
+
+  /**
+   * Called right before each `view` part's element is removed from the DOM.
+   * @see https://fullcalendar.io/docs/view-render-hooks
+   */
+  viewWillUnmount: identity as Identity<WillUnmountHandler<ViewDisplayInfo>>,
 }
 
 type BaseOptionRefiners = typeof BASE_OPTION_REFINERS
@@ -2171,6 +2221,7 @@ export const BASE_OPTION_DEFAULTS = {
   eventOrder: 'start,-duration,allDay,title',
   eventSlicing: true,
   eventPrintLayout: 'auto',
+  toolbarLayout: 'none',
   popoverFormat: { month: 'long', day: 'numeric', year: 'numeric' },
   longPressDelay: 1000,
   eventDragMinDistance: 5, // only applies to mouse
@@ -2392,23 +2443,11 @@ export const CALENDAR_ONLY_OPTION_REFINERS = { // does not include base nor cale
   className: refineClassNameGenerator as Identity<ClassNameGenerator<CalendarDisplayInfo>>,
 
   /**
-   * Class names for the view element: everything between the toolbars. A string, or a function that
-   * receives `ViewDisplayInfo` and returns one.
-   * @see https://fullcalendar.io/docs/view-render-hooks
+   * Class names for the calendar root, its popovers, and the floating copy of a dragged event.
+   * Use a space-separated string to share styles such as CSS variables across these elements.
+   * @see https://fullcalendar.io/docs/scopeClass
    */
-  viewClass: refineClassNameGenerator as Identity<ClassNameGenerator<ViewDisplayInfo>>,
-
-  /**
-   * Called right after each `view` part's element is added to the DOM.
-   * @see https://fullcalendar.io/docs/view-render-hooks
-   */
-  viewDidMount: identity as Identity<DidMountHandler<ViewDisplayInfo>>,
-
-  /**
-   * Called right before each `view` part's element is removed from the DOM.
-   * @see https://fullcalendar.io/docs/view-render-hooks
-   */
-  viewWillUnmount: identity as Identity<WillUnmountHandler<ViewDisplayInfo>>,
+  scopeClass: refineClassName,
 
   /**
    * Per-view settings and custom view definitions, keyed by view name (such as `timeGridWeek`), view
@@ -2543,6 +2582,8 @@ export const COMPLEX_OPTION_COMPARATORS: {
   headerToolbar: isMaybePropsEqualShallow,
   footerToolbar: isMaybePropsEqualShallow,
   buttons: isMaybePropsEqualDepth1,
+  toolbarElements: isMaybePropsEqualShallow, // an equal-but-new value, like `{ search: true }` from a React rerender
+  locales: isMaybeArraysEqual,
   plugins: isMaybeArraysEqual,
   events: isMaybeArraysEqual,
   eventSources: isMaybeArraysEqual,

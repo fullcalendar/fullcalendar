@@ -80,7 +80,7 @@ function createViewHookComponent(contentGenerator: ContentGenerator<ViewContentI
           <ContentContainer
             tag="div"
             className={joinClassNames(
-              generateClassName((options as any).viewClass, renderProps),
+              generateClassName(options.viewClass, renderProps),
               // WORKAROUND for way calendar's className would get merged into view's className
               generateClassName(viewSpec.optionDefaults.class, renderProps),
               generateClassName(viewSpec.optionDefaults.className, renderProps),
@@ -90,8 +90,8 @@ function createViewHookComponent(contentGenerator: ContentGenerator<ViewContentI
             renderProps={renderProps}
             generatorName={undefined}
             customGenerator={contentGenerator}
-            didMount={options.didMount || (options as any).viewDidMount} // TODO: should call both
-            willUnmount={options.willUnmount || (options as any).viewWillUnmount} // TODO: should call both
+            didMount={options.didMount || options.viewDidMount} // TODO: should call both
+            willUnmount={options.willUnmount || options.viewWillUnmount} // TODO: should call both
           />
         )
       }}

@@ -22,7 +22,7 @@ const archivePatterns = [
   'dist/all/global.js',
   'dist/locales-all/global.js',
   'dist/skeleton.css',
-  'dist/locales/*.global.js',
+  'dist/locales/*/global.js',
   'dist/themes/*/global.js',
   'dist/themes/*/theme.css',
   'dist/themes/*/palette.css',

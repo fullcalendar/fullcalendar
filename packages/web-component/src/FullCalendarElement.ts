@@ -18,19 +18,18 @@ export class FullCalendarElement extends HTMLElement {
   }
 
   connectedCallback() {
-    this._handleOptionsStr(this.getAttribute('options'))
+    if (!this._calendar && this._options) {
+      this._renderCalendar(this._options)
+    }
   }
 
   disconnectedCallback() {
-    this._handleOptionsStr(null)
+    this._destroyCalendar()
   }
 
-  attributeChangedCallback(name: string, oldVal: string, newVal: string): void {
-    if (
-      name === 'options' &&
-      this._calendar // initial render happened
-    ) {
-      this._handleOptionsStr(newVal)
+  attributeChangedCallback(name: string, oldVal: string | null, newVal: string | null): void {
+    if (name === 'options') {
+      this.options = newVal ? JSON.parse(newVal) : null
     }
   }
 
@@ -39,44 +38,54 @@ export class FullCalendarElement extends HTMLElement {
   }
 
   set options(options: CalendarOptions | null) {
-    this._handleOptions(options)
+    this._options = options
+    if (!options) {
+      this._destroyCalendar()
+    } else if (this.isConnected) {
+      this._renderCalendar(options)
+    }
   }
 
   getApi(): CalendarApi | null {
     return this._calendar
   }
 
-  _handleOptionsStr(optionsStr: string | null) {
-    this._handleOptions(optionsStr ? JSON.parse(optionsStr) : null)
+  // Keep the caller's options separate so reconnecting doesn't add the bundled plugins twice.
+  private _renderCalendar(options: CalendarOptions) {
+    if (this._forcedPlugins) {
+      options = {
+        ...options,
+        plugins: [...this._forcedPlugins, ...(options.plugins || [])],
+      }
+    }
+    if (this._calendar) {
+      this._calendar.resetOptions(options)
+    } else {
+      const calendarEl = document.createElement('div')
+      const calendar = new Calendar(calendarEl, options)
+      this.shadowRoot.appendChild(calendarEl)
+      this._calendar = calendar
+      try {
+        calendar.render()
+      } catch (error) {
+        // A render hook may already have moved the element and created a new calendar.
+        if (this._calendar === calendar) {
+          this._destroyCalendar()
+        }
+        throw error
+      }
+    }
   }
 
-  _handleOptions(options: CalendarOptions | null): void {
-    if (options) {
-      if (this._forcedPlugins) {
-        options = {
-          ...options,
-          plugins: [
-            ...this._forcedPlugins,
-            ...(options.plugins || []),
-          ],
-        }
-      }
-      if (this._calendar) {
-        this._calendar.resetOptions(options)
-      } else {
-        const calendarEl = document.createElement('div')
-        this.shadowRoot.appendChild(calendarEl)
-        const calendar = new Calendar(calendarEl, options)
-        calendar.render()
-        this._calendar = calendar
-      }
-      this._options = options
-    } else {
-      if (this._calendar) {
-        this._calendar.destroy()
+  private _destroyCalendar() {
+    const calendar = this._calendar
+    if (calendar) {
+      try {
+        calendar.destroy()
+      } finally {
         this._calendar = null
+        calendar.el.remove()
       }
-      this._options = null
     }
   }
 

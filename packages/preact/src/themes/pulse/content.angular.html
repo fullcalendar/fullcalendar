@@ -1,0 +1,107 @@
+<!--
+Pulse's content markup for the Angular forks that @fullcalendar/theme-fork writes: the JSX of
+index.tsx's *Content options and SVG icons, as <ng-template>s. Keep it rendering the same DOM as
+the JSX, which theme-fork's render test checks. Its markup reads the declarations in content.vue's
+script, which join index.tsx's after the theme's options and become the component's members. See
+standard/packages/theme-fork/src/core/fragment.ts.
+-->
+
+<ng-template #themeButtonIcon let-arg>
+  @if (arg.name === 'prev' || arg.name === 'next') {
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      [class]="joinClassNames(
+        secondaryButtonIconClass,
+        arg.name === 'prev'
+          ? 'rotate-90 [[dir=rtl]_&]:-rotate-90'
+          : '-rotate-90 [[dir=rtl]_&]:rotate-90'
+      )"
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <polyline points="6 9 12 15 18 9" />
+    </svg>
+  } @else if (arg.name === 'prevYear' || arg.name === 'nextYear') {
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      [class]="joinClassNames(
+        secondaryButtonIconClass,
+        arg.name === 'prevYear'
+          ? '[[dir=rtl]_&]:rotate-180'
+          : 'rotate-180 [[dir=rtl]_&]:rotate-0'
+      )"
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <polyline points="11 17 6 12 11 7" />
+      <polyline points="18 17 13 12 18 7" />
+    </svg>
+  }
+</ng-template>
+
+<ng-template #themeDayHeader let-arg>
+  @if (arg.inPopover || !arg.dayNumberText || !arg.isToday) {
+    <ng-container>{{ arg.text }}</ng-container>
+  } @else {
+    @for (textPart of arg.textParts; track $index) {
+      <span [class]="getDayHeaderPartClass(arg, textPart)">{{ textPart.value }}</span>
+    }
+  }
+</ng-template>
+
+<ng-template #themeDayCellTop let-arg>
+  @if (!arg.isToday) {
+    <ng-container>{{ arg.text }}</ng-container>
+  } @else {
+    @for (textPart of arg.textParts; track $index) {
+      <span [class]="getDayCellTopPartClass(arg, textPart)">{{ textPart.value }}</span>
+    }
+  }
+</ng-template>
+
+<ng-template #themePopoverClose>
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    [class]="popoverCloseIconClass"
+    width="20"
+    height="20"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    <line x1="18" y1="6" x2="6" y2="18" />
+    <line x1="6" y1="6" x2="18" y2="18" />
+  </svg>
+</ng-template>
+
+<ng-template #themeResourceExpander let-arg>
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    [class]="getExpanderIconClass(arg)"
+    width="20"
+    height="20"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    <polyline points="6 9 12 15 18 9" />
+  </svg>
+</ng-template>

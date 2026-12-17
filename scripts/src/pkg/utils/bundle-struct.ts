@@ -66,6 +66,7 @@ export interface PkgJsonBuildConfig {
   importRemaps?: Record<string, string>
   themeName?: string
   disableWatch?: boolean
+  forkBin?: string // the framework whose fork CLI to copy in as the package's `bin` (fork-bin.ts)
 }
 
 export type EntryConfigMap = { [entryGlob: string]: EntryConfig }

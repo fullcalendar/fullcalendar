@@ -10,6 +10,7 @@
     "build": {
       "dependsOn": ["^build"],
       "inputs": [
+        "./README.md",
         "./*.{ts,js,cjs,json}",
         "./{src,scripts,config}/**"
       ],
@@ -25,6 +26,132 @@
     },
     "clean": {
       "cache": false
+    },
+    "@fullcalendar/theme-fork#build": {
+      "dependsOn": [],
+      "inputs": [
+        "./*.{ts,js,cjs,json}",
+        "./README.md",
+        "./{src,scripts}/**",
+        "../preact/src/themes/**",
+        "../../scripts/src/pkg/utils/class-name.ts",
+        "../../../theming/ui-mui/src/**",
+        "../../package.json",
+        "../../LICENSE.md"
+      ],
+      "outputs": ["./dist/**", "./bin/**"]
+    },
+    "@fullcalendar/theme-fork#test": {
+      "dependsOn": ["^build", "build"]
+    },
+    "@fullcalendar/react#build": {
+      "dependsOn": ["^build", "@fullcalendar/theme-fork#build"],
+      "inputs": [
+        "./README.md",
+        "../../skills/**",
+        "../../scripts/src/pkg/skills.ts",
+        "./*.{ts,js,cjs,json}",
+        "./{src,scripts,config}/**"
+      ],
+      "outputs": [
+        "./dist/**",
+        "!./dist/.tsout",
+        "!./dist/tsconfig.tsbuildinfo",
+        "./tests/dist/**"
+      ]
+    },
+    "@fullcalendar/preact#build": {
+      "dependsOn": ["^build", "@fullcalendar/theme-fork#build"],
+      "inputs": [
+        "./README.md",
+        "../../skills/**",
+        "../../scripts/src/pkg/skills.ts",
+        "./*.{ts,js,cjs,json}",
+        "./{src,scripts,config}/**"
+      ],
+      "outputs": [
+        "./dist/**",
+        "!./dist/.tsout",
+        "!./dist/tsconfig.tsbuildinfo",
+        "./tests/dist/**"
+      ]
+    },
+    "@fullcalendar/mui#build": {
+      "dependsOn": ["^build", "@fullcalendar/theme-fork#build"],
+      "inputs": [
+        "./README.md",
+        "./*.{ts,js,cjs,json}",
+        "./{src,scripts,config}/**"
+      ],
+      "outputs": [
+        "./dist/**",
+        "!./dist/.tsout",
+        "!./dist/tsconfig.tsbuildinfo"
+      ]
+    },
+    "@fullcalendar/vue3#build": {
+      "dependsOn": ["^build", "@fullcalendar/theme-fork#build"],
+      "inputs": [
+        "./README.md",
+        "../../skills/**",
+        "../../scripts/src/pkg/skills.ts",
+        "./*.{ts,js,cjs,json}",
+        "./{src,scripts,config}/**"
+      ],
+      "outputs": [
+        "./dist/**",
+        "!./dist/.tsout",
+        "!./dist/tsconfig.tsbuildinfo",
+        "./tests/dist/**"
+      ]
+    },
+    "@fullcalendar/angular#build": {
+      "dependsOn": ["^build", "@fullcalendar/theme-fork#build"],
+      "inputs": [
+        "./README.md",
+        "../../skills/**",
+        "../../scripts/src/pkg/skills.ts",
+        "./*.{ts,js,cjs,json}",
+        "./{lib,src,scripts,config}/**"
+      ],
+      "outputs": [
+        "./dist/**",
+        "!./dist/.tsout",
+        "!./dist/tsconfig.tsbuildinfo",
+        "./tests/dist/**"
+      ]
+    },
+    "fullcalendar#build": {
+      "dependsOn": ["^build", "@fullcalendar/theme-fork#build"],
+      "inputs": [
+        "./README.md",
+        "../../skills/**",
+        "../../scripts/src/pkg/skills.ts",
+        "./*.{ts,js,cjs,json}",
+        "./{src,scripts,config}/**"
+      ],
+      "outputs": [
+        "./dist/**",
+        "!./dist/.tsout",
+        "!./dist/tsconfig.tsbuildinfo",
+        "./tests/dist/**"
+      ]
+    },
+    "@fullcalendar/web-component#build": {
+      "dependsOn": ["^build", "@fullcalendar/theme-fork#build"],
+      "inputs": [
+        "./README.md",
+        "../../skills/**",
+        "../../scripts/src/pkg/skills.ts",
+        "./*.{ts,js,cjs,json}",
+        "./{src,scripts,config}/**"
+      ],
+      "outputs": [
+        "./dist/**",
+        "!./dist/.tsout",
+        "!./dist/tsconfig.tsbuildinfo",
+        "./tests/dist/**"
+      ]
     }
   }
 }

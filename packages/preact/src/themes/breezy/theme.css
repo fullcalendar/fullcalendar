@@ -237,16 +237,8 @@
   margin-left: -4px
 }
 
-.block {
-  display: block
-}
-
 .flex {
   display: flex
-}
-
-.grid {
-  display: grid
 }
 
 .hidden {
@@ -388,10 +380,6 @@
 
 .flex-row {
   flex-direction: row
-}
-
-.flex-wrap {
-  flex-wrap: wrap
 }
 
 .items-center {
@@ -669,10 +657,6 @@
   padding: 8px
 }
 
-.p-3 {
-  padding: 12px
-}
-
 .p-4 {
   padding: 16px
 }
@@ -771,11 +755,6 @@
   line-height: calc(1.75/1.125)
 }
 
-.text-base {
-  font-size: 16px;
-  line-height: calc(1.5/1)
-}
-
 .text-sm {
   font-size: 14px;
   line-height: calc(1.25/.875)
@@ -872,10 +851,6 @@
   box-shadow: 0 4px 6px -1px #0000001a, 0 2px 4px -2px #0000001a
 }
 
-.shadow-sm {
-  box-shadow: 0 1px 3px 0 #0000001a, 0 1px 2px -1px #0000001a
-}
-
 .shadow-xs {
   box-shadow: 0 1px 2px 0 #0000000d
 }
@@ -890,11 +865,6 @@
 
 .ring-\(--fc-breezy-background\) {
   --fc-breezy-ring-color: var(--fc-breezy-background)
-}
-
-.outline {
-  outline-style: solid;
-  outline-width: 1px
 }
 
 .outline-2 {
@@ -920,11 +890,6 @@
 
 .\[background\:linear-gradient\(var\(--fc-breezy-strong\)\,var\(--fc-breezy-strong\)\)_var\(--fc-breezy-background\)\] {
   background: linear-gradient(var(--fc-breezy-strong), var(--fc-breezy-strong))var(--fc-breezy-background)
-}
-
-.not-last\:border-b:not(:last-child) {
-  border-bottom-style: var(--fc-breezy-border-style);
-  border-bottom-width: 1px
 }
 
 @media (hover:hover) {

@@ -49,6 +49,8 @@ export class FullCalendarComponent implements AfterViewInit, DoCheck, AfterConte
   Templates
   */
   @ContentChild('allDayHeaderContent', { static: true }) allDayHeaderContent?: CalendarTemplateRef<'allDayHeaderContent'>;
+  @ContentChild('backgroundEventContent', { static: true }) backgroundEventContent?: CalendarTemplateRef<'backgroundEventContent'>;
+  @ContentChild('buttonIconContent', { static: true }) buttonIconContent?: CalendarTemplateRef<'buttonIconContent'>;
   @ContentChild('dayCellTopContent', { static: true }) dayCellTopContent?: CalendarTemplateRef<'dayCellTopContent'>;
   @ContentChild('dayHeaderContent', { static: true }) dayHeaderContent?: CalendarTemplateRef<'dayHeaderContent'>;
   @ContentChild('eventContent', { static: true }) eventContent?: CalendarTemplateRef<'eventContent'>;
@@ -70,6 +72,7 @@ export class FullCalendarComponent implements AfterViewInit, DoCheck, AfterConte
   @ContentChild('rowEventAfterContent', { static: true }) rowEventAfterContent?: CalendarTemplateRef<'rowEventAfterContent'>;
   @ContentChild('rowEventBeforeContent', { static: true }) rowEventBeforeContent?: CalendarTemplateRef<'rowEventBeforeContent'>;
   @ContentChild('slotHeaderContent', { static: true }) slotHeaderContent?: CalendarTemplateRef<'slotHeaderContent'>;
+  @ContentChild('toolbarElementContent', { static: true }) toolbarElementContent?: CalendarTemplateRef<'toolbarElementContent'>;
   @ContentChild('weekNumberHeaderContent', { static: true }) weekNumberHeaderContent?: CalendarTemplateRef<'weekNumberHeaderContent'>;
 
   private calendar: Calendar | null = null;

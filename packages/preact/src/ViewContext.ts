@@ -27,6 +27,7 @@ export interface ViewContext extends CalendarContext {
   viewSpec: ViewSpec
   viewApi: ViewImpl
   baseId: string
+  scopeClass: string
   registerInteractiveComponent: (component: DateComponent<any>, settingsInput: InteractionSettingsInput) => void
   unregisterInteractiveComponent: (component: DateComponent<any>) => void
 }
@@ -44,6 +45,7 @@ export function buildViewContext(
   emitter: Emitter<Required<CalendarListeners>>,
   calendarApi: CalendarApiImpl,
   baseId: string,
+  scopeClass: string,
   registerInteractiveComponent: (component: DateComponent<any>, settingsInput: InteractionSettingsInput) => void,
   unregisterInteractiveComponent: (component: DateComponent<any>) => void,
 ): ViewContext {
@@ -60,6 +62,7 @@ export function buildViewContext(
     viewApi,
     dateProfileGenerator,
     baseId,
+    scopeClass,
     registerInteractiveComponent,
     unregisterInteractiveComponent,
   }

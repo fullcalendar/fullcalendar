@@ -232,16 +232,8 @@
   display: contents
 }
 
-.block {
-  display: block
-}
-
 .flex {
   display: flex
-}
-
-.grid {
-  display: grid
 }
 
 .hidden {
@@ -363,10 +355,6 @@
 
 .flex-row {
   flex-direction: row
-}
-
-.flex-wrap {
-  flex-wrap: wrap
 }
 
 .items-center {
@@ -782,10 +770,6 @@
   box-shadow: 0 4px 6px -1px #0000001a, 0 2px 4px -2px #0000001a
 }
 
-.shadow-sm {
-  box-shadow: 0 1px 3px 0 #0000001a, 0 1px 2px -1px #0000001a
-}
-
 .ring {
   box-shadow: 0 0 0 1px var(--fc-pulse-ring-color, currentcolor)
 }
@@ -804,11 +788,6 @@
 
 .ring-\(--fc-pulse-background\) {
   --fc-pulse-ring-color: var(--fc-pulse-background)
-}
-
-.outline {
-  outline-style: solid;
-  outline-width: 1px
 }
 
 .outline-2 {

@@ -1,10 +1,10 @@
 {
   "private": true,
   "name": "fullcalendar-w-react",
-  "version": "7.1.5",
+  "version": "7.2.0",
   "dependencies": {
-    "@full-ui/headless-calendar": "workspace:7.1.5",
-    "@fullcalendar/core": "workspace:7.1.5",
+    "@full-ui/headless-calendar": "workspace:7.2.0",
+    "@fullcalendar/core": "workspace:7.2.0",
     "react": "^19.2.3",
     "react-dom": "^19.2.3"
   },
@@ -12,13 +12,13 @@
     "temporal-polyfill": "^1.0.7"
   },
   "devDependencies": {
-    "@fullcalendar/react": "workspace:7.1.5",
+    "@fullcalendar/react": "workspace:7.2.0",
     "@fullcalendar-scripts/standard": "workspace:*",
     "@types/react": "^19.2.9",
     "@types/react-dom": "^19.2.3",
     "globby": "^13.1.2",
     "handlebars": "^4.1.2",
-    "temporal-polyfill": "^1.0.7"
+    "temporal-polyfill": "^1.0.9"
   },
   "scripts": {
     "build": "standard-scripts pkg:build",

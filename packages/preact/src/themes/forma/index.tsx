@@ -137,8 +137,9 @@ const dayRowCommonClasses: CalendarOptions = {
 export default {
   name: 'theme-forma',
   optionDefaults: {
+    scopeClass: 'root-reset',
     className: (info) => joinClassNames(
-      'text-(--fc-forma-foreground) root-reset',
+      'text-(--fc-forma-foreground)',
       !(info.borderlessTop || info.borderlessBottom || info.borderlessX) && 'rounded-sm shadow-xs',
     ),
 
@@ -161,8 +162,11 @@ export default {
     /* Toolbar
     --------------------------------------------------------------------------------------------- */
 
+    toolbarLayout: 'wrap',
+
     toolbarClass: (info) => joinClassNames(
-      'p-3 flex flex-row flex-wrap items-center justify-between gap-3',
+      'p-3',
+      info.layout !== 'none' && 'gap-3',
       'bg-(--fc-forma-background) border-(--fc-forma-border)',
       !info.borderlessX && 'border-x',
     ),
@@ -176,11 +180,11 @@ export default {
       !info.borderlessBottom && 'border-b',
       !(info.borderlessBottom || info.borderlessX) && 'rounded-b-sm',
     ),
-    toolbarSectionClass: "shrink-0 flex flex-row items-center gap-3",
+    toolbarSectionClass: (info) => info.layout !== 'none' && 'gap-3',
     toolbarTitleClass: "text-xl",
     buttonGroupClass: "flex flex-row items-center",
     buttonClass: (info) => joinClassNames(
-      'group py-1.5 rounded-sm flex flex-row items-center text-sm button-reset',
+      'group py-1.5 rounded-sm flex flex-row items-center whitespace-nowrap text-sm button-reset',
       info.isIconOnly ? 'px-2' : 'px-3',
       info.isIconOnly
         ? mutedHoverButtonClass
@@ -222,7 +226,6 @@ export default {
     eventColor: "var(--fc-forma-event)",
     eventContrastColor: "var(--fc-forma-event-contrast)",
     eventClass: (info) => joinClassNames(
-      info.isDragging && 'root-reset',
       info.event.url && 'link-reset',
       info.isSelected
         ? joinClassNames(
@@ -262,8 +265,8 @@ export default {
       (info.isDragging && !info.isSelected) && 'opacity-75',
       outlineOffsetClass,
     ),
-    blockEventTimeClass: "whitespace-nowrap overflow-hidden shrink-1",
-    blockEventTitleClass: "whitespace-nowrap overflow-hidden shrink-100",
+    blockEventTimeClass: (info) => joinClassNames('whitespace-nowrap overflow-hidden', info.isShort ? 'order-1 shrink-100' : 'shrink-1'),
+    blockEventTitleClass: (info) => joinClassNames('whitespace-nowrap overflow-hidden', info.isShort ? 'shrink-1' : 'shrink-100'),
 
     /* Row Event
     --------------------------------------------------------------------------------------------- */
@@ -434,7 +437,7 @@ export default {
     --------------------------------------------------------------------------------------------- */
 
     popoverFormat: { day: 'numeric', weekday: 'long' },
-    popoverClass: "border border-(--fc-forma-border) bg-(--fc-forma-background) text-(--fc-forma-foreground) shadow-md min-w-55 root-reset",
+    popoverClass: 'border border-(--fc-forma-border) bg-(--fc-forma-background) text-(--fc-forma-foreground) shadow-md min-w-55',
     popoverCloseClass: `group absolute top-1 end-1 p-1 rounded-sm ${mutedHoverPressableClass} ${outlineWidthFocusClass} ${primaryOutlineColorClass} button-reset`,
     popoverCloseContent: () => dismiss(`size-5 ${mutedFgPressableGroupClass}`),
 

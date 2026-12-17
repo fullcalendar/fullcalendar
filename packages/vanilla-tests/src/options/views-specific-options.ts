@@ -1,7 +1,9 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { CalendarOptions, ViewOptions } from 'fullcalendar'
 import { initCalendar } from '../lib/calendar'
+import { DayGridModel } from '../lib/models/day-grid'
 import { ToolbarModel } from '../lib/models/toolbar'
+import { pointer } from '../lib/pointer'
 import { waitForSettle } from '../lib/settle'
 
 /*
@@ -97,6 +99,29 @@ describe('view-specific options', () => {
     ])('%s', async (_desc, views, extraOptions, expectedTitle) => {
       const titles = await getTitlesByView({ views, ...extraOptions }, ['custom'])
       expect(titles.custom).toBe(expectedTitle)
+    })
+
+    // two views alike except for an option one of them sets, with no default: switching to the other
+    // drops it
+    it('don\'t keep the options of the view switched from', async () => {
+      const dateClick = vi.fn()
+      const duration = { days: 4 }
+      const calendar = initCalendar({
+        initialView: 'withOwn',
+        initialDate: '2023-06-01',
+        views: {
+          withOwn: { type: 'dayGrid', duration, dateClick },
+          plain: { type: 'dayGrid', duration },
+        },
+      })
+      await waitForSettle()
+
+      calendar.changeView('plain')
+      await waitForSettle()
+      await pointer.click(new DayGridModel(calendar.el).pointForDate('2023-06-02'))
+      await waitForSettle()
+
+      expect(dateClick).not.toHaveBeenCalled()
     })
   })
 })

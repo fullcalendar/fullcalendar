@@ -1,4 +1,5 @@
 import { buildLocale, RawLocaleInfo, organizeRawLocales, LocaleSingularArg } from '../datelib/locale'
+import { isMaybeArraysEqual } from '../util/array'
 import { memoize, memoizeObjArg } from '../util/memoize'
 import { Action } from './Action'
 import { buildBuildPluginHooks } from '../plugin-system'
@@ -439,6 +440,12 @@ export class CalendarDataManager {
       optionOverrides,
       dynamicOptionOverrides,
     )
+    // Locale defaults are needed before the option comparators run. Reuse the array here
+    // too, so an inline [enLocale] doesn't rebuild the date environment and fire datesSet.
+    let currentRefined = this.currentCalendarOptionsRefined
+    if (isMaybeArraysEqual(locales, currentRefined.locales)) {
+      locales = currentRefined.locales
+    }
     let availableLocaleData = this.organizeRawLocales(locales)
     let availableRawLocales = availableLocaleData.map
     let localeDefaults = this.buildLocale(locale || availableLocaleData.defaultCode, availableRawLocales).options
@@ -461,12 +468,11 @@ export class CalendarDataManager {
           dynamicOptionOverrides,
         ),
         refiners,
-      )
+      ),
     )
 
     let refined: Partial<CalendarOptionsRefined> = {}
     let currentRaw = this.currentCalendarOptionsInput
-    let currentRefined = this.currentCalendarOptionsRefined
     let anyChanges = false
 
     for (let optionName in raw) {
@@ -486,7 +492,7 @@ export class CalendarDataManager {
       }
     }
 
-    if (anyChanges) {
+    if (anyChanges || hasRemovedOptions(currentRaw, raw)) {
       this.currentCalendarOptionsInput = raw
       this.currentCalendarOptionsRefined = refined as CalendarOptionsRefined
 
@@ -612,7 +618,7 @@ export class CalendarDataManager {
       }
     }
 
-    if (anyChanges) {
+    if (anyChanges || hasRemovedOptions(currentRaw, raw)) {
       this.currentViewOptionsInput = raw
       this.currentViewOptionsRefined = refined as ViewOptionsRefined
     }
@@ -622,6 +628,16 @@ export class CalendarDataManager {
       refinedOptions: this.currentViewOptionsRefined,
     }
   }
+}
+
+// Iterating the new options alone misses a removed option with no default.
+function hasRemovedOptions(previous: object, next: object): boolean {
+  for (const name in previous) {
+    if (!(name in next)) {
+      return true
+    }
+  }
+  return false
 }
 
 function buildDateEnv(

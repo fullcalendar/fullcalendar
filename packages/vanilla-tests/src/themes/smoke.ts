@@ -28,8 +28,9 @@ import { hasPart } from '../lib/parts'
 A smoke render of each non-classic theme shipped by the `fullcalendar` package: its plugin, theme.css
 and one palette. (The classic theme is what every other test renders with.)
 
-The built themes' class names are scoped per theme (ex: `fc-monarch-xYz`), so the classic CSS that
-src/lib/setup.ts loads can't style these calendars. Each theme's CSS is still injected only for its
+The built themes' class names are scoped per theme, so the classic CSS that src/lib/setup.ts loads
+can't style these calendars. The scope is `fc-monarch-xYz` in a production build and `fcm-flex` under
+`pnpm dev` (standard/scripts/src/pkg/utils/rollup-plugins-theming.ts). Each theme's CSS is still injected only for its
 own tests, so a theme can't lean on another's CSS.
 The calendar is constructed directly: initCalendar would add the classic theme plugin.
 */
@@ -79,6 +80,15 @@ function resolveColor(parentEl: HTMLElement, value: string): string {
 }
 
 /*
+Whether one of the element's classes is scoped to the theme: `fc-pulse-xYz` in a production build,
+`fcp-flex` in a development build.
+*/
+function hasThemeClass(el: HTMLElement, themeName: string): boolean {
+  const prefixes = [`fc-${themeName}-`, `fc${themeName.charAt(0)}-`]
+  return [...el.classList].some((className) => prefixes.some((prefix) => className.startsWith(prefix)))
+}
+
+/*
 The day an event element is rendered in: a dayGrid day cell, a timeGrid day lane, or a list day.
 */
 function getDayContainer(eventEl: HTMLElement): { el: HTMLElement, date: string } {
@@ -116,6 +126,11 @@ describe('themes', () => {
       expect(buttonEl.getBoundingClientRect().width).toBeGreaterThan(0)
     }
 
+    // the theme leaves the toolbar's arrangement to core
+    const toolbarStyle = getComputedStyle(queryPart(rootEl, 'toolbar')!)
+    expect(toolbarStyle.display).toBe('flex')
+    expect(toolbarStyle.flexWrap).toBe('wrap')
+
     // each event renders with a size, inside the day it's on
     const eventEls = getEventEls(rootEl)
     expect(eventEls.map(getEventIdOfEl).sort()).toEqual(['allDay', 'timed'])
@@ -140,8 +155,8 @@ describe('themes', () => {
     // and view, and the view's border has the theme's border color (defined by the palette), not classic's
     const viewEl = queryPart(rootEl, 'view')!
     for (const el of [rootEl, viewEl]) {
-      expect(el.className).toMatch(new RegExp(`\\bfc-${name}-`))
-      expect(el.className).not.toMatch(/\bfc-classic-/)
+      expect(hasThemeClass(el, name)).toBe(true)
+      expect(hasThemeClass(el, 'classic')).toBe(false)
     }
     const viewStyle = getComputedStyle(viewEl)
     expect(viewStyle.borderLeftWidth).toBe('1px')

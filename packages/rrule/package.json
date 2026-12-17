@@ -1,6 +1,6 @@
 {
   "name": "@fullcalendar/rrule",
-  "version": "7.1.5",
+  "version": "7.2.0",
   "title": "FullCalendar RRule Plugin",
   "description": "Recurring events with RRule",
   "keywords": [
@@ -8,8 +8,8 @@
   ],
   "homepage": "https://fullcalendar.io/docs/rrule-plugin",
   "dependencies": {
-    "@full-ui/headless-calendar": "workspace:7.1.5",
-    "@fullcalendar/core": "workspace:7.1.5"
+    "@full-ui/headless-calendar": "workspace:7.2.0",
+    "@fullcalendar/core": "workspace:7.2.0"
   },
   "peerDependencies": {
     "rrule": "^2.6.0",
@@ -18,7 +18,7 @@
   "devDependencies": {
     "@fullcalendar-scripts/standard": "workspace:*",
     "rrule": "^2.6.0",
-    "temporal-polyfill": "^1.0.7"
+    "temporal-polyfill": "^1.0.9"
   },
   "scripts": {
     "build": "standard-scripts pkg:build",

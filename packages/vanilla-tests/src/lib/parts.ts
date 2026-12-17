@@ -34,6 +34,7 @@ const STANDARD_PART_NAMES = [
   'popover', 'popoverClose',
   'rowEvent', 'rowEventAfter', 'rowEventBefore', 'rowEventInner', 'rowEventTime', 'rowEventTitle',
   'rowMoreLink', 'rowMoreLinkInner',
+  'scope',
   'singleMonth', 'singleMonthHeader', 'singleMonthHeaderInner',
   'slotHeader', 'slotHeaderDivider', 'slotHeaderInner', 'slotHeaderRow', 'slotLane',
   'table', 'tableBody', 'tableHeader',

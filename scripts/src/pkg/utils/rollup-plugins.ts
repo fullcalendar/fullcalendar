@@ -323,7 +323,7 @@ export function massageDtsPlugin({ mappings, debug }: MassageDtsOptions): Plugin
       // TODO: file a bug. code splitting w/ es2016 modules
       code = code.replace(/((?:} from|import) ['"])([^'"]*)(['"])/g, (whole, start, importId, end) => {
         if (
-          importId.startsWith('./') && // relative ID
+          (importId.startsWith('./') || importId.startsWith('../')) && // relative ID, ex: an entry in a subdirectory importing a chunk
           !importId.endsWith('.js')
         ) {
           return start + importId + '.js' + end

@@ -1,11 +1,11 @@
 {
   "name": "@fullcalendar/react",
-  "version": "7.1.5",
+  "version": "7.2.0",
   "title": "FullCalendar React",
   "description": "FullCalendar React package for rendering a calendar",
   "dependencies": {
-    "@full-ui/headless-calendar": "workspace:7.1.5",
-    "@fullcalendar/core": "workspace:7.1.5"
+    "@full-ui/headless-calendar": "workspace:7.2.0",
+    "@fullcalendar/core": "workspace:7.2.0"
   },
   "peerDependencies": {
     "react": "^17 || ^18 || ^19",
@@ -22,7 +22,7 @@
     "jsdom": "^27.4.0",
     "react": "^19.2.3",
     "react-dom": "^19.2.3",
-    "temporal-polyfill": "^1.0.7",
+    "temporal-polyfill": "^1.0.9",
     "typescript": "^5.9.3",
     "vitest": "^4.0.16"
   },
@@ -37,7 +37,11 @@
     "src:clean": "rm -rf src"
   },
   "type": "module",
+  "bin": {
+    "fullcalendar-react": "./bin/fork.js"
+  },
   "buildConfig": {
+    "forkBin": "react",
     "moduleConfig": {
       "cssExtract": "skeleton.css"
     },

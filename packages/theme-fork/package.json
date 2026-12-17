@@ -1,0 +1,106 @@
+{
+  "name": "@fullcalendar/theme-fork",
+  "version": "7.2.0",
+  "title": "FullCalendar Theme Fork",
+  "description": "Generates an editable copy of a FullCalendar stock theme for an app's own source",
+  "keywords": [
+    "theme",
+    "fork"
+  ],
+  "homepage": "https://fullcalendar.io",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "devDependencies": {
+    "@angular/common": "~21.1.2",
+    "@angular/compiler": "~21.1.2",
+    "@angular/compiler-cli": "~21.1.2",
+    "@angular/core": "~21.1.2",
+    "@angular/platform-browser": "~21.1.2",
+    "@babel/parser": "^7.29.0",
+    "@fullcalendar/angular": "workspace:7.2.0",
+    "@fullcalendar/angular-scheduler": "workspace:7.2.0",
+    "@fullcalendar/preact": "workspace:7.2.0",
+    "@fullcalendar/preact-scheduler": "workspace:7.2.0",
+    "@fullcalendar/react": "workspace:7.2.0",
+    "@fullcalendar/react-scheduler": "workspace:7.2.0",
+    "@fullcalendar/vue3": "workspace:7.2.0",
+    "@fullcalendar/vue3-scheduler": "workspace:7.2.0",
+    "@tailwindcss/node": "4.2.2",
+    "@tailwindcss/oxide": "4.2.2",
+    "@types/node": "^24.5.2",
+    "@types/react": "^19.2.9",
+    "@vitejs/plugin-vue": "^6.0.3",
+    "@vitest/browser-playwright": "^4.0.18",
+    "@vue/compiler-sfc": "^3.5.27",
+    "esbuild": "^0.25.12",
+    "fullcalendar": "workspace:7.2.0",
+    "fullcalendar-scheduler": "workspace:7.2.0",
+    "playwright": "^1.58.1",
+    "preact": "^11.3.0",
+    "preact10": "npm:preact@^10.29.0",
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3",
+    "rxjs": "~7.8.0",
+    "tailwindcss": "4.2.2",
+    "tslib": "^2.8.1",
+    "typescript": "^5.9.3",
+    "vitest": "^4.0.18",
+    "vue": "^3.5.27",
+    "vue-tsc": "^3.2.4"
+  },
+  "scripts": {
+    "generate": "node ./scripts/generate-templates.ts",
+    "build": "node ./scripts/build.ts",
+    "clean": "rm -rf dist bin src/templates/*.generated.ts",
+    "test": "pnpm run generate && pnpm run typecheck && vitest run",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.tests.json && tsc -p tsconfig.render.json",
+    "samples": "pnpm run generate && node ./scripts/write-samples.ts",
+    "test:render": "pnpm run generate && vitest run --config vitest.render.config.ts",
+    "test:render:preact10": "pnpm run generate && THEME_FORK_SKIP_ANGULAR=1 TEST_PREACT_10=1 vitest run --config vitest.render.config.ts tests-render/preact.test.tsx",
+    "test:render:smoke": "pnpm run generate && FORK_RENDER_SIZE=smoke vitest run --config vitest.render.config.ts && FORK_RENDER_SIZE=smoke THEME_FORK_SKIP_ANGULAR=1 TEST_PREACT_10=1 vitest run --config vitest.render.config.ts tests-render/preact.test.tsx",
+    "test:render:check": "pnpm run generate && node scripts/render-fingerprint.ts --check",
+    "test:render:verify": "bash scripts/verify-render.sh",
+    "test:render:full": "pnpm run generate && FORK_RENDER_SIZE=full vitest run --config vitest.render.config.ts",
+    "test:release": "./scripts/release-check.sh"
+  },
+  "exports": {
+    "./package.json": "./package.json",
+    ".": {
+      "types": "./dist/types/entries/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./react": {
+      "types": "./dist/types/entries/react.d.ts",
+      "default": "./dist/react.js"
+    },
+    "./preact": {
+      "types": "./dist/types/entries/preact.d.ts",
+      "default": "./dist/preact.js"
+    },
+    "./vanilla": {
+      "types": "./dist/types/entries/vanilla.d.ts",
+      "default": "./dist/vanilla.js"
+    },
+    "./vue3": {
+      "types": "./dist/types/entries/vue3.d.ts",
+      "default": "./dist/vue3.js"
+    },
+    "./angular": {
+      "types": "./dist/types/entries/angular.d.ts",
+      "default": "./dist/angular.js"
+    },
+    "./web-component": {
+      "types": "./dist/types/entries/web-component.d.ts",
+      "default": "./dist/web-component.js"
+    },
+    "./mui": {
+      "types": "./dist/types/entries/mui.d.ts",
+      "default": "./dist/mui.js"
+    }
+  },
+  "publishConfig": {
+    "directory": "./dist",
+    "linkDirectory": true
+  }
+}

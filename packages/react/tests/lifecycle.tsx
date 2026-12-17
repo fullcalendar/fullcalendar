@@ -16,6 +16,9 @@ const OPTIONS = {
   nowIndicator: true, // a second timer, on top of the calendar's own day timer
 }
 
+// Start at noon so the next minute and midnight are both more than a second away.
+const TIMER_OPTIONS = { ...OPTIONS, now: () => new Date('2024-01-15T12:00:00') }
+
 // Long-timer tracking
 // -------------------------------------------------------------------------------------------------
 // FullCalendar's now-timers wait up to a day. Counting only timers of 1s or more ignores React's
@@ -87,7 +90,7 @@ describe.each([
   }
 
   it('clears its long timers on unmount', () => {
-    const { unmount } = render(<FullCalendar {...OPTIONS} />)
+    const { unmount } = render(<FullCalendar {...TIMER_OPTIONS} />)
 
     expect(liveLongTimers.size).toBe(2) // the calendar's day timer and the now-indicator's
 
@@ -102,8 +105,8 @@ describe.each([
       return (
         <Activity mode={isShown ? 'visible' : 'hidden'}>
           <FullCalendar
-            {...OPTIONS}
-            plugins={[...OPTIONS.plugins]} // a new array each render, like an inline prop would be
+            {...TIMER_OPTIONS}
+            plugins={[...TIMER_OPTIONS.plugins]} // a new array each render, like an inline prop would be
             dayCellClass={`revision-${revision}`}
           />
         </Activity>

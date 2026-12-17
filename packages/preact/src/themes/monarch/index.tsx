@@ -49,7 +49,7 @@ const secondaryButtonIconClass = `size-5 text-(--fc-monarch-foreground) group-ho
 // tertiary
 const tertiaryClass = 'bg-(--fc-monarch-tertiary) text-(--fc-monarch-tertiary-foreground)'
 const tertiaryPressableClass = `${tertiaryClass} hover:bg-(--fc-monarch-tertiary-over) active:bg-(--fc-monarch-tertiary-down)`
-const tertiaryPressableGroupClass = `${tertiaryClass} group-hover:bg-(--fc-monarch-tertiary-over) group-active:bg-(--fc-monarch-tertiary-down) ${outlineFocusClass}`
+const tertiaryPressableGroupClass = `${tertiaryClass} group-hover:bg-(--fc-monarch-tertiary-over) group-active:bg-(--fc-monarch-tertiary-down)`
 
 // interactive neutral foregrounds
 const mutedFgPressableGroupClass = 'text-(--fc-monarch-muted-foreground) group-hover:text-(--fc-monarch-foreground) group-focus-visible:text-(--fc-monarch-foreground)'
@@ -130,7 +130,8 @@ const resourceDayHeaderClasses = {
 export default {
   name: 'theme-monarch',
   optionDefaults: {
-    className: "text-(--fc-monarch-foreground) root-reset",
+    scopeClass: 'root-reset',
+    className: 'text-(--fc-monarch-foreground)',
 
     viewClass: (info) => {
       const hasBorderTop = !info.options.headerToolbar && !info.borderlessTop
@@ -151,8 +152,11 @@ export default {
     /* Toolbar
     --------------------------------------------------------------------------------------------- */
 
+    toolbarLayout: 'wrap',
+
     toolbarClass: (info) => joinClassNames(
-      'p-4 flex flex-row flex-wrap items-center justify-between gap-3',
+      'p-4',
+      info.layout !== 'none' && 'gap-3',
       'bg-(--fc-monarch-background) border-(--fc-monarch-border)',
       !info.borderlessX && 'border-x',
     ),
@@ -165,7 +169,7 @@ export default {
       !(info.borderlessBottom || info.borderlessX) && 'rounded-b-xl',
     ),
 
-    toolbarSectionClass: "shrink-0 flex flex-row items-center gap-3",
+    toolbarSectionClass: (info) => info.layout !== 'none' && 'gap-3',
     toolbarTitleClass: "text-2xl font-bold",
 
     buttonGroupClass: (info) => joinClassNames(
@@ -173,7 +177,7 @@ export default {
       info.hasSelection && 'border border-(--fc-monarch-border)'
     ),
     buttonClass: (info) => joinClassNames(
-      'py-2.5 rounded-full flex flex-row items-center text-sm button-reset',
+      'py-2.5 rounded-full flex flex-row items-center whitespace-nowrap text-sm button-reset',
       info.isIconOnly ? 'px-2.5' : 'px-5',
       info.buttonGroup?.hasSelection && '-m-px',
       (info.isIconOnly || (info.buttonGroup?.hasSelection && !info.isSelected))
@@ -226,7 +230,6 @@ export default {
     eventColor: "var(--fc-monarch-event)",
     eventContrastColor: "var(--fc-monarch-event-contrast)",
     eventClass: (info) => joinClassNames(
-      info.isDragging && 'root-reset',
       info.event.url && 'link-reset',
       info.isSelected
         ? joinClassNames(
@@ -438,7 +441,7 @@ export default {
     --------------------------------------------------------------------------------------------- */
 
     popoverFormat: { day: 'numeric', weekday: 'short' },
-    popoverClass: "border border-(--fc-monarch-border) rounded-lg overflow-hidden m-2 bg-(--fc-monarch-popover) text-(--fc-monarch-popover-foreground) shadow-lg min-w-60 root-reset",
+    popoverClass: 'border border-(--fc-monarch-border) rounded-lg overflow-hidden m-2 bg-(--fc-monarch-popover) text-(--fc-monarch-popover-foreground) shadow-lg min-w-60',
     popoverCloseClass: `group absolute top-2 end-2 size-8 rounded-full items-center justify-center ${mutedHoverPressableClass} ${outlineWidthFocusClass} ${outlineColorClass} button-reset`,
     popoverCloseContent: () => x(`size-5 ${mutedFgPressableGroupClass}`),
 

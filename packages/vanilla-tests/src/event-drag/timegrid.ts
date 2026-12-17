@@ -64,6 +64,32 @@ describe('event dragging in timeGrid', () => {
     expect(calendar.getEventById('1')!.startStr).toBe('2014-06-11T14:15:00Z')
   })
 
+  // #6382: the drag starts in the snap cell under the pointer, not the one at the event's center
+  it('moves by the pointer\'s travel alone with snapDuration, pressed away from the event\'s center', async () => {
+    const eventDragStart = vi.fn()
+    const calendar = initCalendar({
+      ...options,
+      slotDuration: '01:00',
+      snapDuration: '00:15',
+      slotMinHeight: 48, // so each snap cell is 12px, and the presses fall in different ones
+      events: [{ id: '1', start: '2014-06-11T09:00:00', end: '2014-06-11T10:00:00' }],
+      eventDragStart,
+    })
+    await waitForSettle()
+
+    const eventEl = new TimeGridModel(calendar.el).getEventEls('1')[0]
+    const rect = eventEl.getBoundingClientRect()
+    const point = { x: rect.left + rect.width / 2, y: rect.top + rect.height * 0.1 }
+    await pointer.press(point, async () => {
+      await pointer.move({ x: point.x + 7, y: point.y })
+      await waitForSettle()
+    })
+    await waitForSettle()
+
+    expect(eventDragStart).toHaveBeenCalled()
+    expect(calendar.getEventById('1')!.startStr).toBe('2014-06-11T09:00:00Z')
+  })
+
   it('moves by the dropped day and time in RTL', async () => {
     const calendar = initCalendar({
       ...options,

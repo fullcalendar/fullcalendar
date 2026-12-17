@@ -24,9 +24,16 @@ const EVENT_SOURCE_REFINERS = { // does NOT include EVENT_UI_REFINERS
 type BuiltInEventSourceRefiners = typeof EVENT_SOURCE_REFINERS &
   typeof JSON_FEED_EVENT_SOURCE_REFINERS
 
+/*
+Named outside the augmentation below. Within it, tsc finds RawOptionsFromRefiners on the augmented module itself
+and drops the import from the .d.ts, but the bundled core types export it in a way an augmentation can't see
+*/
+type BuiltInEventSourceOptions = RawOptionsFromRefiners<BuiltInEventSourceRefiners>
+type BuiltInEventSourceOptionsRefined = RefinedOptionsFromRefiners<BuiltInEventSourceRefiners>
+
 declare module '@fullcalendar/core/protected-api' {
-  interface EventSourceOptions extends RawOptionsFromRefiners<BuiltInEventSourceRefiners> {}
-  interface EventSourceOptionsRefined extends RefinedOptionsFromRefiners<BuiltInEventSourceRefiners> {}
+  interface EventSourceOptions extends BuiltInEventSourceOptions {}
+  interface EventSourceOptionsRefined extends BuiltInEventSourceOptionsRefined {}
 }
 
 export type EventSourceInputObject =

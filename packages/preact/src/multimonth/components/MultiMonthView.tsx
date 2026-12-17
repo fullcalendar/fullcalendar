@@ -277,8 +277,8 @@ function splitDateProfileByMonth(
       currentRangeUnit: 'month',
       isRangeAllDay: true,
       dateIncrement: dateProfile.dateIncrement,
-      slotMinTime: dateProfile.slotMaxTime,
-      slotMaxTime: dateProfile.slotMinTime,
+      slotMinTime: dateProfile.slotMinTime,
+      slotMaxTime: dateProfile.slotMaxTime,
     })
 
     monthStart = monthEnd

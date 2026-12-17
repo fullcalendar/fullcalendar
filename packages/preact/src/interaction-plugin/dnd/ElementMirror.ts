@@ -28,6 +28,7 @@ export class ElementMirror {
   revertDuration: number = 0
   private releaseRevertSettle: () => void = () => {}
   colorScheme: string = ''
+  scopeClass: string = ''
 
   start(sourceEl: HTMLElement, pageX: number, pageY: number) {
     this.sourceEl = sourceEl
@@ -159,6 +160,9 @@ export class ElementMirror {
         mirrorEl.setAttribute('data-color-scheme', this.colorScheme)
       }
       mirrorEl.classList.add(classNames.borderBoxRoot)
+      if (this.scopeClass) {
+        mirrorEl.className += ' ' + this.scopeClass
+      }
 
       applyStyle(mirrorEl, {
         position: 'fixed',
