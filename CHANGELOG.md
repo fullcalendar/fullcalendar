@@ -1,4 +1,10 @@
 
+## unreleased
+
+### Locale
+
+- FIX: `ar-kw`: the week started on Sunday. It now starts on Saturday, as CLDR specifies for Kuwait (#8169)
+
 ## v7.1.5
 
 ### React
