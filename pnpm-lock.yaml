@@ -263,8 +263,8 @@ importers:
         specifier: ^4.1.2
         version: 4.7.8
       preact:
-        specifier: ^10.29.8
-        version: 10.29.8
+        specifier: ^11.3.0
+        version: 11.3.0
       temporal-polyfill:
         specifier: ^1.0.9
         version: 1.0.9
@@ -400,8 +400,11 @@ importers:
         specifier: ^1.58.1
         version: 1.58.1
       preact:
-        specifier: ^10.29.8
-        version: 10.29.8
+        specifier: ^11.3.0
+        version: 11.3.0
+      preact10:
+        specifier: npm:preact@^10.29.0
+        version: preact@10.29.8
       react:
         specifier: ^19.2.3
         version: 19.2.5
@@ -440,8 +443,8 @@ importers:
         specifier: workspace:7.2.0
         version: link:../core-types/dist
       preact:
-        specifier: ^10.29.8
-        version: 10.29.8
+        specifier: ^11.3.0
+        version: 11.3.0
     devDependencies:
       '@fullcalendar-scripts/standard':
         specifier: workspace:*
@@ -478,8 +481,8 @@ importers:
         specifier: ^0.5.40
         version: 0.5.48
       preact:
-        specifier: ^10.29.8
-        version: 10.29.8
+        specifier: ^11.3.0
+        version: 11.3.0
     devDependencies:
       '@fullcalendar-scripts/standard':
         specifier: workspace:*
@@ -580,8 +583,8 @@ importers:
         specifier: workspace:7.2.0
         version: link:../core-types/dist
       preact:
-        specifier: ^10.29.8
-        version: 10.29.8
+        specifier: ^11.3.0
+        version: 11.3.0
     devDependencies:
       '@fullcalendar-scripts/standard':
         specifier: workspace:*
@@ -633,8 +636,8 @@ importers:
         specifier: workspace:7.2.0
         version: link:../core-types/dist
       preact:
-        specifier: ^10.29.8
-        version: 10.29.8
+        specifier: ^11.3.0
+        version: 11.3.0
     devDependencies:
       '@fullcalendar-scripts/standard':
         specifier: workspace:*
@@ -8639,6 +8642,14 @@ packages:
     resolution: {integrity: sha512-ej2aVZ+vZ8WO7tvlQWRM9N63A0KzF9q4mWJfDUHgYaIofWY9hu74QdnQrjoPMmZi2/nZ5gN0bJCQF49xQqx09Q==}
     peerDependencies:
       preact-render-to-string: '>=5'
+    peerDependenciesMeta:
+      preact-render-to-string:
+        optional: true
+
+  preact@11.3.0:
+    resolution: {integrity: sha512-wVrk8JgYg6prRFvdGssPI+ZDFNKc5sAlihtovQ/9ZiLYgqctQMGCzlXuPUeYuAO7WwjTPLhvsrD+xMrHZqdKfg==}
+    peerDependencies:
+      preact-render-to-string: '>=6.7.0'
     peerDependenciesMeta:
       preact-render-to-string:
         optional: true
@@ -19769,6 +19780,8 @@ snapshots:
       source-map-js: 1.2.1
 
   preact@10.29.8: {}
+
+  preact@11.3.0: {}
 
   prelude-ls@1.2.1: {}
 
