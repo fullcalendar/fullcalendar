@@ -69,4 +69,57 @@ describe('multiMonth event rendering', () => {
     expect(getVisibleEventEls(janEl).length).toBe(2)
     expect(getMoreLinkEls(janEl).map((moreLinkEl) => moreLinkEl.textContent)).toEqual(['+2 more'])
   })
+
+  // https://github.com/fullcalendar/fullcalendar/issues/7270
+  describe('with dayMaxEventRows or dayMaxEvents', () => {
+    const events = Array.from({ length: 6 }, (_, i) => ({ title: `event ${i + 1}`, start: '2024-01-15' }))
+
+    it('grows a month to show every event when false', async () => {
+      const calendar = initCalendar({
+        initialView: 'multiMonthYear',
+        initialDate: '2024-01-15',
+        multiMonthMaxColumns: 1,
+        dayMaxEventRows: false,
+        events,
+      })
+      await waitForSettle()
+
+      const [janEl, febEl] = queryParts(calendar.el, 'singleMonth')
+      const janEventEls = getVisibleEventEls(janEl)
+      expect(janEventEls.length).toBe(6)
+      expect(getMoreLinkEls(janEl).length).toBe(0)
+      expect(febEl.getBoundingClientRect().top)
+        .toBeGreaterThanOrEqual(janEventEls[janEventEls.length - 1].getBoundingClientRect().bottom)
+    })
+
+    it('limits a day to dayMaxEventRows when a number', async () => {
+      const calendar = initCalendar({
+        initialView: 'multiMonthYear',
+        initialDate: '2024-01-15',
+        multiMonthMaxColumns: 1,
+        dayMaxEventRows: 3,
+        events,
+      })
+      await waitForSettle()
+
+      const janEl = queryParts(calendar.el, 'singleMonth')[0]
+      expect(getVisibleEventEls(janEl).length).toBe(2) // the link takes a row
+      expect(getMoreLinkEls(janEl).map((moreLinkEl) => moreLinkEl.textContent)).toEqual(['+4 more'])
+    })
+
+    it('limits a day to dayMaxEvents when a number', async () => {
+      const calendar = initCalendar({
+        initialView: 'multiMonthYear',
+        initialDate: '2024-01-15',
+        multiMonthMaxColumns: 1,
+        dayMaxEvents: 3,
+        events,
+      })
+      await waitForSettle()
+
+      const janEl = queryParts(calendar.el, 'singleMonth')[0]
+      expect(getVisibleEventEls(janEl).length).toBe(3)
+      expect(getMoreLinkEls(janEl).map((moreLinkEl) => moreLinkEl.textContent)).toEqual(['+3 more'])
+    })
+  })
 })
