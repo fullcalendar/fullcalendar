@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest'
-import { initCalendar } from '../lib/calendar'
+import { createCalendarElement, initCalendar } from '../lib/calendar'
 import { TimeGridModel } from '../lib/models/time-grid'
 import { getSlotLaneEls, getVerticalScroller } from '../lib/models/slots'
-import { pointer } from '../lib/pointer'
+import { getRectCenter, pointer } from '../lib/pointer'
 import { waitForSettle } from '../lib/settle'
 
 /*
@@ -60,6 +60,72 @@ describe('event dragging auto-scroll (dragScroll)', () => {
     } else {
       expect(event.startStr).toBe(`2014-06-11T${heldSlotTime}Z`)
     }
+  })
+
+  it.each([
+    { direction: 'ltr', edge: 'left', sign: -1 },
+    { direction: 'ltr', edge: 'right', sign: 1 },
+    { direction: 'rtl', edge: 'left', sign: -1 },
+    { direction: 'rtl', edge: 'right', sign: 1 },
+  ] as const)('scrolls toward the physical $edge in $direction TimeGrid', async ({ direction, edge, sign }) => {
+    const el = createCalendarElement()
+    el.style.width = '640px'
+    el.style.margin = '18px'
+    const eventDrop = vi.fn()
+    const calendar = initCalendar({
+      ...options,
+      direction,
+      headerToolbar: false,
+      allDaySlot: false,
+      height: 340,
+      slotMinTime: '08:00:00',
+      slotMaxTime: '18:00:00',
+      scrollTime: '08:00:00',
+      events: [{ id: '1', start: '2014-06-11T10:00:00', end: '2014-06-11T11:30:00' }],
+      eventDrop,
+    }, el)
+    await waitForSettle()
+
+    const timeGrid = new TimeGridModel(calendar.el)
+    const scroller = getVerticalScroller(timeGrid.getDayLane('2014-06-11'))
+    scroller.style.overflowX = 'auto'
+    const canvas = scroller.firstElementChild as HTMLElement
+    canvas.style.minWidth = '1400px'
+    // Chromium exposes an RTL element's distance from the right as a non-positive scrollLeft.
+    scroller.scrollLeft = direction === 'rtl' ? -380 : 380
+    await waitForAnimationFrames(2)
+    const startScroll = scroller.scrollLeft
+    expect(Math.abs(startScroll)).toBe(380)
+
+    const grab = getRectCenter(timeGrid.getEventEls('1')[0].getBoundingClientRect())
+    const scrollerRect = scroller.getBoundingClientRect()
+    const hold = { x: scrollerRect[edge] - sign * 8, y: grab.y }
+    const release = { x: scrollerRect[edge] - sign * 80, y: grab.y }
+    let targetDate: string | null = null
+
+    await pointer.press(grab, async () => {
+      await pointer.move(hold)
+      await expect.poll(() => (scroller.scrollLeft - startScroll) * sign).toBeGreaterThan(90)
+      // Leave the edge while still dragging so the release hit is stable.
+      await pointer.move(release)
+      await waitForSettle()
+      const lane = Array.from(scroller.querySelectorAll('[data-date]')).find((candidate) => {
+        const rect = candidate.getBoundingClientRect()
+        return rect.left <= release.x && release.x < rect.right &&
+          rect.top <= release.y && release.y < rect.bottom
+      })
+      targetDate = lane?.getAttribute('data-date') ?? null
+    })
+    await waitForSettle()
+
+    expect(targetDate).not.toBeNull()
+    expect(eventDrop).toHaveBeenCalledOnce()
+    expect(calendar.getEventById('1')!.startStr.slice(0, 10)).toBe(targetDate)
+
+    const stoppedAt = scroller.scrollLeft
+    await pointer.move(hold)
+    await waitForAnimationFrames(8)
+    expect(scroller.scrollLeft).toBe(stoppedAt)
   })
 })
 
