@@ -314,7 +314,7 @@ export class TimeGridLayout extends BaseComponent<TimeGridLayoutProps> {
     }
 
     if (y != null) {
-      timeScroller.scrollTo({ y })
+      timeScroller?.scrollTo({ y })
     }
   }
 }
