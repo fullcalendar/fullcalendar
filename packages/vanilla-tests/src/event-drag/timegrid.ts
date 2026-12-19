@@ -64,6 +64,26 @@ describe('event dragging in timeGrid', () => {
     expect(calendar.getEventById('1')!.startStr).toBe('2014-06-11T14:15:00Z')
   })
 
+  it('moves a timed event in whole snaps spanning multiple slots', async () => {
+    const calendar = initCalendar({
+      ...options,
+      slotDuration: '00:30',
+      snapDuration: '01:00',
+      slotMinTime: '08:00',
+      slotMaxTime: '12:00',
+      scrollTime: '08:00',
+      events: [{ id: '1', start: '2014-06-11T08:00:00', end: '2014-06-11T09:00:00' }],
+    })
+    await waitForSettle()
+
+    // An 80-minute gesture rounds to 60 minutes, not 90 minutes.
+    await new TimeGridModel(calendar.el).dragEvent('1', '2014-06-11T08:15', '2014-06-11T09:35')
+
+    const event = calendar.getEventById('1')!
+    expect(event.startStr).toBe('2014-06-11T09:00:00Z')
+    expect(event.endStr).toBe('2014-06-11T10:00:00Z')
+  })
+
   // #6382: the drag starts in the snap cell under the pointer, not the one at the event's center
   it('moves by the pointer\'s travel alone with snapDuration, pressed away from the event\'s center', async () => {
     const eventDragStart = vi.fn()
