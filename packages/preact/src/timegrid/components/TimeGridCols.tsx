@@ -1,4 +1,4 @@
-import { Duration, DateMarker, DateRange, addDurations, multiplyDuration, wholeDivideDurations } from '@full-ui/headless-calendar'
+import { Duration, DateMarker, DateRange, addDurations, multiplyDuration, subtractDurations, wholeDivideDurations } from '@full-ui/headless-calendar'
 import { joinClassNames } from '../../util/html'
 import { DateComponent, EventSegUiInteractionState } from '../../component/DateComponent'
 import { DateProfile } from '../../DateProfileGenerator'
@@ -108,9 +108,15 @@ export class TimeGridCols extends DateComponent<TimeGridColsProps> { // TODO: re
   }
 
   queryHit(isRtl: boolean, positionLeft: number, positionTop: number, elWidth: number): Hit | null {
-    const { dateProfile, cells, colWidth, slatHeight } = this.props
+    const { dateProfile, cells, colWidth, slatHeight, slatCnt } = this.props
     const { dateEnv, options } = this.context
-    const { snapDuration, snapsPerSlot } = this.processSlotOptions(options.slotDuration, options.snapDuration)
+    const { snapDuration, snapsPerSlot, slotsPerSnap } = this.processSlotOptions(
+      options.slotDuration,
+      options.snapDuration,
+      dateProfile.slotMinTime,
+      dateProfile.slotMaxTime,
+      slatCnt,
+    )
 
     const colCount = cells.length
     const { col, left, right } = computeColFromPosition(positionLeft, elWidth, colWidth, colCount, isRtl)
@@ -121,13 +127,22 @@ export class TimeGridCols extends DateComponent<TimeGridColsProps> { // TODO: re
     }
 
     const slatIndex = Math.floor(positionTop / slatHeight)
-    const slatTop = slatIndex * slatHeight
-    const partial = (positionTop - slatTop) / slatHeight // floating point number between 0 and 1
-    const localSnapIndex = Math.floor(partial * snapsPerSlot) // the snap # relative to start of slat
-    const snapIndex = slatIndex * snapsPerSlot + localSnapIndex
+    let snapIndex: number
+    let snapHeight: number
+    let snapTop: number
 
-    const snapHeight = slatHeight / snapsPerSlot
-    const snapTop = slatTop + localSnapIndex * snapHeight
+    if (slotsPerSnap > 1) {
+      snapIndex = Math.floor(slatIndex / slotsPerSnap)
+      snapHeight = slatHeight * slotsPerSnap
+      snapTop = snapIndex * snapHeight
+    } else {
+      const slatTop = slatIndex * slatHeight
+      const partial = (positionTop - slatTop) / slatHeight // floating point number between 0 and 1
+      const localSnapIndex = Math.floor(partial * snapsPerSlot) // the snap # relative to start of slat
+      snapIndex = slatIndex * snapsPerSlot + localSnapIndex
+      snapHeight = slatHeight / snapsPerSlot
+      snapTop = slatTop + localSnapIndex * snapHeight
+    }
 
     const time = addDurations(
       dateProfile.slotMinTime,
@@ -164,15 +179,28 @@ TimeGridCols.addPropsEquality({
 // Utils
 // -------------------------------------------------------------------------------------------------
 
-function processSlotOptions(slotDuration: Duration, snapDurationOverride: Duration | null) {
-  let snapDuration = snapDurationOverride || slotDuration
-  let snapsPerSlot = wholeDivideDurations(slotDuration, snapDuration)
+function processSlotOptions(
+  slotDuration: Duration,
+  snapDurationOverride: Duration | null,
+  slotMinTime: Duration,
+  slotMaxTime: Duration,
+  slatCnt: number,
+) {
+  const snapDuration = snapDurationOverride || slotDuration
+  const snapsPerSlot = wholeDivideDurations(slotDuration, snapDuration)
 
-  if (snapsPerSlot === null) {
-    snapDuration = slotDuration
-    snapsPerSlot = 1
-    // TODO: say warning?
+  if (snapsPerSlot !== null) {
+    return { snapDuration, snapsPerSlot, slotsPerSnap: 1 }
   }
 
-  return { snapDuration, snapsPerSlot }
+  const slotsPerSnap = wholeDivideDurations(snapDuration, slotDuration)
+  if (slotsPerSnap !== null && slotsPerSnap > 1) {
+    // The last rendered slot can extend past slotMaxTime. Check the configured span, not just the row count.
+    const snapCnt = wholeDivideDurations(subtractDurations(slotMaxTime, slotMinTime), snapDuration)
+    if (snapCnt !== null && snapCnt > 0 && snapCnt * slotsPerSnap === slatCnt) {
+      return { snapDuration, snapsPerSlot: 1, slotsPerSnap }
+    }
+  }
+
+  return { snapDuration: slotDuration, snapsPerSlot: 1, slotsPerSnap: 1 }
 }
