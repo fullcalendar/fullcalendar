@@ -122,7 +122,11 @@ function findNextLevelSegs(hierarchy: SegHierarchy, subjectLevel: number, subjec
     let entries = entriesByLevel[level]
     let entry: SegEntry
     let searchIndex = binarySearch(entries, subjectEntry.span.start, getEntrySpanEnd)
-    let lateralStart = searchIndex[0] + searchIndex[1] // if exact match (which doesn't collide), go to next one
+    let lateralStart = searchIndex[0]
+
+    while (lateralStart < entries.length && entries[lateralStart].span.end <= subjectEntry.span.start) {
+      lateralStart += 1
+    }
     let lateralEnd = lateralStart
 
     while ( // loop through entries that horizontally intersect
