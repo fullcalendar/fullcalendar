@@ -149,8 +149,13 @@ export class SegHierarchy {
 
       let trackingEntries = entriesByLevel[trackingLevel]
       let trackingEntry: SegEntry
-      let searchRes = binarySearch(trackingEntries, newEntry.span.start, getEntrySpanEnd) // find first entry after newEntry's end
-      let lateralIndex = searchRes[0] + searchRes[1] // if exact match (which doesn't collide), go to next one
+      let searchRes = binarySearch(trackingEntries, newEntry.span.start, getEntrySpanEnd)
+      let lateralIndex = searchRes[0]
+
+      // touching entries do not overlap
+      while (trackingEntries[lateralIndex] && trackingEntries[lateralIndex].span.end <= newEntry.span.start) {
+        lateralIndex += 1
+      }
 
       while ( // loop through entries that horizontally intersect
         (trackingEntry = trackingEntries[lateralIndex]) && // but not past the whole entry list
@@ -185,7 +190,7 @@ export class SegHierarchy {
     // if adding to an existing level, find where to insert
     let destLateral = -1
     if (destLevel < levelCnt && levelCoords[destLevel] === candidateCoord) {
-      destLateral = binarySearch(entriesByLevel[destLevel], newEntry.span.end, getEntrySpanEnd)[0]
+      destLateral = findEntryInsertionIndex(entriesByLevel[destLevel], newEntry)
     }
 
     return {
@@ -313,4 +318,25 @@ export function binarySearch<Item>(
   }
 
   return [startIndex, 0]
+}
+
+function findEntryInsertionIndex(entries: SegEntry[], entry: SegEntry): number {
+  let startIndex = 0
+  let endIndex = entries.length
+
+  while (startIndex < endIndex) {
+    let middleIndex = Math.floor(startIndex + (endIndex - startIndex) / 2)
+    let middleEntry = entries[middleIndex]
+
+    if (
+      middleEntry.span.end < entry.span.end ||
+      (middleEntry.span.end === entry.span.end && middleEntry.span.start <= entry.span.start)
+    ) {
+      startIndex = middleIndex + 1
+    } else {
+      endIndex = middleIndex
+    }
+  }
+
+  return startIndex
 }
