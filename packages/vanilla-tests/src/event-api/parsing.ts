@@ -103,6 +103,15 @@ describe('event parsing', () => {
       expect(parseEvent({ start: '2014-05-01', className: 'class1 class2' })!.className).toBe('class1 class2')
     })
 
+    it.each<[string, string | null | undefined]>([
+      ['null', null],
+      ['undefined', undefined],
+    ])('keeps a %s url empty', (_desc, url) => {
+      const event = parseEvent({ start: '2014-05-01', url })!
+      expect(event.url).toBe('')
+      expect(parseEvent({ start: '2014-05-01', url: '/events/1' })!.url).toBe('/events/1')
+    })
+
     it('puts unknown props in extendedProps, including _id', () => {
       const event = parseEvent({ start: '2014-05-01', _id: 'a', prop1: 'prop1val', prop2: ['a', 'b'] })!
       expect(event.extendedProps).toEqual({ _id: 'a', prop1: 'prop1val', prop2: ['a', 'b'] })
