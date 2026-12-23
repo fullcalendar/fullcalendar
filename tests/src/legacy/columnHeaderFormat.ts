@@ -131,6 +131,23 @@ describe('dayHeaderFormat', () => { // TODO: rename file
     })
   })
 
+  describe('when updated via setOption', () => {
+    it('formats day-of-week headers with dates from the current view', () => {
+      let calendar = initCalendar({
+        initialView: 'dayGridMonth',
+        initialDate: '2014-05-11',
+      })
+      calendar.setOption('dayHeaderFormat', {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+      })
+      let header = new DayGridViewWrapper(calendar).header
+      expect(header.getCellText(0)).toBe('Sun, Apr 27')
+      expect(header.getCellText(6)).toBe('Sat, May 3')
+    })
+  })
+
   describe('using custom views', () => {
     it('multi-year default only displays day-of-week', () => {
       let calendar = initCalendar({
