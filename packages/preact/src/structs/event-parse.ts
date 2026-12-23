@@ -13,11 +13,15 @@ import { identity, Identity, Dictionary, refineProps, GenericRefiners } from '..
 import { EVENT_UI_REFINERS, createEventUi, EventUiInput, EventUiRefined } from '../component-util/event-ui'
 import { EventDefIdMap, EventInstanceIdMap } from '../reducers/eventStore'
 
+function refineUrl(input: string | null | undefined): string {
+  return input == null ? '' : String(input)
+}
+
 export const EVENT_NON_DATE_REFINERS = {
   id: String,
   groupId: String,
   title: String,
-  url: String,
+  url: refineUrl,
   interactive: Boolean,
 }
 
