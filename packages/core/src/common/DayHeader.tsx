@@ -23,6 +23,7 @@ export class DayHeader extends BaseComponent<DayHeaderProps> { // TODO: rename t
   render() {
     let { context } = this
     let { dates, dateProfile, datesRepDistinctDays, renderIntro } = this.props
+    let hasExplicitDayHeaderFormat = Boolean(context.options.dayHeaderFormat)
 
     let dayHeaderFormat = this.createDayHeaderFormatter(
       context.options.dayHeaderFormat,
@@ -49,6 +50,7 @@ export class DayHeader extends BaseComponent<DayHeaderProps> { // TODO: rename t
                 <TableDowCell
                   key={date.getUTCDay()}
                   dow={date.getUTCDay()}
+                  date={hasExplicitDayHeaderFormat ? date : undefined}
                   dayHeaderFormat={dayHeaderFormat}
                 />
               )

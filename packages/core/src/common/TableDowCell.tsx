@@ -1,5 +1,5 @@
 import { getDayClassNames, DateMeta } from '../component/date-rendering.js'
-import { addDays } from '../datelib/marker.js'
+import { addDays, DateMarker } from '../datelib/marker.js'
 import { createElement } from '../preact.js'
 import { DateFormatter } from '../datelib/DateFormatter.js'
 import { BaseComponent } from '../vdom-util.js'
@@ -11,6 +11,7 @@ import { ContentContainer } from '../content-inject/ContentContainer.js'
 
 export interface TableDowCellProps {
   dow: number
+  date?: DateMarker
   dayHeaderFormat: DateFormatter
   colSpan?: number
   isSticky?: boolean // TODO: get this outta here somehow
@@ -25,7 +26,7 @@ export class TableDowCell extends BaseComponent<TableDowCellProps> {
   render() {
     let { props } = this
     let { dateEnv, theme, viewApi, options } = this.context
-    let date = addDays(new Date(259200000), props.dow) // start with Sun, 04 Jan 1970 00:00:00 GMT
+    let date = props.date || addDays(new Date(259200000), props.dow) // start with Sun, 04 Jan 1970 00:00:00 GMT
     let dateMeta: DateMeta = {
       dow: props.dow,
       isDisabled: false,
