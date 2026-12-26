@@ -40,7 +40,8 @@ export class UnselectAuto {
     let downEl = getEventTargetViaRoot(pev.origEvent) as HTMLElement
 
     this.matchesCancel = !!downEl.closest(unselectCancel)
-    this.matchesEvent = !!downEl.closest(EventDragging.SELECTOR) // interaction started on an event?
+    this.matchesEvent = EventDragging.eventPointerDowns.has(pev.origEvent) ||
+      !!downEl.closest(EventDragging.SELECTOR)
   }
 
   onDocumentPointerUp = (pev: PointerDragEvent) => {

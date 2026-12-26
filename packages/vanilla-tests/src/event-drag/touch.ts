@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
-import { initCalendar } from '../lib/calendar'
+import skeletonCss from 'fullcalendar/skeleton.css?inline'
+import { createCalendarElement, initCalendar } from '../lib/calendar'
 import { DayGridModel } from '../lib/models/day-grid'
 import { TimeGridModel } from '../lib/models/time-grid'
 import { getRectCenter, touchPointer } from '../lib/pointer'
@@ -18,6 +19,33 @@ describe('event dragging with touch', () => {
     dragScroll: false,
     longPressDelay: LONG_PRESS_DELAY,
   }
+
+  it('keeps a long-pressed event selected in a closed shadow root until an outside tap', async () => {
+    const root = createCalendarElement().attachShadow({ mode: 'closed' })
+    const style = document.createElement('style')
+    style.textContent = skeletonCss
+    const el = document.createElement('div')
+    root.append(style, el)
+    const calendar = initCalendar({
+      ...options,
+      initialView: 'dayGridMonth',
+      events: [{ id: '1', title: 'Meeting', start: '2014-06-11' }],
+      eventClass: (info) => info.isSelected ? 'selected' : '',
+    }, el)
+    await waitForSettle()
+
+    const grid = new DayGridModel(calendar.el)
+    const point = getRectCenter(grid.getEventEls('1')[0].getBoundingClientRect())
+    await touchPointer.press(point, HOLD, async () => {
+      expect(el.querySelector('.selected')).toBeTruthy()
+    })
+    await waitForSettle()
+    expect(el.querySelector('.selected')).toBeTruthy()
+
+    await touchPointer.press(grid.pointForDate('2014-06-12'), 0, async () => {})
+    await waitForSettle()
+    expect(el.querySelector('.selected')).toBeNull()
+  })
 
   it('moves an all-day event in dayGrid after a long press', async () => {
     const calendar = initCalendar({
