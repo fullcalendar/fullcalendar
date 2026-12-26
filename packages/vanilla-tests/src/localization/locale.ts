@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import esLocale from 'fullcalendar/locales/es'
 import frLocale from 'fullcalendar/locales/fr'
 import arLocale from 'fullcalendar/locales/ar'
+import itLocale from 'fullcalendar/locales/it'
 import { initCalendar } from '../lib/calendar'
 import { getLeafTexts } from '../lib/intl'
 import { getEventEls, queryPart, queryParts } from '../lib/models/events'
@@ -9,6 +10,18 @@ import { waitForSettle } from '../lib/settle'
 
 describe('locale', () => {
   const locales = [esLocale, frLocale, arLocale]
+
+  it('uses compact Italian labels for the list button and empty view', async () => {
+    const calendar = initCalendar({
+      initialView: 'listWeek',
+      headerToolbar: { start: 'listWeek' },
+      locale: itLocale,
+    })
+    await waitForSettle()
+
+    expect(queryPart(calendar.el, 'button')!.textContent).toBe('Elenco')
+    expect(queryPart(calendar.el, 'noEvents')!.textContent).toBe('Nessun evento')
+  })
 
   it('falls back to Intl formatting when the locale has no FullCalendar settings', async () => {
     const calendar = initCalendar({
