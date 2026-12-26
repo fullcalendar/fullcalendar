@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import esLocale from 'fullcalendar/locales/es'
 import frLocale from 'fullcalendar/locales/fr'
 import arLocale from 'fullcalendar/locales/ar'
+import itLocale from 'fullcalendar/locales/it'
 import { initCalendar } from '../lib/calendar'
 import { getLeafTexts } from '../lib/intl'
 import { getEventEls, queryPart, queryParts } from '../lib/models/events'
@@ -22,6 +23,18 @@ describe('locale', () => {
 
     expect(queryParts(calendar.el, 'dayHeaderInner')[0].textContent).toMatch(/^Sun\.? 21$/)
     expect(getLeafTexts(getEventEls(calendar.el, '1')[0])).toEqual(['10:00', 'Christmas'])
+  })
+
+  it('uses compact Italian labels for the list button and empty view', async () => {
+    const calendar = initCalendar({
+      initialView: 'listWeek',
+      headerToolbar: { start: 'listWeek' },
+      locale: itLocale,
+    })
+    await waitForSettle()
+
+    expect(queryPart(calendar.el, 'button')!.textContent).toBe('Elenco')
+    expect(queryPart(calendar.el, 'noEvents')!.textContent).toBe('Nessun evento')
   })
 
   it('can be set dynamically', async () => {
