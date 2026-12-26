@@ -8,6 +8,8 @@ export default {
   },
   prevText: 'Əvvəl',
   nextText: 'Sonra',
+  prevYearText: 'Əvvəlki il',
+  nextYearText: 'Növbəti il',
   todayText: 'Bu Gün',
   yearText: 'Il',
   monthText: 'Ay',
@@ -19,4 +21,6 @@ export default {
     return '+ daha çox ' + n
   },
   noEventsText: 'Göstərmək üçün hadisə yoxdur',
+  closeHint: 'Bağla',
+  eventsHint: 'Hadisələr',
 } as LocaleInput
