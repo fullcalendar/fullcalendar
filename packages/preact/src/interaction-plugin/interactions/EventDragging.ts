@@ -79,7 +79,11 @@ export class EventDragging extends Interaction { // TODO: rename to EventSelecti
     this.dragging.destroy()
   }
 
+  // The document listener cannot see the original target inside a closed shadow root.
+  static eventPointerDowns = new WeakSet<Event>()
+
   handlePointerDown = (ev: PointerDragEvent) => {
+    EventDragging.eventPointerDowns.add(ev.origEvent)
     let origTarget = ev.origEvent.target as HTMLElement
     let { component, dragging } = this
     let { mirror } = dragging
