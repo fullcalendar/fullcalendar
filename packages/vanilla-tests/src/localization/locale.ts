@@ -10,6 +10,21 @@ import { waitForSettle } from '../lib/settle'
 describe('locale', () => {
   const locales = [esLocale, frLocale, arLocale]
 
+  it('passes empty unit text to navigation hints for multi-unit views', async () => {
+    const calendar = initCalendar({
+      initialView: 'dayGrid',
+      initialDate: '2026-01-01',
+      duration: { months: 12 },
+      locale: esLocale,
+      headerToolbar: { start: 'today prev,next' },
+    })
+    await waitForSettle()
+
+    const labels = queryParts(calendar.el, 'button').map((el) => el.getAttribute('aria-label'))
+    const { today, prev, next } = calendar.getButtonState()
+    expect(labels).toEqual([today.hint, prev.hint, next.hint])
+  })
+
   it('falls back to Intl formatting when the locale has no FullCalendar settings', async () => {
     const calendar = initCalendar({
       locales,
