@@ -137,7 +137,7 @@ export class StandardEvent extends BaseComponent<StandardEventProps> {
       props.display === 'column'
         ? classNames.flexCol
         : classNames.flexRow,
-      (eventRange.def.url || isDraggable) && classNames.cursorPointer,
+      (isInteractive || isDraggable) && classNames.cursorPointer,
       classNames.internalEvent,
       props.isMirror && classNames.internalEventMirror,
       isDraggable && classNames.internalEventDraggable,

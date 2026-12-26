@@ -61,6 +61,7 @@ describe('keyboard access to events', () => {
     expect(eventEl.tagName).toBe('DIV')
     expect(eventEl.tabIndex).toBe(isButton ? 0 : -1)
     expect(eventEl.getAttribute('role')).toBe(isButton ? 'button' : null)
+    expect(getComputedStyle(eventEl).cursor === 'pointer').toBe(isButton)
   })
 
   it('tabs through interactive events only, in order', async () => {
