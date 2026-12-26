@@ -146,8 +146,8 @@ function parseSection(
                 buttonInput.hint || calendarOptions[name + 'Hint'], // todayHint/prevHint/nextHint
                 [ // ordinal arguments
                   calendarOptions[currentUnit + 'TextLong'] ||
-                    calendarOptions[currentUnit + 'Text'],
-                  currentUnit
+                    calendarOptions[currentUnit + 'Text'] || '',
+                  currentUnit,
                 ],
                 buttonText, // fallback text
               )
