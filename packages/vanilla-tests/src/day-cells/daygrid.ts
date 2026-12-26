@@ -94,6 +94,22 @@ describe('dayGrid day cells', () => {
     })
   })
 
+  it('labels the first visible day of each month when weekends are hidden', async () => {
+    const calendar = initCalendar({
+      initialView: 'dayGrid',
+      initialDate: '2026-10-01',
+      duration: { months: 3 },
+      weekends: false,
+    })
+    await waitForSettle()
+
+    expect(getMonthStartLabels(calendar.el)).toEqual([
+      ['2026-10-01', 'October 1'],
+      ['2026-11-02', 'November 2'],
+      ['2026-12-01', 'December 1'],
+    ])
+  })
+
   describe('in a multi-week dayGrid', () => {
     it('labels the month where it starts and in the first cell', async () => {
       const calendar = initCalendar({
