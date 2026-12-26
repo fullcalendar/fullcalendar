@@ -335,7 +335,7 @@ export class DateProfileGenerator { // only publicly used for isHiddenDay :(
 
     let range = this.refineRange(simpleInput)
 
-    if (range && (range.start == null || range.end == null)) {
+    if (range && (range.start == null || range.end == null || !this.trimHiddenDays(range))) {
       return null
     }
 

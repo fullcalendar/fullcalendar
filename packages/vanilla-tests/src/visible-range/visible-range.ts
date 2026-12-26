@@ -32,6 +32,18 @@ describe('visibleRange', () => {
       expect(getActiveRange(calendar)).toEqual(['2017-06-26', '2017-06-29'])
     })
 
+    it('falls back to a visible day when the entire range is hidden', async () => {
+      const calendar = initCalendar({
+        ...options,
+        initialDate: '2017-06-24',
+        weekends: false,
+        visibleRange: { start: '2017-06-24', end: '2017-06-26' },
+      })
+      await waitForSettle()
+
+      expect(getActiveRange(calendar)).toEqual(['2017-06-26', '2017-06-27'])
+    })
+
     it('can be set after init', async () => {
       const calendar = initCalendar({ initialView: 'dayGrid', initialDate: '2017-06-08' })
       await waitForSettle()
