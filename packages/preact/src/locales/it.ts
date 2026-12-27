@@ -14,10 +14,10 @@ export default {
   weekTextLong: 'Settimana',
   weekTextShort: 'Sm',
   dayText: 'Giorno',
-  listText: 'Agenda',
+  listText: 'Elenco',
   allDayText: 'Tutto\nil giorno',
   moreLinkText(n) {
     return '+altri ' + n
   },
-  noEventsText: 'Non ci sono eventi da visualizzare',
+  noEventsText: 'Nessun evento',
 } as LocaleInput
