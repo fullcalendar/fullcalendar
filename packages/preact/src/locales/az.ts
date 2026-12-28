@@ -9,7 +9,7 @@ export default {
   prevText: 'Əvvəl',
   nextText: 'Sonra',
   todayText: 'Bu Gün',
-  yearText: 'Il',
+  yearText: 'İl',
   monthText: 'Ay',
   weekTextLong: 'Həftə',
   dayText: 'Gün',
