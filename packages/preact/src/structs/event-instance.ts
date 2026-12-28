@@ -114,7 +114,7 @@ export function canonicalRangeEndMarker(range: EventInstanceRange, dateEnv: Date
   return range.instantEndMs != null ? dateEnv.timestampToMarker(range.instantEndMs) : range.end
 }
 
-function rangeHasInstants(range: EventInstanceRange): boolean {
+export function rangeHasInstants(range: EventInstanceRange): boolean {
   return range.instantStartMs != null || range.instantEndMs != null
 }
 

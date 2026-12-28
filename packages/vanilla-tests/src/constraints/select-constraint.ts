@@ -80,6 +80,30 @@ describe('selectConstraint', () => {
 
     it.each<SelectCase>([
       { desc: 'allows a selection within business hours', calendarOptions: { businessHours }, start: '2014-11-12T02:00', end: '2014-11-12T04:00', isAllowed: true },
+      {
+        desc: 'allows a selection across adjacent business hours supplied out of order',
+        calendarOptions: {
+          businessHours: [
+            { daysOfWeek: [3], startTime: '12:00', endTime: '18:00' },
+            { daysOfWeek: [3], startTime: '08:00', endTime: '12:00' },
+          ],
+        },
+        start: '2014-11-12T10:00',
+        end: '2014-11-12T13:00',
+        isAllowed: true,
+      },
+      {
+        desc: 'disallows a selection across a one-minute break in business hours',
+        calendarOptions: {
+          businessHours: [
+            { daysOfWeek: [3], startTime: '08:00', endTime: '12:00' },
+            { daysOfWeek: [3], startTime: '12:01', endTime: '18:00' },
+          ],
+        },
+        start: '2014-11-12T10:00',
+        end: '2014-11-12T13:00',
+        isAllowed: false,
+      },
       { desc: 'disallows a selection partly outside business hours', calendarOptions: { businessHours }, start: '2014-11-12T02:00', end: '2014-11-12T06:00', isAllowed: false },
       {
         desc: 'disallows a selection on a day without business hours',
@@ -96,6 +120,16 @@ describe('selectConstraint', () => {
 
     it.each<SelectCase>([
       { desc: 'allows a selection within an event of the group', calendarOptions: { events: [groupEvent], selectConstraint: 'yo' }, start: '2014-11-12T03:00', end: '2014-11-12T04:00', isAllowed: true },
+      {
+        desc: 'disallows a selection across adjacent events of the same group',
+        calendarOptions: {
+          events: [groupEvent, { ...groupEvent, start: groupEvent.end, end: '2014-11-12T07:00:00' }],
+          selectConstraint: 'yo',
+        },
+        start: '2014-11-12T03:00',
+        end: '2014-11-12T06:00',
+        isAllowed: false,
+      },
       { desc: 'disallows a selection partly outside an event of the group', calendarOptions: { events: [groupEvent], selectConstraint: 'yo' }, start: '2014-11-12T03:00', end: '2014-11-12T06:00', isAllowed: false },
       { desc: 'disallows any selection when no event is in the group', calendarOptions: { selectConstraint: 'yooo' }, start: '2014-11-12T03:00', end: '2014-11-12T06:00', isAllowed: false },
       { desc: 'disallows any selection when no event is in the group, in dayGridMonth', calendarOptions: { initialView: 'dayGridMonth', selectConstraint: 'yooo' }, start: '2014-11-12', end: '2014-11-15', isAllowed: false },
