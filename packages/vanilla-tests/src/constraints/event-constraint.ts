@@ -210,6 +210,18 @@ describe('event constraint', () => {
         isAllowed: true,
       },
       {
+        desc: 'allows a drag across overlapping business hours',
+        calendarOptions: {
+          businessHours: [
+            { daysOfWeek: [3], startTime: '02:00', endTime: '04:00' },
+            { daysOfWeek: [3], startTime: '03:30', endTime: '06:00' },
+          ],
+          events: [{ id: '1', start: '2014-11-12T01:00:00', end: '2014-11-12T03:00:00', constraint: 'businessHours' }],
+        },
+        to: '2014-11-12T03:00',
+        isAllowed: true,
+      },
+      {
         desc: 'disallows a drag partly outside business hours',
         calendarOptions: { businessHours, events: [{ id: '1', start: '2014-11-12T01:00:00', end: '2014-11-12T02:30:00', constraint: 'businessHours' }] },
         to: '2014-11-12T05:00',
@@ -225,6 +237,28 @@ describe('event constraint', () => {
         isAllowed: false,
       },
     ])('$desc', testDrag)
+
+    it('keeps the later instant when overlapping hours end in the spring-forward gap', async () => {
+      const eventResize = vi.fn()
+      const calendar = initCalendar({
+        ...options,
+        initialDate: '2025-03-09',
+        timeZone: 'America/New_York',
+        businessHours: [
+          { daysOfWeek: [0], startTime: '01:00', endTime: '02:30' }, // resolves to 03:30 EDT
+          { daysOfWeek: [0], startTime: '01:30', endTime: '03:00' },
+        ],
+        eventConstraint: 'businessHours',
+        events: [{ id: '1', start: '2025-03-09T03:00:00-04:00', end: '2025-03-09T04:00:00-04:00' }],
+        eventResize,
+      })
+      await waitForSettle()
+
+      await resizeEventEndTo(calendar, '1', '2025-03-09T03:30')
+
+      expect(eventResize).toHaveBeenCalledOnce()
+      expect(calendar.getEventById('1')!.endStr).toBe('2025-03-09T03:30:00-04:00')
+    })
   })
 
   describe('with a groupId', () => {

@@ -3,6 +3,7 @@ import { DateSpan } from './structs/date-span'
 import {
   buildEventInstanceRange, EventInstanceRange,
   instanceRangesIntersect, instanceRangeContainsRange,
+  rangeHasInstants, getRangeInstantStartMs, getRangeInstantEndMs,
 } from './structs/event-instance'
 import { rangeContainsRange, OpenDateRange } from '@full-ui/headless-calendar'
 import { EventImpl } from './api/EventImpl'
@@ -251,11 +252,12 @@ function allConstraintsPass(
   context: CalendarContext,
 ): boolean {
   for (let constraint of constraints) {
-    if (!anyRangesContainRange(
-      constraintToRanges(constraint, subjectRange, otherEventStore, businessHoursUnexpanded, context),
-      subjectRange,
-      context,
-    )) {
+    let ranges = constraintToRanges(constraint, subjectRange, otherEventStore, businessHoursUnexpanded, context)
+    let allowed = constraint === 'businessHours' && ranges.length > 1 ?
+      businessHoursContainRange(ranges, subjectRange, context) :
+      anyRangesContainRange(ranges, subjectRange, context)
+
+    if (!allowed) {
       return false
     }
   }
@@ -269,7 +271,7 @@ function constraintToRanges(
   otherEventStore: EventStore, // for if constraint is an even group ID
   businessHoursUnexpanded: EventStore, // for if constraint is 'businessHours'
   context: CalendarContext, // for expanding businesshours
-): OpenDateRange[] {
+): EventInstanceRange[] {
   if (constraint === 'businessHours') {
     return eventStoreToRanges(
       expandRecurring(businessHoursUnexpanded, subjectRange, context),
@@ -301,6 +303,38 @@ function eventStoreToRanges(eventStore: EventStore): EventInstanceRange[] {
   }
 
   return ranges
+}
+
+// Unlike events in a group, adjacent or overlapping shifts can cover a range together.
+function businessHoursContainRange(
+  ranges: EventInstanceRange[],
+  subjectRange: EventInstanceRange,
+  { dateEnv }: CalendarContext,
+): boolean {
+  // Match instanceRangeContainsRange. Wall-clock order can differ from instant
+  // order across a DST transition.
+  let useInstants = rangeHasInstants(subjectRange) || ranges.some(rangeHasInstants)
+
+  function bounds(range: EventInstanceRange) {
+    return useInstants ?
+      { start: getRangeInstantStartMs(range, dateEnv), end: getRangeInstantEndMs(range, dateEnv) } :
+      { start: range.start.valueOf(), end: range.end.valueOf() }
+  }
+
+  let { start: coveredUntil, end } = bounds(subjectRange)
+  let shifts = ranges.map(bounds).sort((a, b) => a.start - b.start)
+
+  for (let shift of shifts) {
+    if (shift.start > coveredUntil) {
+      break
+    }
+    coveredUntil = Math.max(coveredUntil, shift.end)
+    if (coveredUntil >= end) {
+      return true
+    }
+  }
+
+  return false
 }
 
 // TODO: move to geom file?
