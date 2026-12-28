@@ -1,4 +1,10 @@
 
+## unreleased
+
+### Locale
+
+- FIX: `az`: the year view button read "Il". It now reads "İl", the capital form of "il", as the word's dotted capital I requires (#8186)
+
 ## v7.1.5
 
 ### React
