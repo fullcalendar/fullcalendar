@@ -5,7 +5,7 @@ import { addDays } from '@full-ui/headless-calendar'
 import { ContentContainer } from '../../content-inject/ContentContainer'
 import { DateComponent } from '../../component/DateComponent'
 import type { DateMarker, DateRange } from '@full-ui/headless-calendar'
-import type { DateProfile } from '../../DateProfileGenerator'
+import type { DateProfile, DateProfileGenerator } from '../../DateProfileGenerator'
 import type { EventRangeProps } from '../../component-util/event-rendering'
 import type { EventStore } from '../../structs/event-store'
 import type { EventUiBases } from '../../component-util/event-ui'
@@ -41,7 +41,7 @@ export class ListView extends DateComponent<ViewProps> {
     let { props, context } = this
     let { options } = context
 
-    let { dayDates, dayRanges } = this.computeDateVars(props.dateProfile)
+    let { dayDates, dayRanges } = this.computeDateVars(props.dateProfile, context.dateProfileGenerator)
     let eventSegs = this.eventStoreToSegs(props.eventStore, props.eventUiBases, dayRanges)
     let verticalScrolling = !props.forPrint && !getIsHeightAuto(options)
 
@@ -230,21 +230,21 @@ function renderNoEventsInner(renderProps: NoEventsInfo): ReactNode {
   return renderProps.text
 }
 
-function computeDateVars(dateProfile: DateProfile) {
+function computeDateVars(dateProfile: DateProfile, dateProfileGenerator: DateProfileGenerator) {
   let dayStart = startOfDay(dateProfile.renderRange.start)
   let viewEnd = dateProfile.renderRange.end
   let dayDates: DateMarker[] = []
   let dayRanges: DateRange[] = []
 
   while (dayStart < viewEnd) {
-    dayDates.push(dayStart)
+    const dayEnd = addDays(dayStart, 1)
 
-    dayRanges.push({
-      start: dayStart,
-      end: addDays(dayStart, 1),
-    })
+    if (!dateProfileGenerator.isHiddenDay(dayStart)) {
+      dayDates.push(dayStart)
+      dayRanges.push({ start: dayStart, end: dayEnd })
+    }
 
-    dayStart = addDays(dayStart, 1)
+    dayStart = dayEnd
   }
 
   return { dayDates, dayRanges }

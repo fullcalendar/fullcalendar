@@ -101,6 +101,36 @@ describe('list view event rendering', () => {
     })
   })
 
+  it('skips hidden weekdays within a multi-day event', async () => {
+    const calendar = initCalendar({
+      ...options,
+      hiddenDays: [2],
+      events: [{ title: 'event 1', start: '2016-08-15', end: '2016-08-18' }],
+    })
+    await waitForSettle()
+
+    expect(getDayHeaders(calendar.el).map((day) => day.date)).toEqual(['2016-08-15', '2016-08-17'])
+    expect(getEventRows(calendar.el).map((row) => row.title)).toEqual(['event 1', 'event 1'])
+  })
+
+  it('shows the empty message when all events fall on hidden weekends', async () => {
+    const calendar = initCalendar({
+      initialView: 'listMonth',
+      now: '2016-08-15',
+      weekends: false,
+      events: [{ title: 'event 1', start: '2016-08-20T10:00' }],
+    })
+    await waitForSettle()
+
+    expect(queryPart(calendar.el, 'noEvents')).not.toBeNull()
+    expect(getDayHeaders(calendar.el)).toEqual([])
+
+    calendar.setOption('weekends', true)
+    await waitForSettle()
+
+    expect(getDayHeaders(calendar.el).map((day) => day.date)).toEqual(['2016-08-20'])
+  })
+
   describe('timed events', () => {
     const events = [
       { title: 'event 1', start: '2016-08-15T07:00' },
