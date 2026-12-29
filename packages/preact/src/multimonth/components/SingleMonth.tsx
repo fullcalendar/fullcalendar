@@ -3,6 +3,7 @@ import { joinClassNames } from '../../util/html'
 import { afterSize, watchHeight } from '../../component-util/resize-observer'
 import { buildNavLinkAttrs } from '../../common/nav-link'
 import { DateComponent } from '../../component/DateComponent'
+import type { InteractionSettingsStore } from '../../interactions/interaction'
 import { DateFormatter, DateRange, joinDateTimeFormatParts } from '@full-ui/headless-calendar'
 import { DayTableCell } from '../../daygrid/DayTableModel'
 import { generateClassName } from '../../content-inject/ContentContainer'
@@ -31,6 +32,7 @@ export interface SingleMonthHeights {
 
 export interface SingleMonthProps extends ViewProps {
   todayRange: DateRange
+  dateSelectionStore: InteractionSettingsStore
   isoDateStr?: string
   titleFormat: DateFormatter
   width?: CssDimValue
@@ -281,6 +283,7 @@ export class SingleMonth extends DateComponent<SingleMonthProps, SingleMonthStat
               >
                 <DayGridRows
                   dateProfile={props.dateProfile}
+                  dateSelectionStore={props.dateSelectionStore}
                   todayRange={props.todayRange}
                   cellRows={dayTableModel.cellRows}
                   className={isAspectRatio ? classNames.fill : ''}
