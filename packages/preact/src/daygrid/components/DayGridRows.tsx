@@ -5,6 +5,7 @@ import { watchHeight } from '../../component-util/resize-observer'
 import { addDays, DateRange } from '@full-ui/headless-calendar'
 import { DateProfile } from '../../DateProfileGenerator'
 import { Hit } from '../../interactions/hit'
+import type { InteractionSettingsStore } from '../../interactions/interaction'
 import { DayTableCell, DayGridRange } from '../DayTableModel'
 import { RefMap } from '../../util/RefMap'
 import { getIsHeightAuto } from '../../scrollgrid/util'
@@ -24,6 +25,7 @@ export interface DayGridRowsProps {
   forPrint: boolean
   tableMode?: boolean // real table markup, unlike print-rendered TimeGrid all-day rows
   isHitComboAllowed?: (hit0: Hit, hit1: Hit) => boolean
+  dateSelectionStore?: InteractionSettingsStore
   className?: string
 
   dayMaxEvents?: number | boolean
@@ -200,6 +202,7 @@ export class DayGridRows extends DateComponent<DayGridRowsProps, DayGridRowsStat
       this.context.registerInteractiveComponent(this, {
         el: rootEl,
         isHitComboAllowed: this.props.isHitComboAllowed,
+        dateSelectionStore: this.props.dateSelectionStore,
       })
     } else {
       this.context.unregisterInteractiveComponent(this)

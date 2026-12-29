@@ -20,6 +20,7 @@ export interface InteractionSettingsInput {
   el: HTMLElement
   useEventCenter?: boolean
   isHitComboAllowed?: (hit0: Hit, hit1: Hit) => boolean
+  dateSelectionStore?: InteractionSettingsStore
   disableHits?: boolean
 }
 
@@ -28,6 +29,7 @@ export interface InteractionSettings {
   el: HTMLElement
   useEventCenter: boolean
   isHitComboAllowed: ((hit0: Hit, hit1: Hit) => boolean) | null
+  dateSelectionStore?: InteractionSettingsStore
 }
 
 export type InteractionSettingsStore = { [componenUid: string]: InteractionSettings }
@@ -38,6 +40,7 @@ export function parseInteractionSettings(component: DateComponent<any>, input: I
     el: input.el,
     useEventCenter: input.useEventCenter != null ? input.useEventCenter : true,
     isHitComboAllowed: input.isHitComboAllowed || null,
+    dateSelectionStore: input.dateSelectionStore,
   }
 }
 

@@ -8,7 +8,6 @@ import type { PointerDragEvent } from '../../interactions/pointer'
 import type { dateSelectionJoinTransformer } from '../../interactions/date-selecting'
 import { Interaction } from '../../interactions/interaction'
 import type { InteractionSettings } from '../../interactions/interaction'
-import { interactionSettingsToStore } from '../../interactions/interaction'
 import { triggerDateSelect } from '../../calendar-utils'
 import { isDateSelectionValid } from '../../validation'
 import { HitDragging } from './HitDragging'
@@ -33,7 +32,10 @@ export class DateSelecting extends Interaction {
     dragging.minDistance = options.selectMinDistance || 0
     dragging.autoScroller.isEnabled = options.dragScroll
 
-    let hitDragging = this.hitDragging = new HitDragging(this.dragging, interactionSettingsToStore(settings))
+    // A selection stays in this component unless the view groups several grids together.
+    let selectionStore = settings.dateSelectionStore || {}
+    selectionStore[component.uid] = settings
+    let hitDragging = this.hitDragging = new HitDragging(this.dragging, selectionStore)
     hitDragging.emitter.on('pointerdown', this.handlePointerDown)
     hitDragging.emitter.on('dragstart', this.handleDragStart)
     hitDragging.emitter.on('hitupdate', this.handleHitUpdate)
@@ -42,6 +44,7 @@ export class DateSelecting extends Interaction {
 
   destroy() {
     this.dragging.destroy()
+    delete this.hitDragging.droppableStore[this.component.uid]
   }
 
   handlePointerDown = (ev: PointerDragEvent) => {

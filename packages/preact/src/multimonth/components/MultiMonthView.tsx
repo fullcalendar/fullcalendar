@@ -1,6 +1,7 @@
 import { CssDimValue } from '../../scrollgrid/util'
 import { joinClassNames } from '../../util/html'
 import { DateComponent } from '../../component/DateComponent'
+import type { InteractionSettingsStore } from '../../interactions/interaction'
 import { ViewProps } from '../../component-util/View'
 import { ViewContainer } from '../../common/ViewContainer'
 import { DateProfile, DateProfileGenerator } from '../../DateProfileGenerator'
@@ -41,6 +42,7 @@ export class MultiMonthView extends DateComponent<ViewProps, MultiMonthViewState
   // internal
   private _isUnmounting: boolean
   private scrollState: MultiMonthScrollState = {}
+  private dateSelectionStore: InteractionSettingsStore = {}
 
   render() {
     const { context, props, state } = this
@@ -113,6 +115,7 @@ export class MultiMonthView extends DateComponent<ViewProps, MultiMonthViewState
                       {...props}
                       key={monthStr}
                       todayRange={todayRange}
+                      dateSelectionStore={this.dateSelectionStore}
                       isoDateStr={monthStr}
                       titleFormat={monthTitleFormat}
                       dateProfile={monthDateProfile}
