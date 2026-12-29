@@ -228,11 +228,17 @@ export class DayGridRows extends DateComponent<DayGridRowsProps, DayGridRowsStat
       colCount,
       isRtl,
     )
-    const { row, top, bottom } = computeRowFromPosition(
+    const rowPosition = computeRowFromPosition(
       positionTop,
       props.cellRows,
       this.rowHeightRefMap.current,
     )
+
+    if (!rowPosition) {
+      return null
+    }
+
+    const { row, top, bottom } = rowPosition
     const cell = props.cellRows[row][col]
 
     if (cell.isInert) {
