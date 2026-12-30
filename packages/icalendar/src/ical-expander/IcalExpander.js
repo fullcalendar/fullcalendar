@@ -14,7 +14,13 @@ export class IcalExpander {
 
     this.jCalData = ICAL.parse(opts.ics);
     this.component = new ICAL.Component(this.jCalData);
-    this.events = this.component.getAllSubcomponents('vevent').map(vevent => new ICAL.Event(vevent));
+    const vevents = this.component.getAllSubcomponents('vevent');
+    // Preserve the order of exceptions without making ical.js scan all siblings for each event.
+    const exceptions = vevents.filter(vevent => vevent.hasProperty('recurrence-id'));
+    this.events = vevents.map(vevent => new ICAL.Event(
+      vevent,
+      vevent.hasProperty('recurrence-id') ? undefined : { exceptions },
+    ));
 
     if (this.skipInvalidDates) {
       this.events = this.events.filter((evt) => {

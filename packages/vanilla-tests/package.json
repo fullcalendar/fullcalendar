@@ -21,6 +21,7 @@
     "fetch-mock": "^9.11.0",
     "fullcalendar": "workspace:*",
     "fullcalendar-w-react": "workspace:*",
+    "ical.js": "^2.0.0",
     "jquery": "^4.0.0",
     "jquery-ui": "^1.14.2",
     "playwright": "^1.58.1",
