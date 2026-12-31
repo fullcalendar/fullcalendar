@@ -5,6 +5,7 @@
     "declaration": false,
     "declarationMap": false,
     "noEmit": true,
+    "jsx": "preserve",
     "lib": [
       "es2022",
       "dom",
