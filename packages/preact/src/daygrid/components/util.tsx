@@ -110,16 +110,20 @@ export function computeRowFromPosition(
   row: number,
   top: number,
   bottom: number,
-} {
+} | null {
   let row = 0
   let top = 0
   let bottom = 0
 
   for (const cells of cellRows) {
-    const key = cells[0].key
+    const rowHeight = rowHeightMap.get(cells[0].key)
+
+    if (rowHeight == null) {
+      return null
+    }
 
     top = bottom
-    bottom = top + rowHeightMap.get(key)
+    bottom = top + rowHeight
 
     if (positionTop < bottom) {
       break
