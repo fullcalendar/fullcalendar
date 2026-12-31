@@ -104,6 +104,9 @@ const globalResizeObserver = typeof ResizeObserver !== 'undefined' && new Resize
   for (let entry of entries) {
     const el = entry.target
     const config = configMap.get(el)
+    if(!config){
+      continue
+    }
     let width: number
     let height: number
 
